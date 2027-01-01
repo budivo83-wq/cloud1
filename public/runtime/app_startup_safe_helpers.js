@@ -10,9 +10,3 @@ export function createShaderSwitchCpuFallbackMs({ headless = false, shellViewOnl
   };
 }
 
-export function initPostLoginTransitionRuntime({ sessionStorageRef, documentRef, windowRef } = {}) {
-  if (sessionStorageRef?.getItem("led-login-transition") !== "1") return;
-  sessionStorageRef.removeItem("led-login-transition");
-  documentRef?.documentElement?.classList?.add("post-login-enter");
-  windowRef?.setTimeout?.(() => documentRef?.documentElement?.classList?.remove("post-login-enter"), 520);
-}

@@ -1,23 +1,20 @@
 {
-  "generatedAt": "2026-12-04T11:03:48.492Z",
+  "generatedAt": "2026-12-31T07:33:14.778Z",
   "summary": {
-    "htmlRoots": 12,
-    "livePublicJs": 321,
-    "unreachedPublicJs": 1,
-    "stagedSrcJs": 184
+    "htmlRoots": 9,
+    "livePublicJs": 295,
+    "unreachedPublicJs": 9,
+    "stagedSrcJs": 180
   },
   "roots": [
     "public/shell.html",
     "public/index.html",
     "public/animations.html",
-    "public/generator.html",
-    "public/login.html",
     "public/mapping.html",
     "public/settings.html",
     "public/shorts.html",
     "public/shadertoy.html",
     "public/output-runner.html",
-    "public/live-input.html",
     "public/audio-analysis.html"
   ],
   "primaryRuntime": [
@@ -82,7 +79,9 @@
     {
       "rel": "public/audio_analysis.js",
       "status": "LIVE_IMPORT",
-      "outputHits": [],
+      "outputHits": [
+        "WebSocket"
+      ],
       "hotHits": [
         "setTimeout",
         "localStorage",
@@ -124,6 +123,7 @@
       "status": "LIVE_IMPORT",
       "outputHits": [],
       "hotHits": [
+        "setTimeout",
         "localStorage"
       ]
     },
@@ -152,29 +152,11 @@
       ]
     },
     {
-      "rel": "public/generator_redesign.js",
+      "rel": "public/gallery_thumb_cache.js",
       "status": "LIVE_IMPORT",
       "outputHits": [],
       "hotHits": [
-        "setInterval",
-        "localStorage",
-        "addEventListener"
-      ]
-    },
-    {
-      "rel": "public/generator.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "frameBus",
-        "FrameBus",
-        "ArtNet"
-      ],
-      "hotHits": [
-        "requestAnimationFrame",
-        "setTimeout",
-        "localStorage",
-        "dispatchEvent",
-        "addEventListener"
+        "localStorage"
       ]
     },
     {
@@ -184,7 +166,8 @@
         "serial"
       ],
       "hotHits": [
-        "setTimeout"
+        "setTimeout",
+        "addEventListener"
       ]
     },
     {
@@ -196,31 +179,6 @@
         "Serial"
       ],
       "hotHits": []
-    },
-    {
-      "rel": "public/live-input.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "artnet",
-        "fetch(",
-        "/api/artnet"
-      ],
-      "hotHits": [
-        "setInterval",
-        "setTimeout",
-        "addEventListener"
-      ]
-    },
-    {
-      "rel": "public/login.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "fetch("
-      ],
-      "hotHits": [
-        "setTimeout",
-        "addEventListener"
-      ]
     },
     {
       "rel": "public/mapping.js",
@@ -305,6 +263,7 @@
       "status": "LIVE_IMPORT",
       "outputHits": [],
       "hotHits": [
+        "requestAnimationFrame",
         "setTimeout"
       ]
     },
@@ -394,14 +353,6 @@
       ]
     },
     {
-      "rel": "public/runtime/app_startup_safe_helpers.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [],
-      "hotHits": [
-        "setTimeout"
-      ]
-    },
-    {
       "rel": "public/runtime/artnet_performance_transport_v1.js",
       "status": "LIVE_IMPORT",
       "outputHits": [
@@ -423,6 +374,37 @@
       "outputHits": [],
       "hotHits": [
         "setTimeout"
+      ]
+    },
+    {
+      "rel": "public/runtime/audio_control_plane.js",
+      "status": "LIVE_IMPORT",
+      "outputHits": [],
+      "hotHits": [
+        "setInterval",
+        "setTimeout",
+        "localStorage",
+        "addEventListener"
+      ]
+    },
+    {
+      "rel": "public/runtime/audio_reactive_state.js",
+      "status": "LIVE_IMPORT",
+      "outputHits": [],
+      "hotHits": [
+        "setInterval",
+        "localStorage",
+        "dispatchEvent",
+        "addEventListener"
+      ]
+    },
+    {
+      "rel": "public/runtime/audio_router.js",
+      "status": "LIVE_IMPORT",
+      "outputHits": [],
+      "hotHits": [
+        "localStorage",
+        "dispatchEvent"
       ]
     },
     {
@@ -484,6 +466,14 @@
         "requestAnimationFrame",
         "addEventListener",
         "commitState"
+      ]
+    },
+    {
+      "rel": "public/runtime/custom_palette_gallery.js",
+      "status": "LIVE_IMPORT",
+      "outputHits": [],
+      "hotHits": [
+        "localStorage"
       ]
     },
     {
@@ -552,140 +542,6 @@
       ]
     },
     {
-      "rel": "public/runtime/generator_beat_intelligence.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_bridge.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "FrameBus",
-        "artnet",
-        "fetch(",
-        "/api/artnet"
-      ],
-      "hotHits": [
-        "setTimeout",
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_field_tests.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "ArtNet"
-      ],
-      "hotHits": []
-    },
-    {
-      "rel": "public/runtime/generator_journey_timeline.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_live_ops.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "ArtNet"
-      ],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_live_stability.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "ArtNet",
-        "artnet",
-        "/api/artnet"
-      ],
-      "hotHits": []
-    },
-    {
-      "rel": "public/runtime/generator_live_test_panel.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "ArtNet",
-        "artnet",
-        "/api/artnet"
-      ],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_midi_apc.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_music_modes.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_output_truth_panel.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "FrameBus",
-        "ArtNet"
-      ],
-      "hotHits": []
-    },
-    {
-      "rel": "public/runtime/generator_presets.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_scene_morph.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_settings_fps.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "ArtNet",
-        "artnet",
-        "/api/artnet"
-      ],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
-      "rel": "public/runtime/generator_transition.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [
-        "artnet",
-        "/api/artnet"
-      ],
-      "hotHits": [
-        "localStorage"
-      ]
-    },
-    {
       "rel": "public/runtime/global_controls.js",
       "status": "LIVE_IMPORT",
       "outputHits": [],
@@ -712,7 +568,9 @@
     {
       "rel": "public/runtime/gpu_warmup_queue.js",
       "status": "LIVE_IMPORT",
-      "outputHits": [],
+      "outputHits": [
+        "serial"
+      ],
       "hotHits": [
         "setTimeout"
       ]
@@ -767,9 +625,7 @@
     {
       "rel": "public/runtime/layer_module_switcher.js",
       "status": "LIVE_IMPORT",
-      "outputHits": [
-        "ArtNet"
-      ],
+      "outputHits": [],
       "hotHits": [
         "requestAnimationFrame",
         "setTimeout",
@@ -1267,14 +1123,6 @@
       ]
     },
     {
-      "rel": "public/runtime/selected_modules_loader.js",
-      "status": "LIVE_IMPORT",
-      "outputHits": [],
-      "hotHits": [
-        "setTimeout"
-      ]
-    },
-    {
       "rel": "public/runtime/shader_preload_manager.js",
       "status": "LIVE_IMPORT",
       "outputHits": [],
@@ -1313,11 +1161,13 @@
       "status": "LIVE_IMPORT",
       "outputHits": [
         "serial",
-        "Serial"
+        "Serial",
+        "WebSocket"
       ],
       "hotHits": [
         "requestAnimationFrame",
-        "setTimeout"
+        "setTimeout",
+        "localStorage"
       ]
     },
     {
@@ -1665,17 +1515,6 @@
       "hotHits": []
     },
     {
-      "rel": "src/output/artnet_live_input_22gn.js",
-      "status": "SERVER_OR_STAGED_SRC",
-      "outputHits": [
-        "ArtNet",
-        "artnet"
-      ],
-      "hotHits": [
-        "setTimeout"
-      ]
-    },
-    {
       "rel": "src/output/artnet_live_tx_22do.js",
       "status": "SERVER_OR_STAGED_SRC",
       "outputHits": [
@@ -1997,16 +1836,6 @@
     },
     {
       "rel": "src/server/artnet_live_config_routes_22dx.js",
-      "status": "SERVER_OR_STAGED_SRC",
-      "outputHits": [
-        "ArtNet",
-        "artnet",
-        "/api/artnet"
-      ],
-      "hotHits": []
-    },
-    {
-      "rel": "src/server/artnet_live_input_routes_22gn.js",
       "status": "SERVER_OR_STAGED_SRC",
       "outputHits": [
         "ArtNet",
@@ -2510,6 +2339,23 @@
         "setTimeout",
         "localStorage",
         "addEventListener"
+      ]
+    },
+    {
+      "rel": "public/runtime/audio_animation_profiles.js",
+      "status": "UNREACHED_PUBLIC",
+      "outputHits": [],
+      "hotHits": [
+        "localStorage"
+      ]
+    },
+    {
+      "rel": "public/runtime/audio_control_profiles.js",
+      "status": "UNREACHED_PUBLIC",
+      "outputHits": [],
+      "hotHits": [
+        "localStorage",
+        "dispatchEvent"
       ]
     }
   ]

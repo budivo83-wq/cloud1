@@ -116,22 +116,59 @@ export function normalizeMappingV2(input = {}) {
   const layout = input.layout || {};
   const widthFallback = Math.max(1, ...segments.map((s) => s.source.x + s.source.width));
   const heightFallback = Math.max(1, ...segments.map((s) => s.source.y + s.source.height));
+  const normalizedVirtual = {
+    width: clampInt(virtual.width, 1, 65535, widthFallback),
+    height: clampInt(virtual.height, 1, 65535, heightFallback),
+    coordinateSystem: String(virtual.coordinateSystem || "xy"),
+    pixelAspect: clampNum(virtual.pixelAspect, 0.01, 100, 1)
+  };
   return {
     version: MAPPING_V2_VERSION,
     label: String(input.label || "Mapping V2"),
-    virtual: {
-      width: clampInt(virtual.width, 1, 65535, widthFallback),
-      height: clampInt(virtual.height, 1, 65535, heightFallback),
-      coordinateSystem: String(virtual.coordinateSystem || "xy"),
-      pixelAspect: clampNum(virtual.pixelAspect, 0.01, 100, 1)
-    },
+    virtual: normalizedVirtual,
     layout: {
       columns: clampInt(layout.columns, 1, 256, Math.max(1, Math.ceil(Math.sqrt(Math.max(1, segments.length))))),
       rowGap: clampInt(layout.rowGap, 0, 10000, 20),
-      units: String(layout.units || "grid")
+      units: String(layout.units || "grid"),
+      // Stage layout is display-only. Art-Net/source routing continues to use
+      // segment.source and physical route data, so dragging a strip on stage
+      // cannot silently change its output address.
+      stage: normalizeStageLayout(layout.stage || input.stageLayout, segments, normalizedVirtual)
     },
     segments,
     meta: { ...(input.meta || {}) }
+  };
+}
+
+function normalizeStageLayout(input, segments, virtual) {
+  const source = input && typeof input === "object" ? input : {};
+  const rawPositions = source.positions && typeof source.positions === "object" ? source.positions : {};
+  const positions = {};
+  for (const [index, segment] of segments.entries()) {
+    const raw = rawPositions[segment.id] || rawPositions[index] || {};
+    positions[segment.id] = {
+      x: clampInt(raw.x, 0, 65535, clampInt(segment.source.x, 0, 65535, 0)),
+      y: clampInt(raw.y, 0, 65535, clampInt(segment.source.y, 0, 65535, index)),
+      rotation: clampNum(raw.rotation, -360, 360, 0),
+      scale: clampNum(raw.scale, 0.1, 10, 1),
+      flipX: raw.flipX === true,
+      flipY: raw.flipY === true
+    };
+  }
+  const widthFallback = Math.max(1, ...segments.map((segment) => {
+    const position = positions[segment.id];
+    return position.x + Math.max(1, Math.round(segment.source.width * position.scale));
+  }), Number(virtual.width) || 1);
+  const heightFallback = Math.max(1, ...segments.map((segment) => {
+    const position = positions[segment.id];
+    return position.y + Math.max(1, Math.round(segment.source.height * position.scale));
+  }), Number(virtual.height) || 1);
+  return {
+    width: clampInt(source.width, 1, 65535, widthFallback),
+    height: clampInt(source.height, 1, 65535, heightFallback),
+    units: String(source.units || "grid"),
+    snap: clampInt(source.snap, 0, 4096, 1),
+    positions
   };
 }
 
@@ -479,6 +516,8 @@ export function compileArtNetPatchFromMappingV2(mapping, options = {}) {
   const compiled = compileMappingV2(mapping);
   const width = clampInt(options.width ?? compiled.virtual?.width, 1, 65535, compiled.virtual?.width || 1);
   const height = clampInt(options.height ?? compiled.segments?.length, 1, 65535, compiled.segments?.length || 1);
+  const fallbackOutputIp = String(options.outputIp || options.targetIp || options.host || '').trim();
+  const fallbackTargetPort = clampInt(options.targetPort ?? options.port, 1, 65535, 6454);
   const routes = Array.isArray(compiled.routes?.artnet) ? compiled.routes.artnet : [];
   return finalizeArtNetPatch({
     version: "artnet-patch-v1",
@@ -487,7 +526,7 @@ export function compileArtNetPatchFromMappingV2(mapping, options = {}) {
     height,
     totalPixels: width * height,
     routes: routes
-      .filter((route) => String(route.outputIp || route.targetIp || route.ip || route.host || '').trim())
+      .filter((route) => String(route.outputIp || route.targetIp || route.ip || route.host || fallbackOutputIp).trim())
       .map((route) => {
         const enabled = route?.enabled !== false;
         return {
@@ -508,10 +547,10 @@ export function compileArtNetPatchFromMappingV2(mapping, options = {}) {
           whiteLimit: clampNum(route.whiteLimit, 0, 1, 1),
           enabled,
           forceBlack: !enabled,
-          outputIp: String(route.outputIp || route.targetIp || route.ip || route.host || ''),
-          targetIp: String(route.outputIp || route.targetIp || route.ip || route.host || ''),
-          port: clampInt(route.port || route.targetPort, 1, 65535, 6454),
-          targetPort: clampInt(route.port || route.targetPort, 1, 65535, 6454)
+          outputIp: String(route.outputIp || route.targetIp || route.ip || route.host || fallbackOutputIp),
+          targetIp: String(route.outputIp || route.targetIp || route.ip || route.host || fallbackOutputIp),
+          port: clampInt(route.port || route.targetPort, 1, 65535, fallbackTargetPort),
+          targetPort: clampInt(route.port || route.targetPort, 1, 65535, fallbackTargetPort)
         };
       })
   });

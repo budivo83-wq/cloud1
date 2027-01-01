@@ -4,6 +4,8 @@ import { OUTPUT_RENDER_DECISIONS, evaluateOutputRenderPolicy } from "./frame_aut
 import { initPreview3dFrameBridge } from "./preview3d_frame_bridge.js";
 import { createNextEngineShadowAdapter } from "./next_engine_adapter.js";
 import { createOutputClockAuthority } from "./output_clock_authority.js";
+import { getAudioReactiveState } from "./audio_reactive_state.js";
+import { getAudioPerformanceFrame } from "./audio_frame.js";
 
 const NO_FX_STATE = Object.freeze({ mode: "none", amount: 0, rate: 0.5, flash: false, hold: false });
 const DEFAULT_TELEMETRY_STATS_MS = 250;
@@ -50,6 +52,7 @@ export function createRenderPipeline(deps) {
     reportOutputFrame,
     drawLayerRawPreview,
     getBeatPosition,
+    getVisualTime = () => performance.now() / 1000,
     setRenderTime,
     updateStartupOverlayHealth,
     getLastPreviewRenderer,
@@ -57,6 +60,7 @@ export function createRenderPipeline(deps) {
     schedulerDebugState,
     applySingleFx,
     applySingleFxInPlace,
+    prepareSingleFx,
     beginFrameComposition,
     blend,
     blendInPlace,
@@ -64,6 +68,7 @@ export function createRenderPipeline(deps) {
     applyOutputCorrectionInPlace,
     getState,
     getTransitions,
+    performanceDiagnostics = null,
     isGpuOnlyRender = () => false,
     onGpuDrawFailed,
     onMetrics,
@@ -99,12 +104,14 @@ export function createRenderPipeline(deps) {
   let cpuFrameBufferPool = [null, null];
   let cpuFrameBufferSize = 0;
   let cpuFrameBufferIndex = 0;
+  let cpuTransitionFrame = null;
   // Preview and output are separate clocks, but during a fade they can become
   // due in the same event-loop turn. Share the result so GPU readback and CPU
   // composition happen once instead of twice.
   let freshFrameCache = null;
   let freshFrameCacheAt = 0;
   let latestGpuFrame = null;
+  let gpuHoldStartedAt = null;
   let gpuBootstrapWaitFrame = null;
   let cpuBootstrapUsed = false;
   // Reuse the tiny per-pixel scratch vectors across frames. The render loop is
@@ -124,6 +131,9 @@ export function createRenderPipeline(deps) {
   let latestComposedFrameSize = 0;
   let previewFrameInvalidated = true;
   let lastShaderPreviewAt = 0;
+  let lastShaderPreviewSuccessAt = 0;
+  let previewWatchdogTimer = 0;
+  let lastPreviewWatchdogRecoveryAt = 0;
   let lastShellPreviewReportAt = 0;
   let lastShellMonitorBlitAt = 0;
   let lastShellMonitorRenderAt = 0;
@@ -145,6 +155,7 @@ export function createRenderPipeline(deps) {
   let adaptiveSoftState = null;
   let previewMonitorRequested = false;
   let remotePreviewPacket = null;
+  let remotePreviewReceivedAt = 0;
   const onPreviewMonitorMessage = (event) => {
     const message = event?.data;
     if (!message || typeof message !== "object") return;
@@ -159,6 +170,17 @@ export function createRenderPipeline(deps) {
     if (Number(detail.width) !== width || Number(detail.height) !== height
       || detail.frame.byteLength !== width * height * 3) return;
     remotePreviewPacket = detail;
+    // performance.now() has a different origin in the runner and the visible
+    // shell window. Never compare the runner timestamp with the shell clock;
+    // measure transport age from the local message receive time instead.
+    remotePreviewReceivedAt = performance.now();
+    // A monitor packet is already a rendered frame; waiting for the next
+    // independent preview timer adds up to one full frame of visible latency.
+    // Wake the monitor clock immediately and let the normal draw path consume
+    // the packet without composing a second frame.
+    if (shellViewOnly && Boolean(isOutputEnabled?.())) {
+      try { scheduleNextDraw(remotePreviewReceivedAt, true); } catch {}
+    }
   };
   try { windowRef.addEventListener?.("message", onPreviewMonitorMessage); } catch {}
   function initialShellViewActive37CF() {
@@ -184,11 +206,20 @@ export function createRenderPipeline(deps) {
   if (shellViewOnly && typeof shellViewActivity.active !== "boolean") shellViewActivity.active = true;
 
   function isShellViewActive() {
-    // The shell can leave a stale inactive flag on the cached Performance
-    // iframe even while that iframe is the visible operator view. Rendering
-    // must continue so Performance can publish its master frame; cosmetic
-    // shell refresh loops remain separately throttled.
-    return true;
+    // The hidden shell iframe must not keep composing a full-rate UI preview
+    // after navigation. Physical/output authority lives in output-runner.html
+    // (shellViewOnly is false there), so pausing this preview cannot stop the
+    // live stream. The shell sends an explicit active message on every view
+    // switch; the initial state is derived from the iframe visibility.
+    return !shellViewOnly || shellViewActivity.active !== false;
+  }
+
+  function isPreviewClockActive37CF() {
+    // A detached preview popup is an operator-facing consumer even when its
+    // source Performance iframe is hidden by the shell. Keep that one clock
+    // alive; only an iframe with no detached projection may enter the cheap
+    // inactive-view cadence.
+    return isShellViewActive() || detachedProjectionClockActive();
   }
 
   function shellInactivePreviewGapMs() {
@@ -378,7 +409,7 @@ export function createRenderPipeline(deps) {
   }
 
   function onDetachedProjectionTick() {
-    if (!detachedProjectionClockActive() || !isShellViewActive()) return;
+    if (!detachedProjectionClockActive() || !isPreviewClockActive37CF()) return;
     // A popup can be composited at 24 Hz on a secondary display. Its RAF is a
     // presentation hint only; the worker clock owns source rendering whenever
     // it is available, otherwise the two clocks would race or inherit 24 Hz.
@@ -751,6 +782,10 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
   }
 
   function shellMonitorRenderGapMs() {
+    // During live output the shell is a monitor of an already-rendered frame.
+    // Limiting it to the legacy 2 FPS inspector rate adds up to 500 ms of
+    // visible delay even though no extra compositor work is needed here.
+    if (shellViewOnly && Boolean(isOutputEnabled?.())) return currentPreviewFrameMs();
     // The selected pixel preview needs fresh frames at its configured cadence,
     // not the legacy 20 Hz auxiliary-monitor budget.
     if (String(getPreviewMode?.() || "").startsWith("pixel")) return currentPreviewFrameMs();
@@ -768,7 +803,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
   }
 
   function draw(now = performance.now()) {
-    if (!isShellViewActive()) {
+    if (!isPreviewClockActive37CF()) {
       shellViewActivity.skippedPreviewFrames += 1;
       shellViewActivity.lastSkipAt = now;
       try { setLastPreviewRenderer?.("shell-inactive"); } catch {}
@@ -787,7 +822,8 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
     let previewDrawMs = 0;
     try {
       let frame = latestComposedFrame;
-      const previewMode = getPreviewMode();
+      const rawPreviewMode = String(getPreviewMode?.() || "").toLowerCase();
+      const previewMode = rawPreviewMode.startsWith("dual-") ? "dual" : rawPreviewMode;
       const pixelPreviewActive = String(previewMode || "").startsWith("pixel");
       // The visible Performance transport owns the server master stream.
       // It must compose RGB even when a runner monitor packet or a shader
@@ -819,8 +855,8 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
       // output is not active does preview render its own fresh frame.
       let acceptedAuthoritativeFrame = false;
       if (liveOutputClockActive || shellLiveMonitorOnly) {
-        const remoteAgeMs = remotePreviewPacket?.timestamp
-          ? Math.max(0, performance.now() - Number(remotePreviewPacket.timestamp))
+        const remoteAgeMs = remotePreviewPacket && remotePreviewReceivedAt
+          ? Math.max(0, performance.now() - remotePreviewReceivedAt)
           : Number.POSITIVE_INFINITY;
         const packet = remoteAgeMs <= Math.max(250, previewFrameMs * 6)
           ? remotePreviewPacket
@@ -829,9 +865,11 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         // packet while ownership moves back to the CPU compositor. Never let
         // that packet overwrite a valid Pixel preview frame.
         if (isUsableFramePacket(packet) && (!pixelPreviewActive || hasVisibleFrame(packet.frame))) {
-          const packetAgeMs = packet.timestamp
-            ? Math.max(0, performance.now() - Number(packet.timestamp))
-            : 0;
+          const packetAgeMs = packet === remotePreviewPacket && remotePreviewReceivedAt
+            ? Math.max(0, performance.now() - remotePreviewReceivedAt)
+            : (packet.timestamp
+              ? Math.max(0, performance.now() - Number(packet.timestamp))
+              : 0);
           frame = packet.frame;
           updateLatestComposedFrame(frame);
           // A shell-view popup is only a monitor. When the output runner has
@@ -840,12 +878,16 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
           // during fades. A stale packet still falls through to local render.
           acceptedAuthoritativeFrame = !shellLiveMonitorOnly
             || (packetAgeMs <= Math.max(100, previewFrameMs * 3)
-              && shouldRefreshPreviewFrame?.() !== true);
+              && (detachedProjectionClockActive() || shouldRefreshPreviewFrame?.() !== true));
           schedulerDebugState.previewClockSource = String(packet.source || "output-authority");
           schedulerDebugState.previewOutputFrameId = Number(packet.frameId || 0);
           schedulerDebugState.previewOutputFrameAgeMs = Math.round(packetAgeMs);
         }
       }
+
+      const detachedAuthoritativeMonitor = detachedProjectionClockActive()
+        && shellLiveMonitorOnly
+        && acceptedAuthoritativeFrame;
 
       const needsFreshFrame = !shaderOnlyPreview
         && !quietShellMount
@@ -855,6 +897,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         // A fade is itself a continuously changing frame. Without this gate
         // the preview kept the pre-switch frame until the transition ended,
         // then invalidated once and visibly jumped to the final module.
+        && !detachedAuthoritativeMonitor
         && (previewFrameInvalidated || fadeTransitionActive || !frame || shouldRefreshPreviewFrame?.() === true || (!shellViewOnly && physicalOutputActive) || (shellViewOnly && physicalOutputActive))
         // Shader preview normally consumes the authoritative output frame, but
         // that packet does not exist yet during boot or immediately after an
@@ -862,7 +905,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         // a newly allocated all-zero buffer and stays visibly black.
         || (shaderOnlyPreview && !frame);
       if (needsFreshFrame) {
-        setRenderTime(getBeatPosition());
+        setRenderTime(getVisualTime());
         const rendered = renderFreshFrame();
         frame = rendered.frame;
         updateLatestComposedFrame(frame);
@@ -877,7 +920,15 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         // A shell iframe may temporarily keep a stale private state while the
         // visible Performance control is ON. A freshly rendered frame is the
         // authoritative source; publish it regardless of that transient flag.
-        publishComposedFrame(frame, { source: FRAME_PRODUCERS.PREVIEW_RENDER, renderMs: rendered.renderMs });
+        // With live output active, the output clock is the sole composed-frame
+        // producer. Preview consumes that authoritative packet; publishing a
+        // second preview-timed frame would race the physical output stream.
+        if (liveOutputClockActive) {
+          schedulerDebugState.previewPublishBlockedByOutput = true;
+        } else {
+          schedulerDebugState.previewPublishBlockedByOutput = false;
+          publishComposedFrame(frame, { source: FRAME_PRODUCERS.PREVIEW_RENDER, renderMs: rendered.renderMs });
+        }
       }
       if (!frame) {
         const { width: W, height: H } = getDimensions();
@@ -894,19 +945,22 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         // sent to the dedicated Shader canvas. It must not start a second
         // compositor or output clock.
         const { width: W, height: H } = getDimensions();
-        previewRenderer?.draw?.(frame, W, H, isPreviewFrameEnabled());
+        // The shader preview uses shader UV orientation. The pixel monitor
+        // receives the LED matrix rows in the opposite screen direction, so
+        // mirror only the pixel half of DUAL SMALL.
+        previewRenderer?.draw?.(frame, W, H, isPreviewFrameEnabled(), { flipY: true });
         resizeShaderPreviewCanvas();
-        const gpuScene = now >= getForceCpuPreviewUntil() ? createGpuScene() : null;
+        const gpuScene = now >= getForceCpuPreviewUntil() ? createPreviewGpuScene() : null;
         let shaderDrawn = false;
         if (gpuScene && shaderPreviewRenderer?.drawShaderScene) {
-          shaderDrawn = drawShaderSceneDuringFade(shaderPreviewRenderer, gpuScene, fadeTransitionActive);
+          shaderDrawn = drawPreviewGpuScene(shaderPreviewRenderer, gpuScene, fadeTransitionActive);
           if (!shaderDrawn) onGpuDrawFailed?.("dual-shader-preview");
         }
-        // Only upload the CPU frame when the GPU scene is unavailable. Drawing
-        // it before every successful shader draw doubled the DUAL canvas work
-        // and immediately overwrote the fallback in the same paint.
-        if (!shaderDrawn) drawShaderPreview(frame, null);
-        setLastPreviewRenderer(shaderDrawn ? "dual-small" : "dual-small-cpu");
+        // DUAL must never flash the CPU LED frame into the shader canvas. If
+        // the next GPU scene is still compiling, keep the last valid GPU image
+        // until the new scene is ready.
+        setLastPreviewRenderer(shaderDrawn ? "dual-small" : "gpu-shader-held-pending");
+        if (shaderDrawn) lastShaderPreviewSuccessAt = now;
         lastShaderPreviewAt = now;
       } else if (previewMode === "stage") {
         const { width: W, height: H } = getDimensions();
@@ -914,11 +968,14 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         if (stageVariant === "pixel") {
           stagePixelPreviewRenderer?.draw?.(frame, W, H, isPreviewFrameEnabled());
         } else if (stageVariant === "shader") {
-          const shaderFps = Math.max(1, Math.min(60, Number(getShaderPreviewFps?.() || 20)));
+          // Under measured preview pressure, reduce only the inspector refresh
+          // rate. The output frame clock and Art-Net path remain untouched.
+          const shaderQualityFactor = previewBudgetPressured ? 0.5 : 1;
+          const shaderFps = Math.max(1, Math.min(60, Number(getShaderPreviewFps?.() || 20) * shaderQualityFactor));
           if (now - lastShaderPreviewAt >= 1000 / shaderFps) {
-            const gpuScene = now >= getForceCpuPreviewUntil() ? createGpuScene() : null;
+            const gpuScene = now >= getForceCpuPreviewUntil() ? createPreviewGpuScene() : null;
             if (gpuScene && stageShaderPreviewRenderer?.drawShaderScene) {
-              drawShaderSceneDuringFade(stageShaderPreviewRenderer, gpuScene, fadeTransitionActive);
+              drawPreviewGpuScene(stageShaderPreviewRenderer, gpuScene, fadeTransitionActive);
             }
             lastShaderPreviewAt = now;
           }
@@ -933,9 +990,10 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
       } else if (previewMode === "shader") {
         const shaderLedFrame = documentRef?.body?.dataset?.shaderPreviewSize === "led";
         const shaderCap = shaderLedFrame ? (1000 / Math.max(1, previewFrameMs)) : 120;
+        const shaderQualityFactor = previewBudgetPressured ? 0.5 : 1;
         const shaderFps = Math.max(1, Math.min(shaderCap, Number(shaderLedFrame
           ? shaderCap
-          : (getShaderPreviewFps?.() || (1000 / previewFrameMs) || 60))));
+          : (getShaderPreviewFps?.() || (1000 / previewFrameMs) || 60)) * shaderQualityFactor));
         const shaderPreviewFrameMs = 1000 / shaderFps;
         const shaderDue = now - lastShaderPreviewAt >= shaderPreviewFrameMs;
         if (shaderDue) {
@@ -944,7 +1002,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
           // LED monitor. Refresh the scene time before creating the GPU scene;
           // otherwise shell/live mode can redraw at 24 FPS while reusing the
           // old CPU-frame time and appear stuck at the monitor cadence.
-          setRenderTime(getBeatPosition());
+          setRenderTime(getVisualTime());
           let usedGpuPreview = false;
           // STEP37EE: Shader tab is an inspector, not a pixel-output monitor.
           // Before this fix live output forced shader preview to draw the low
@@ -952,33 +1010,36 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
           // LED pixels. Always try the full-resolution GPU shader scene here;
           // it draws only into the visible preview canvas and does not publish
           // or modify the ArtNet/Serial frame bus.
-          const gpuScene = !shaderLedFrame && now >= getForceCpuPreviewUntil() ? createGpuScene() : null;
+          const gpuScene = !shaderLedFrame && now >= getForceCpuPreviewUntil() ? createPreviewGpuScene() : null;
           if (shaderLedFrame) {
-            drawShaderPreview(frame, null);
-            usedGpuPreview = true;
-            setLastPreviewRenderer(shaderPreviewRenderer?.kind === "webgl" ? "webgl:led-frame" : "2d:led-frame");
+            // LED FRAME is a monitor mode, not a shader scene. Keep it GPU
+            // only as well: upload through the WebGL renderer, never through
+            // the CPU compositor fallback.
+            if (shaderPreviewRenderer?.kind === "webgl") {
+              drawShaderPreview(frame, null);
+              usedGpuPreview = true;
+              setLastPreviewRenderer("webgl:led-frame");
+            } else {
+              setLastPreviewRenderer("gpu-unavailable");
+            }
           } else if (gpuScene && shaderPreviewRenderer?.drawShaderScene) {
-            usedGpuPreview = drawShaderSceneDuringFade(shaderPreviewRenderer, gpuScene, fadeTransitionActive);
+            usedGpuPreview = drawPreviewGpuScene(shaderPreviewRenderer, gpuScene, fadeTransitionActive);
             if (!usedGpuPreview) onGpuDrawFailed?.("shader-preview");
           }
           if (usedGpuPreview && !shaderLedFrame) {
+            lastShaderPreviewSuccessAt = now;
             setLastPreviewRenderer(liveOutputClockActive
               ? (shaderPreviewRenderer.kind === "webgl" ? "webgl:shader-original-live" : "gpu-shader-original-live")
               : (shaderPreviewRenderer.kind === "webgl" ? "webgl:shader" : "gpu-shader"));
           } else if (liveOutputClockActive) {
-            // Keep the last valid shader frame while a transition scene is
-            // compiling. Clearing here made the shader preview disappear when
-            // the pixel preview was invalidated by a blend-mode change.
-            drawShaderPreview(frame, null);
-            setLastPreviewRenderer("gpu-shader-unavailable-live");
+            // Keep the last valid GPU shader frame while a transition scene
+            // compiles. Never replace it with the CPU-composed LED frame.
+            setLastPreviewRenderer("gpu-shader-pending-live");
           } else {
-            // A GPU scene can be unavailable for CPU-only animations or while
-            // the first lazy shader compile is still pending. Do not leave the
-            // visible Shader canvas blank in either case: the already composed
-            // frame is a safe, deterministic fallback until the GPU scene is
-            // ready (and remains the correct path for CPU-only modules).
-            drawShaderPreview(frame, null);
-            setLastPreviewRenderer("2d:shader-fallback");
+            // Shader Preview is GPU-only. Keep the last valid GPU frame while
+            // a scene is being compiled; a CPU frame here makes the preview
+            // visibly differ from the shader implementation.
+            setLastPreviewRenderer("gpu-shader-pending");
           }
           lastShaderPreviewAt = now;
         }
@@ -1022,6 +1083,10 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         const shellRawPreviewAllowed = !projectionActive
           && (!previewBudgetPressured)
           && (!shellViewOnly || !liveOutputActiveForRawPreview || allowShellRawPreviewDuringLiveOutput());
+        // Raw L1/L2 cards are secondary monitors. Rendering both complex
+        // shader thumbnails at the central preview cadence steals main-thread
+        // time without improving the operator view. Keep the main/output path
+        // at its configured FPS and cap only these side previews at 30 FPS.
         const shellRawPreviewFps = readStoredLayerPreviewFps(outputPriorityPreviewActive() ? 8 : 60);
         const rawPreviewMinGapMs = headless
           ? 1000000
@@ -1040,7 +1105,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
           drawLayerRawPreview("l2");
           lastShellRawPreviewAt = now;
         }
-        setRenderTime(getBeatPosition());
+        setRenderTime(getVisualTime());
       }
       updateStartupOverlayHealth(now);
       previewDrawMs = Math.max(0, performance.now() - previewStartedAt);
@@ -1083,18 +1148,181 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         adaptiveSoft: adaptiveSoftState || null,
         skipped: lateBy > previewFrameMs ? 1 : 0
       }, finishedAt);
+      performanceDiagnostics?.recordPreview?.({
+        drawMs: previewDrawMs,
+        lateByMs: lateBy,
+        dropped: lateBy > previewFrameMs ? 1 : 0
+      });
       scheduleNextDraw(finishedAt);
     }
   }
 
+  function armPreviewWatchdog() {
+    if (previewWatchdogTimer || headless) return;
+    previewWatchdogTimer = managedPreviewTimeout37CF('render:shader-preview-watchdog', () => {
+      previewWatchdogTimer = 0;
+      const now = performance.now();
+      const mode = String(getPreviewMode?.() || '').toLowerCase();
+      const shaderMode = mode === 'shader' || mode === 'dual' || mode.startsWith('dual-');
+      const lastAttempt = Number(lastShaderPreviewAt || 0);
+      const lastSuccess = Number(lastShaderPreviewSuccessAt || 0);
+      const stale = shaderMode && shaderPreviewRenderer?.drawShaderScene
+        && lastAttempt > 0
+        && (lastSuccess <= 0 || now - lastSuccess > Math.max(1400, currentPreviewFrameMs() * 8));
+      if (stale && now - lastPreviewWatchdogRecoveryAt > 900) {
+        lastPreviewWatchdogRecoveryAt = now;
+        lastShaderPreviewAt = 0;
+        previewFrameInvalidated = true;
+        schedulerDebugState.previewWatchdog = {
+          status: 'recovery-requested',
+          staleMs: lastSuccess > 0 ? Math.round(now - lastSuccess) : null,
+          at: Date.now()
+        };
+        try { onGpuDrawFailed?.('shader-preview-stale'); } catch {}
+        scheduleNextDraw(now);
+      }
+      armPreviewWatchdog();
+    }, 750, { maxMs: 1200 });
+  }
+
+  function recordCpuFallback(reason) {
+    const metrics = schedulerDebugState.gpuFallbackStats || (schedulerDebugState.gpuFallbackStats = {});
+    metrics.cpuCalls = Number(metrics.cpuCalls || 0) + 1;
+    metrics.lastCpuReason = String(reason || "compatibility-path");
+    metrics.lastCpuAt = performance.now();
+  }
+
   function renderFreshFrame() {
     const now = performance.now();
+    // Output and preview clocks can wake within the same vsync interval.
+    // Reuse a frame only for the overlap window, not for the whole 60 Hz slot.
+    // A 16 ms cache allowed timer rounding to replay the previous frame at the
+    // next output tick, producing an irregular effective ~30 FPS cadence.
     const cacheWindowMs = Math.max(2, Math.min(12, currentTargetFrameMs()));
     if (freshFrameCache && now - freshFrameCacheAt <= cacheWindowMs) return freshFrameCache;
+
+    // A transition is a user-visible deadline. Do not let a driver-specific
+    // shader/readback stall decide whether the fade advances. Prefer the
+    // native GPU transition first: renderGpuFrame() already owns the prepared
+    // transition shader and its readback/fade-origin handling. The old order
+    // below entered the CPU compositor on every fade tick even when the GPU
+    // transition was ready, which made a scene switch visibly slower than the
+    // steady-state animation. Keep the CPU compositor as a bounded fallback
+    // only when the GPU has no usable transition frame.
+    if (hasActiveFadeTransition()) {
+      try {
+        const gpuTransition = renderGpuFrame?.();
+        const gpuTransitionRenderer = String(gpuTransition?.renderer || "");
+        const gpuTransitionHeld = gpuTransitionRenderer.includes("hold");
+        if (isValidFrameBuffer(gpuTransition?.frame) && !gpuTransitionHeld) {
+          latestGpuFrame = gpuTransition.frame;
+          freshFrameCache = gpuTransition;
+          freshFrameCacheAt = performance.now();
+          schedulerDebugState.transitionRenderer = gpuTransitionRenderer || "gpu-transition";
+          return gpuTransition;
+        }
+        if (gpuTransitionHeld) {
+          schedulerDebugState.transitionRenderer = "gpu-transition-held-fallback";
+          // A valid held GPU frame is already the safest transition fallback.
+          // Do not immediately render the complete CPU compositor as well:
+          // that duplicated work once per fade tick and caused the visible
+          // hitch this path is meant to prevent. Retry the prepared GPU scene
+          // on the next output tick and keep the last valid frame meanwhile.
+          if (isValidFrameBuffer(gpuTransition?.frame)) {
+            latestGpuFrame = gpuTransition.frame;
+            freshFrameCache = gpuTransition;
+            freshFrameCacheAt = performance.now();
+            schedulerDebugState.transitionRenderer = "gpu-transition-hold";
+            return gpuTransition;
+          }
+        }
+      } catch (error) {
+        schedulerDebugState.transitionRenderer = "gpu-transition-error-fallback";
+      }
+      const transitionMap = typeof getTransitions === "function" ? getTransitions() : null;
+      const activeTransitions = transitionMap && typeof transitionMap === "object"
+        ? Object.entries(transitionMap).filter(([, entry]) => entry && (!entry.phase || entry.phase === "running"))
+        : [];
+      const stableFrame = isValidFrameBuffer(latestGpuFrame)
+        ? latestGpuFrame
+        : (isValidFrameBuffer(latestComposedFrame) ? latestComposedFrame : null);
+      const progress = activeTransitions.reduce((maximum, [, entry]) => {
+        const duration = Math.max(1, Number(entry.duration || 0));
+        const startedAt = Number(entry.startedAt || now);
+        const linear = Math.max(0, Math.min(1, (now - startedAt) / duration));
+        return Math.max(maximum, linear * linear * (3 - 2 * linear));
+      }, 0);
+      const savedTransitions = activeTransitions.map(([key, entry]) => [key, entry]);
+      // Render the target exactly once. Layer-level transition rendering would
+      // evaluate both old and new animations per LED, which caused the large
+      // hitch seen on complex shaders. The frame-level blend below preserves
+      // the same transition time without that duplicated work.
+      for (const [key] of savedTransitions) transitionMap[key] = null;
+      let cpuTransition;
+      try {
+        recordCpuFallback("transition-gpu-unavailable");
+        cpuTransition = renderCpuFrame();
+      } finally {
+        for (const [key, entry] of savedTransitions) transitionMap[key] = entry;
+      }
+      // Some legacy CPU animation fallbacks are much more expensive than the
+      // LED frame budget. Abort only that problematic transition after one
+      // slow sample; otherwise the same expensive path repeats every frame and
+      // looks like a total application freeze.
+      if (Number(cpuTransition?.renderMs || 0) > 24) {
+        for (const [key, entry] of savedTransitions) {
+          entry.phase = "cancelled";
+          entry.finishedAt = now;
+          entry.finishReason = "transition-frame-budget";
+          transitionMap[key] = entry;
+        }
+        schedulerDebugState.transitionWatchdog = {
+          status: "cancelled-slow-frame",
+          renderMs: Math.round(Number(cpuTransition.renderMs || 0)),
+          at: Date.now()
+        };
+        if (stableFrame) {
+          cpuTransition.frame = stableFrame;
+          cpuTransition.renderer = "cpu-transition-watchdog-hold";
+          freshFrameCache = cpuTransition;
+          freshFrameCacheAt = performance.now();
+          return cpuTransition;
+        }
+      }
+      if (stableFrame && isValidFrameBuffer(cpuTransition.frame)) {
+        if (!(cpuTransitionFrame instanceof Uint8Array) || cpuTransitionFrame.length !== cpuTransition.frame.length) {
+          cpuTransitionFrame = new Uint8Array(cpuTransition.frame.length);
+        }
+        const amount = Math.max(0, Math.min(256, Math.round(progress * 256)));
+        const inverse = 256 - amount;
+        for (let index = 0; index < cpuTransition.frame.length; index += 1) {
+          cpuTransitionFrame[index] = (stableFrame[index] * inverse + cpuTransition.frame[index] * amount + 128) >> 8;
+        }
+        cpuTransition.frame = cpuTransitionFrame;
+      }
+      cpuTransition.renderer = "cpu-transition-safe";
+      freshFrameCache = cpuTransition;
+      freshFrameCacheAt = performance.now();
+      return cpuTransition;
+    }
 
     let gpuRendered = null;
     try {
       gpuRendered = renderGpuFrame?.();
+      // A repeated fallback buffer is not evidence that the GPU recovered.
+      // Bound the hold even while fades are active, then animate on the CPU.
+      const holdingGpuFrame = !gpuRendered || String(gpuRendered.renderer || "").includes("hold");
+      if (holdingGpuFrame) {
+        if (gpuHoldStartedAt === null) gpuHoldStartedAt = now;
+        if (now - gpuHoldStartedAt >= 500) {
+          gpuRendered = null;
+          latestGpuFrame = null;
+          schedulerDebugState.gpuFallback = "cpu-after-hold-timeout";
+        }
+      } else {
+        gpuHoldStartedAt = null;
+        schedulerDebugState.gpuFallback = "none";
+      }
       // Black is a valid GPU result for gated/strobe animations. Do not use
       // luminance as a backend health check: doing so sent dark GPU scenes to
       // the CPU compositor and created the intermittent CPU transition path.
@@ -1108,16 +1336,21 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         return gpuRendered;
       }
     } catch (error) {
+      recordCpuFallback("gpu-render-exception");
       console.warn("GPU frame render failed, using CPU compatibility path", error);
     }
     // A cold GPU scene can temporarily return no/black readback while its
     // program is being warmed. Never start the expensive CPU compositor in the
     // middle of that fade; keep the last visible GPU frame until the program
     // becomes drawable.
-    if (hasActiveFadeTransition() && isGpuOnlyRender?.() !== true) {
-      const fadeHeldFrame = gpuRendered?.frame instanceof Uint8Array && hasVisibleFrame(gpuRendered.frame)
+    if (hasActiveFadeTransition()) {
+      // A cold transition is not a reason to enter the full CPU compositor.
+      // Holding the last valid GPU buffer keeps the output clock responsive
+      // while the isolated shader compiler finishes. Luminance is irrelevant:
+      // black/strobe frames are valid output too.
+      const fadeHeldFrame = isValidFrameBuffer(gpuRendered?.frame)
         ? gpuRendered.frame
-        : (latestGpuFrame instanceof Uint8Array && hasVisibleFrame(latestGpuFrame)
+        : (isValidFrameBuffer(latestGpuFrame)
           ? latestGpuFrame
           : null);
       if (fadeHeldFrame) {
@@ -1133,7 +1366,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
       const heldFrame = gpuRendered?.frame instanceof Uint8Array
         ? gpuRendered.frame
         : (latestGpuFrame instanceof Uint8Array ? latestGpuFrame : null);
-      if (heldFrame && hasVisibleFrame(heldFrame)) {
+      if (isValidFrameBuffer(heldFrame)) {
         freshFrameCache = { ...(gpuRendered || {}), frame: heldFrame };
         freshFrameCacheAt = performance.now();
         return freshFrameCache;
@@ -1143,6 +1376,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
       // especially important for headless startup where GPU prewarm is
       // intentionally deferred until after READY.
     }
+    recordCpuFallback("gpu-frame-unavailable");
     const cpuRendered = renderCpuFrame();
     if (hasVisibleFrame(cpuRendered.frame)) {
       freshFrameCache = cpuRendered;
@@ -1170,18 +1404,48 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
     return false;
   }
 
+  function isValidFrameBuffer(frame) {
+    if (!(frame instanceof Uint8Array)) return false;
+    const { width: W, height: H } = getDimensions();
+    return frame.byteLength === Math.max(0, Number(W) * Number(H) * 3);
+  }
+
   function renderCpuFrame() {
     const renderStartedAt = performance.now();
+    const diagnosticsFrame = performanceDiagnostics?.beginFrame?.({
+      scheduledAt: Number(getRenderSchedulerNextAt?.() || 0)
+    });
     beginFrameComposition?.();
     const state = getState();
     const { width: W, height: H } = getDimensions();
     // STEP37AC: dimensions are already required by the composition loop;
     // reuse them for buffer sizing instead of reading the viewport twice.
     const frame = acquireCpuFrameBuffer(W, H);
-    const fx1 = state.fx1 || NO_FX_STATE;
-    const fx2 = state.fx2 || NO_FX_STATE;
-    const fxMaster = state.fxMaster || NO_FX_STATE;
+    const audioFrame = getAudioPerformanceFrame(getAudioReactiveState(), {
+      l1Level: state.l1?.master,
+      l2Level: state.l2?.master,
+      crossfader: state.cross,
+      fx1Amount: state.fx1?.amount,
+      fx1Rate: state.fx1?.rate,
+      fx2Amount: state.fx2?.amount,
+      fx2Rate: state.fx2?.rate,
+      masterFxAmount: state.fxMaster?.amount,
+      masterFxRate: state.fxMaster?.rate
+    });
+    const audio = audioFrame.audio;
+    const masterMultiplier = audioFrame.masterMultiplier;
+    const routed = audioFrame.targets;
+    const fx1 = { ...(state.fx1 || NO_FX_STATE), amount: routed.fx1Amount ?? state.fx1?.amount, rate: routed.fx1Rate ?? state.fx1?.rate };
+    const fx2 = { ...(state.fx2 || NO_FX_STATE), amount: routed.fx2Amount ?? state.fx2?.amount, rate: routed.fx2Rate ?? state.fx2?.rate };
+    const fxMaster = { ...(state.fxMaster || NO_FX_STATE), amount: routed.masterFxAmount ?? state.fxMaster?.amount, rate: routed.masterFxRate ?? state.fxMaster?.rate };
     const fxMaster2 = state.fxMaster2 || NO_FX_STATE;
+    const fx1Prepared = prepareSingleFx?.(fx1, 0) || fx1;
+    const fx2Prepared = prepareSingleFx?.(fx2, 1) || fx2;
+    const fxMasterPrepared = prepareSingleFx?.(fxMaster, 2) || fxMaster;
+    const fxMaster2Prepared = prepareSingleFx?.(fxMaster2, 3) || fxMaster2;
+    const crossfader = routed.crossfader ?? state.cross;
+    const l1Level = routed.l1Level ?? 1;
+    const l2Level = routed.l2Level ?? 1;
     const fx1Active = isFxActive(fx1);
     const fx2Active = isFxActive(fx2);
     const fxMasterActive = isFxActive(fxMaster);
@@ -1202,8 +1466,8 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
     // still rendered, but the center master frame stayed black and the output
     // router had no useful frame to send.
     if (state.enabled !== false) {
-      const c1Mix = state.l1.flash || state.fx1.flash ? 1 : 1 - state.cross;
-      const c2Mix = state.l2.flash || state.fx2.flash ? 1 : state.cross;
+      const c1Mix = (state.l1.flash || fx1.flash ? 1 : 1 - crossfader) * l1Level;
+      const c2Mix = (state.l2.flash || fx2.flash ? 1 : crossfader) * l2Level;
       for (let y = 0; y < H; y += 1) {
         const rowOffset = y * W * 3;
         for (let x = 0; x < W; x += 1) {
@@ -1214,23 +1478,26 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
             ? renderPixelColorInPlace("l2", x, y, c2Mix, layer2Color)
             : renderPixelColor("l2", x, y, c2Mix);
           const c1 = fx1Active && applySingleFxInPlace
-            ? applySingleFxInPlace(c1Base, fx1, x, y, 0, fx1Color)
+            ? applySingleFxInPlace(c1Base, fx1Prepared, x, y, 0, fx1Color)
             : (fx1Active ? applySingleFx(c1Base, fx1, x, y, 0) : c1Base);
           const c2 = fx2Active && applySingleFxInPlace
-            ? applySingleFxInPlace(c2Base, fx2, x, y, 1, fx2Color)
+            ? applySingleFxInPlace(c2Base, fx2Prepared, x, y, 1, fx2Color)
             : (fx2Active ? applySingleFx(c2Base, fx2, x, y, 1) : c2Base);
           const blended = blendInPlace
             ? blendInPlace(c1, c2, blendedColor)
             : blend(c1, c2);
           const postFx1 = fxMasterActive && applySingleFxInPlace
-            ? applySingleFxInPlace(blended, fxMaster, x, y, 2, masterFx1Color)
+            ? applySingleFxInPlace(blended, fxMasterPrepared, x, y, 2, masterFx1Color)
             : (fxMasterActive ? applySingleFx(blended, fxMaster, x, y, 2) : blended);
           const postFx2 = fxMaster2Active && applySingleFxInPlace
-            ? applySingleFxInPlace(postFx1, fxMaster2, x, y, 3, masterFx2Color)
+            ? applySingleFxInPlace(postFx1, fxMaster2Prepared, x, y, 3, masterFx2Color)
             : (fxMaster2Active ? applySingleFx(postFx1, fxMaster2, x, y, 3) : postFx1);
+          correctedColor[0] = postFx2[0] * masterMultiplier;
+          correctedColor[1] = postFx2[1] * masterMultiplier;
+          correctedColor[2] = postFx2[2] * masterMultiplier;
           const color = applyOutputCorrectionInPlace
-            ? applyOutputCorrectionInPlace(postFx2, correctedColor)
-            : applyOutputCorrection(postFx2);
+            ? applyOutputCorrectionInPlace(correctedColor, correctedColor)
+            : applyOutputCorrection(correctedColor);
           const offset = rowOffset + x * 3;
           frame[offset] = color[0] | 0;
           frame[offset + 1] = color[1] | 0;
@@ -1242,7 +1509,13 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
       // loop, so explicitly clear the reused buffer for the black frame.
       frame.fill(0);
     }
-    return { frame, renderMs: Math.max(0, performance.now() - renderStartedAt) };
+    const renderMs = Math.max(0, performance.now() - renderStartedAt);
+    performanceDiagnostics?.endFrame?.(diagnosticsFrame, {
+      renderer: "cpu",
+      renderMs,
+      dropped: 0
+    });
+    return { frame, renderMs };
   }
 
   function acquireCpuFrameBuffer(width, height) {
@@ -1304,7 +1577,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
   }
 
   function scheduleNextDraw(now = performance.now(), force = false) {
-    const previewFrameMs = isShellViewActive() ? currentPreviewFrameMs() : shellInactivePreviewGapMs();
+    const previewFrameMs = isPreviewClockActive37CF() ? currentPreviewFrameMs() : shellInactivePreviewGapMs();
     if (drawTimerId) {
       clearPreviewTimer37CF(drawTimerId);
       drawTimerId = 0;
@@ -1476,33 +1749,61 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         // can be heavily throttled; rendering a fresh output-owned CPU frame here
         // keeps the serial/BLX transport animated instead of replaying a stale
         // first frame or blinking between old frames.
-        setRenderTime(getBeatPosition());
+        setRenderTime(getVisualTime());
         const currentPacket = getAuthoritativeFramePacket();
         const outputPolicy = getOutputRenderPolicy(currentPacket);
         schedulerDebugState.outputRenderPolicyDecision = String(outputPolicy.decision || "--");
         schedulerDebugState.outputRenderPolicyReason = String(outputPolicy.reason || "--");
         schedulerDebugState.outputRenderPolicyStaleLimitMs = Math.round(Number(outputPolicy.staleLimitMs || 0));
+        const outputBuildStartedAt = performance.now();
         const packet = getOutputFramePacket({ policy: outputPolicy, packet: currentPacket });
+        const outputPhases = schedulerDebugState.outputPhases
+          || (schedulerDebugState.outputPhases = {});
+        outputPhases.buildMs = Math.max(0, performance.now() - outputBuildStartedAt);
+        outputPhases.enqueueMs = 0;
+        outputPhases.lastAt = performance.now();
         updateOutputConsumerGateDiagnostics(packet, "output-enabled");
         schedulerDebugState.outputFrameId = Number(packet?.frameId || 0);
         schedulerDebugState.outputFrameSource = String(packet?.source || "--");
         schedulerDebugState.outputFrameAgeMs = packet?.timestamp ? Math.max(0, Math.round(performance.now() - Number(packet.timestamp))) : 0;
+        schedulerDebugState.outputRenderMs = Math.max(0, Number(packet?.renderMs || 0));
+        schedulerDebugState.outputRenderer = String(packet?.meta?.renderer || packet?.source || "--");
         schedulerDebugState.outputBlockedReason = serialEnabled ? "none" : "network-output-clock-active";
         if (!serialEnabled && packet) markSerialConsumer(packet, "network-output-observed");
         if (packet?.frame instanceof Uint8Array) {
           setLastOutputFrameAt(performance.now());
           if (serialEnabled) {
             markSerialConsumer(packet, "serial-enqueue");
+            const enqueueStartedAt = performance.now();
             enqueueOutputFrame(packet);
+            schedulerDebugState.outputPhases.enqueueMs = Math.max(0, performance.now() - enqueueStartedAt);
           }
         }
         reportOutputFrame();
+        // Keep the visible preview on the same event boundary as the output
+        // authority. The preview remains a consumer of Frame Authority, but
+        // it should not wait for an unrelated timer tick after a new output
+        // packet has already been published.
+        if (!shellViewOnly && isShellViewActive()) {
+          const previewWakeAt = performance.now();
+          const previewNextAt = Number(getRenderSchedulerNextAt?.() || 0);
+          // Do not turn a 30 FPS preview into a hidden 60 FPS compositor just
+          // because output ticks at 60 FPS. Wake immediately only when the
+          // preview has no clock yet or is already due; remote monitor packets
+          // still use their own immediate wake-up path above.
+          const previewDueWindowMs = Math.max(2, currentPreviewFrameMs() * 0.25);
+          if (!previewNextAt || previewNextAt <= previewWakeAt + previewDueWindowMs) {
+            scheduleNextDraw(previewWakeAt, true);
+          }
+        }
       } else {
         const packet = getAuthoritativeFramePacket();
         updateOutputConsumerGateDiagnostics(packet, "output-disabled");
         schedulerDebugState.outputFrameId = Number(packet?.frameId || 0);
         schedulerDebugState.outputFrameSource = String(packet?.source || "--");
         schedulerDebugState.outputFrameAgeMs = packet?.timestamp ? Math.max(0, Math.round(performance.now() - Number(packet.timestamp))) : 0;
+        schedulerDebugState.outputRenderMs = Math.max(0, Number(packet?.renderMs || 0));
+        schedulerDebugState.outputRenderer = String(packet?.meta?.renderer || packet?.source || "--");
         blockedReason = serialEnabled ? "render output disabled" : "render output + serial disabled";
         schedulerDebugState.outputBlockedReason = blockedReason;
         reportOutputFrame();
@@ -1529,6 +1830,10 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         outputFrameId: Number(schedulerDebugState.outputFrameId || 0),
         outputFrameSource: String(schedulerDebugState.outputFrameSource || "--"),
         outputFrameAgeMs: Number(schedulerDebugState.outputFrameAgeMs || 0),
+        outputRenderMs: Number(schedulerDebugState.outputRenderMs || 0),
+        outputRenderer: String(schedulerDebugState.outputRenderer || "--"),
+        outputBuildMs: Number(schedulerDebugState.outputPhases?.buildMs || 0),
+        outputEnqueueMs: Number(schedulerDebugState.outputPhases?.enqueueMs || 0),
         outputEnabled: Boolean(schedulerDebugState.outputEnabled),
         serialEnabled: Boolean(schedulerDebugState.serialEnabled),
         outputBlockedReason: String(schedulerDebugState.outputBlockedReason || "--"),
@@ -1540,6 +1845,12 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
         clockMissedTicks: Number(clockStep.missedTicks || 0),
         clockCatchupTicks: Number(clockStep.catchupTicks || 0)
       }, finishedAt);
+      performanceDiagnostics?.recordOutput?.({
+        tickMs: Math.max(0, finishedAt - startedAt),
+        frameId: Number(schedulerDebugState.outputFrameId || 0),
+        frameAgeMs: Number(schedulerDebugState.outputFrameAgeMs || 0),
+        dropped: Number(clockStep.missedTicks || 0)
+      });
       scheduleOutputTick(finishedAt);
     }
   }
@@ -1564,6 +1875,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
     return ["l1", "l2", "blend"].some((key) => {
       const transition = transitions[key];
       if (!transition) return false;
+      if (transition.phase && transition.phase !== "running") return false;
       const duration = Math.max(1, Number(transition.duration || 0));
       const startedAt = Number(transition.startedAt || 0);
       if (!Number.isFinite(startedAt) || startedAt <= 0) return true;
@@ -1573,13 +1885,41 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
 
   function drawShaderSceneDuringFade(renderer, scene, fadeActive) {
     if (!renderer?.drawShaderScene || !scene) return false;
-    // The preview renderer normally compiles lazily. During a fade that compile
-    // can block the main thread while the output clock is also active. A cache
-    // probe is compile-free; the existing LED frame is a safe fallback until
-    // deferred warmup has populated this scene program.
-    if (fadeActive && typeof renderer.canDrawShaderScene === "function"
-      && renderer.canDrawShaderScene(scene) !== true) return false;
+    // The visible Shader renderer is warmed independently from the hidden
+    // output renderer. Do not reject a scene during a fade based on a cache
+    // probe; if it is still cold, keep the last GPU frame and retry. The pure
+    // probe is important here because drawShaderScene() otherwise schedules
+    // an idle compile from the visible preview while the fade is running.
+    if (fadeActive && typeof renderer.isShaderSceneReady === "function"
+      && !renderer.isShaderSceneReady(scene)) return false;
     return renderer.drawShaderScene(scene) !== false;
+  }
+
+  function createPreviewGpuScene() {
+    const scene = createGpuScene?.();
+    if (scene) return scene;
+    // A CPU-only transition module must never freeze the dedicated Shader
+    // preview. Render the currently active GPU scenes without transition data
+    // until the transition ends; the output clock remains untouched.
+    const stableScene = createGpuScene?.({ transitionOverrides: {} });
+    if (stableScene) {
+      try {
+        schedulerDebugState.previewWatchdog = {
+          status: 'transition-fallback',
+          at: Date.now()
+        };
+      } catch {}
+    }
+    return stableScene;
+  }
+
+  function drawPreviewGpuScene(renderer, scene, fadeActive) {
+    if (drawShaderSceneDuringFade(renderer, scene, fadeActive)) return true;
+    if (!scene?.blendTransition && !scene.layers?.some?.((layer) => layer?.transition)) return false;
+    const stableScene = createGpuScene?.({ transitionOverrides: {} });
+    if (!stableScene) return false;
+    try { schedulerDebugState.previewWatchdog = { status: 'transition-draw-fallback', at: Date.now() }; } catch {}
+    return drawShaderSceneDuringFade(renderer, stableScene, fadeActive);
   }
 
   function getOutputRenderPolicy(packet = getAuthoritativeFramePacket()) {
@@ -1801,6 +2141,10 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
   }
 
   function dispose() {
+    if (previewWatchdogTimer) {
+      clearPreviewTimer37CF(previewWatchdogTimer);
+      previewWatchdogTimer = 0;
+    }
     if (drawTimerId) {
       clearPreviewTimer37CF(drawTimerId);
       drawTimerId = 0;
@@ -1826,6 +2170,7 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
   }
 
   try { windowRef.addEventListener?.("pagehide", dispose, { once: true }); } catch {}
+  armPreviewWatchdog();
 
   function armFrameTimer(delay) {
     if (drawTimerId) {

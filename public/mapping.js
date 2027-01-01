@@ -46,6 +46,7 @@ const state = {
   selectedId: null,
   dirty: false,
   previewMode: localStorage.getItem('led-engine-mapping-preview-mode') === '2d' ? '2d' : 'routing',
+  stageDiagnostics: localStorage.getItem('led-engine-mapping-stage-diagnostics') === '1',
   drag2d: null,
   canvasItems: [],
   selectedProbePartIndex: 0,
@@ -110,6 +111,7 @@ const els = {
   previewModeRouting: $('previewModeRouting'),
   previewMode2d: $('previewMode2d'),
   reset2dLayout: $('reset2dLayout'),
+  toggleStageDiagnostics: $('toggleStageDiagnostics'),
   previewModeHint: $('previewModeHint'),
   summaryReadout: $('summaryReadout'),
   segmentList: $('segmentList'),
@@ -239,6 +241,64 @@ function flushMappingRenderQueue37BP(reason = 'manual') {
   });
 }
 const mappingCommandBus37BL = { socket: null, connecting: false, queue: [] };
+let mappingSyncTimer37BL = null;
+let applyingRemoteMapping37BL = false;
+
+function mappingSyncPayload37BL() {
+  const mapping = normalizeMappingV2(state.mapping);
+  return {
+    mapping,
+    legacyMapping: mappingV2ToLegacyExport(mapping),
+    revision: Date.now()
+  };
+}
+
+function scheduleMappingStateSync37BL(delayMs = 140) {
+  if (applyingRemoteMapping37BL) return;
+  if (mappingSyncTimer37BL) clearTimeout(mappingSyncTimer37BL);
+  mappingSyncTimer37BL = setTimeout(() => {
+    mappingSyncTimer37BL = null;
+    if (applyingRemoteMapping37BL) return;
+    publishMappingCommand37BL('mapping-state', mappingSyncPayload37BL(), 'mapping-state-sync');
+  }, Math.max(40, Number(delayMs) || 140));
+}
+
+function applyRemoteMapping37BL(payload) {
+  const incoming = payload?.mapping || payload?.mappingV2;
+  if (!incoming || !Array.isArray(incoming.segments)) return false;
+  const next = normalizeMappingV2(incoming);
+  const previousSelectedId = state.selectedId;
+  applyingRemoteMapping37BL = true;
+  try {
+    state.mapping = next;
+    state.selectedId = next.segments.some((segment) => segment.id === previousSelectedId)
+      ? previousSelectedId
+      : (next.segments[0]?.id || null);
+    state.dirty = false;
+    saveMappingV2(next, localStorage);
+    localStorage.setItem(LEGACY_MAPPING_STORAGE_KEY, JSON.stringify(
+      payload?.legacyMapping || mappingV2ToLegacyExport(next)
+    ));
+    if (payload?.patch && typeof payload.patch === 'object') {
+      localStorage.setItem(ARTNET_MASTER_PATCH_STORAGE_KEY, JSON.stringify({
+        ...payload.patch,
+        savedAt: Date.now(),
+        savedBy: 'remote-mapping-sync'
+      }));
+    }
+    invalidateMappingCache();
+    scheduleRenderAll37BP('remote-mapping-sync');
+    scheduleLivePatchApply('remote-mapping-sync', 160);
+    window.dispatchEvent(new CustomEvent('led-mapping-remote-applied', {
+      detail: { mapping: next, revision: payload?.revision || null }
+    }));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    applyingRemoteMapping37BL = false;
+  }
+}
 
 function publishMappingCommand37BL(kind, payload = {}, reason = kind) {
   try {
@@ -282,7 +342,15 @@ function publishMappingCommand37BL(kind, payload = {}, reason = kind) {
     socket.addEventListener('error', () => {
       mappingCommandBus37BL.connecting = false;
     });
-    socket.addEventListener('message', () => {});
+    socket.addEventListener('message', (event) => {
+      try {
+        const message = JSON.parse(event.data);
+        if (message?.type !== 'command') return;
+        const command = message.command;
+        if (String(command?.kind || '') !== 'mapping-state') return;
+        applyRemoteMapping37BL(command?.payload || {});
+      } catch {}
+    });
   } catch {}
 }
 
@@ -336,6 +404,7 @@ function init() {
   els.previewModeRouting?.addEventListener('click', () => setPreviewMode('routing'));
   els.previewMode2d?.addEventListener('click', () => setPreviewMode('2d'));
   els.reset2dLayout?.addEventListener('click', reset2dLayout);
+  els.toggleStageDiagnostics?.addEventListener('click', toggleStageDiagnostics);
   els.saveMapping.addEventListener('click', () => { saveAndApply(); });
   els.exportMapping.addEventListener('click', exportMapping);
   els.importMapping.addEventListener('click', importMapping);
@@ -348,6 +417,16 @@ function init() {
   controls.segmentGrid?.addEventListener("keydown", stopSegmentFormControlKeys, true);
 
   els.segmentList.addEventListener('click', (event) => {
+    const reorderButton = event.target.closest('[data-reorder-strip]');
+    if (reorderButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      const card = reorderButton.closest('[data-segment-id]');
+      if (!card) return;
+      const direction = reorderButton.dataset.reorderStrip === 'up' ? -1 : 1;
+      reorderSegmentById(card.dataset.segmentId, direction);
+      return;
+    }
     if (isSegmentFormControl(event.target)) return;
     const card = event.target.closest('[data-segment-id]');
     if (!card) return;
@@ -366,7 +445,8 @@ function init() {
   let draggedSegmentId = '';
   els.segmentList.addEventListener('dragstart', (event) => {
     const card = event.target.closest('[data-segment-id]');
-    if (!card || isSegmentFormControl(event.target)) {
+    const handle = event.target.closest('[data-drag-handle]');
+    if (!card || (isSegmentFormControl(event.target) && !handle)) {
       event.preventDefault();
       return;
     }
@@ -395,13 +475,7 @@ function init() {
     const from = state.mapping.segments.findIndex((segment) => segment.id === draggedSegmentId);
     const to = Number(card.dataset.segmentIndex);
     if (from < 0 || !Number.isInteger(to) || from === to) return;
-    const segments = state.mapping.segments.slice();
-    const [moved] = segments.splice(from, 1);
-    segments.splice(to, 0, moved);
-    state.mapping = normalizeMappingV2({ ...state.mapping, segments });
-    state.selectedId = moved.id;
-    markDirty();
-    scheduleMappingRender37BP({ summary: true, diagnostics: true, preview: true, list: true, editor: true, globals: true, reason: 'reorder-strip-list' });
+    reorderSegment(from, to);
     draggedSegmentId = '';
   });
   els.segmentList.addEventListener('keydown', (event) => {
@@ -461,6 +535,34 @@ function init() {
   renderAll();
 }
 
+function reorderSegmentById(segmentId, direction) {
+  const from = state.mapping.segments.findIndex((segment) => segment.id === segmentId);
+  if (from < 0) return;
+  reorderSegment(from, from + (direction < 0 ? -1 : 1));
+}
+
+function reorderSegment(from, to) {
+  const segments = state.mapping.segments.slice();
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= segments.length || to >= segments.length || from === to) return;
+  const [moved] = segments.splice(from, 1);
+  segments.splice(to, 0, moved);
+  // The list order is the physical pixel-row order. Keep explicit Universe and
+  // startAddress on each strip untouched; only its source row changes.
+  const ordered = segments.map((segment, index) => ({
+    ...segment,
+    source: { ...segment.source, y: index }
+  }));
+  state.mapping = normalizeMappingV2({
+    ...state.mapping,
+    virtual: { ...state.mapping.virtual, height: Math.max(1, ordered.length) },
+    segments: ordered
+  });
+  state.selectedId = moved.id;
+  markDirty();
+  scheduleMappingRender37BP({ summary: true, diagnostics: true, preview: true, list: true, editor: true, globals: true, reason: 'reorder-strip-list' });
+  setStatus(`Řádek ${to + 1}: ${moved.label || moved.id}; Universe zůstal zachován.`);
+}
+
 function isSegmentFormControl(target) {
   return Boolean(target?.closest?.('input, select, textarea, button, label'));
 }
@@ -476,6 +578,7 @@ function preserveViewport(action) {
 }
 
 function stopSegmentFormControlBubble(event) {
+  if (event.target?.closest?.('[data-reorder-strip], [data-drag-handle]')) return;
   if (!isSegmentFormControl(event.target)) return;
   event.stopPropagation();
 }
@@ -593,7 +696,12 @@ function stripCardHtml(segment, index, selectedId) {
           <strong>${index + 1}. ${escapeHtml(segment.label || segment.id)}</strong>
           <span>${buildStripHeadline(segment)}</span>
         </div>
-        <label class="mini-switch" title="Zapnout/vypnout strip"><input data-field="enabled" type="checkbox" ${checked}><span>${segment.enabled ? 'ON' : 'OFF'}</span></label>
+        <div class="strip-order-tools" aria-label="Pořadí řádku">
+          <button type="button" data-drag-handle class="strip-drag-handle" title="Přetáhni za úchyt pro změnu pořadí" aria-label="Přetáhnout strip">⋮⋮</button>
+          <button type="button" data-reorder-strip="up" title="Posunout řádek nahoru" aria-label="Posunout nahoru" ${index === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" data-reorder-strip="down" title="Posunout řádek dolů" aria-label="Posunout dolů" ${index === state.mapping.segments.length - 1 ? 'disabled' : ''}>↓</button>
+          <label class="mini-switch" title="Zapnout/vypnout strip"><input data-field="enabled" type="checkbox" ${checked}><span>${segment.enabled ? 'ON' : 'OFF'}</span></label>
+        </div>
       </div>
       <div class="strip-meta-row">
         ${badgeHtml(`PX ${p.pixelCount}`)}
@@ -1472,12 +1580,31 @@ function setPreviewMode(mode) {
   localStorage.setItem('led-engine-mapping-preview-mode', state.previewMode);
   if (els.previewModeRouting) els.previewModeRouting.classList.toggle('active', state.previewMode === 'routing');
   if (els.previewMode2d) els.previewMode2d.classList.toggle('active', state.previewMode === '2d');
+  syncStageDiagnosticsButton();
   if (els.previewModeHint) {
     els.previewModeHint.textContent = state.previewMode === '2d'
-      ? 'Drag strips in the canvas to place them in the virtual 2D layout. The position is saved with the mapping.'
+      ? 'STAGE LAYOUT: drag strips into their physical position. The layout is saved separately and will be reusable by Stage Review.'
       : 'Each row is one whole strip. Internal dividers show where that strip is split into patch parts or universes.';
   }
   scheduleMappingRender37BP({ summary: false, preview: true, reason: `preview-mode-${state.previewMode}` });
+}
+
+function syncStageDiagnosticsButton() {
+  if (!els.toggleStageDiagnostics) return;
+  const active = state.stageDiagnostics === true;
+  els.toggleStageDiagnostics.textContent = `DIAGNOSTICS ${active ? 'ON' : 'OFF'}`;
+  els.toggleStageDiagnostics.classList.toggle('active', active);
+  els.toggleStageDiagnostics.setAttribute('aria-pressed', String(active));
+  els.toggleStageDiagnostics.title = active
+    ? 'Hide centerline, start/end markers and source row details'
+    : 'Show centerline, start/end markers and source row details';
+}
+
+function toggleStageDiagnostics() {
+  state.stageDiagnostics = !state.stageDiagnostics;
+  localStorage.setItem('led-engine-mapping-stage-diagnostics', state.stageDiagnostics ? '1' : '0');
+  syncStageDiagnosticsButton();
+  drawPreview();
 }
 
 function mappingCanvasMetrics() {
@@ -1492,6 +1619,28 @@ function mappingCanvasMetrics() {
   return { width, height, dpr };
 }
 
+function stagePositionForSegment(segment, index) {
+  const positions = state.mapping.layout?.stage?.positions || {};
+  const position = positions[segment.id] || {};
+  return {
+    x: Number.isFinite(Number(position.x)) ? Number(position.x) : Number(segment.source?.x || 0),
+    y: Number.isFinite(Number(position.y)) ? Number(position.y) : Number(segment.source?.y || index),
+    rotation: Number.isFinite(Number(position.rotation)) ? Number(position.rotation) : 0,
+    scale: Number.isFinite(Number(position.scale)) ? Math.max(.1, Number(position.scale)) : 1,
+    flipX: position.flipX === true,
+    flipY: position.flipY === true
+  };
+}
+
+function stageLayoutWithPositions(nextPositions, overrides = {}) {
+  const current = state.mapping.layout?.stage || {};
+  return {
+    ...current,
+    ...overrides,
+    positions: nextPositions
+  };
+}
+
 function draw2dPreview() {
   els.canvas.style.height = '';
   const { width, height, dpr } = mappingCanvasMetrics();
@@ -1502,55 +1651,101 @@ function draw2dPreview() {
   state.canvasItems = [];
 
   const segments = state.mapping.segments;
-  const virtualWidth = Math.max(1, state.mapping.virtual?.width || 1, ...segments.map((s) => Number(s.source?.x || 0) + Number(s.source?.width || s.physical?.pixelCount || 1)));
-  const virtualHeight = Math.max(1, state.mapping.virtual?.height || 1, ...segments.map((s) => Number(s.source?.y || 0) + Number(s.source?.height || 1)));
+  const stage = state.mapping.layout?.stage || {};
+  const stageWidth = Math.max(1, Number(stage.width || 0), ...segments.map((segment, index) => {
+    const position = stagePositionForSegment(segment, index);
+    return position.x + Math.max(1, Math.round(Number(segment.source?.width || segment.physical?.pixelCount || 1) * position.scale));
+  }));
+  const stageHeight = Math.max(1, Number(stage.height || 0), ...segments.map((segment, index) => {
+    const position = stagePositionForSegment(segment, index);
+    return position.y + Math.max(1, Math.round(Number(segment.source?.height || 1) * position.scale));
+  }));
   const pad = 22 * dpr;
   const plotW = Math.max(1, width - pad * 2);
   const plotH = Math.max(1, height - pad * 2);
-  const scale = Math.min(plotW / virtualWidth, plotH / virtualHeight);
-  const offsetX = (width - virtualWidth * scale) / 2;
-  const offsetY = (height - virtualHeight * scale) / 2;
+  const scale = Math.min(plotW / stageWidth, plotH / stageHeight);
+  const offsetX = (width - stageWidth * scale) / 2;
+  const offsetY = (height - stageHeight * scale) / 2;
   const labelScale = Math.max(10 * dpr, Math.min(15 * dpr, scale * 0.22));
+  const gridStepX = Math.max(1, Math.ceil(stageWidth / 12));
+  const gridStepY = Math.max(1, Math.ceil(stageHeight / 8));
 
-  ctx.strokeStyle = 'rgba(255,255,255,.08)';
+  ctx.fillStyle = 'rgba(10,28,38,.68)';
+  roundRect(ctx, offsetX, offsetY, stageWidth * scale, stageHeight * scale, 10 * dpr); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,217,255,.22)';
   ctx.lineWidth = Math.max(1, dpr);
-  for (let x = 0; x <= virtualWidth; x += Math.max(1, Math.ceil(virtualWidth / 12))) {
+  roundRect(ctx, offsetX, offsetY, stageWidth * scale, stageHeight * scale, 10 * dpr); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.08)';
+  for (let x = 0; x <= stageWidth; x += gridStepX) {
     const px = offsetX + x * scale;
-    ctx.beginPath(); ctx.moveTo(px, offsetY); ctx.lineTo(px, offsetY + virtualHeight * scale); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px, offsetY); ctx.lineTo(px, offsetY + stageHeight * scale); ctx.stroke();
   }
-  for (let y = 0; y <= virtualHeight; y += Math.max(1, Math.ceil(virtualHeight / 8))) {
+  for (let y = 0; y <= stageHeight; y += gridStepY) {
     const py = offsetY + y * scale;
-    ctx.beginPath(); ctx.moveTo(offsetX, py); ctx.lineTo(offsetX + virtualWidth * scale, py); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(offsetX, py); ctx.lineTo(offsetX + stageWidth * scale, py); ctx.stroke();
   }
 
   segments.forEach((segment, index) => {
-    const sx = Number(segment.source?.x || 0);
-    const sy = Number(segment.source?.y || 0);
-    const sw = Math.max(1, Number(segment.source?.width || segment.physical?.pixelCount || 1));
-    const sh = Math.max(1, Number(segment.source?.height || 1));
-    const x = offsetX + sx * scale;
-    const y = offsetY + sy * scale;
-    const w = Math.max(8 * dpr, sw * scale);
-    const h = Math.max(12 * dpr, sh * scale);
+    const position = stagePositionForSegment(segment, index);
+    const stripWidth = Math.max(1, Number(segment.source?.width || segment.physical?.pixelCount || 1)) * position.scale;
+    const stripHeight = Math.max(1, Number(segment.source?.height || 1)) * position.scale;
+    const x = offsetX + position.x * scale;
+    const y = offsetY + position.y * scale;
+    const w = Math.max(10 * dpr, stripWidth * scale);
+    const h = Math.max(12 * dpr, stripHeight * scale);
     const selected = segment.id === state.selectedId;
     const color = segment.enabled ? previewStripColor(segment, index) : 'rgba(120,120,120,.25)';
+    const angle = (Number(position.rotation) * Math.PI) / 180;
+    const centerX = x + w / 2;
+    const centerY = y + h / 2;
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(angle);
+    ctx.scale(position.flipX ? -1 : 1, position.flipY ? -1 : 1);
     ctx.fillStyle = selected ? 'rgba(126,240,194,.20)' : 'rgba(255,255,255,.04)';
-    roundRect(ctx, x, y, w, h, Math.min(8 * dpr, h / 3)); ctx.fill();
+    roundRect(ctx, -w / 2, -h / 2, w, h, Math.min(8 * dpr, h / 3)); ctx.fill();
     ctx.fillStyle = color;
-    roundRect(ctx, x + Math.max(2, dpr), y + Math.max(2, dpr), Math.max(4, w - 2 * dpr), Math.max(6, h - 2 * dpr), Math.min(6 * dpr, h / 3)); ctx.fill();
+    roundRect(ctx, -w / 2 + Math.max(2, dpr), -h / 2 + Math.max(2, dpr), Math.max(4, w - 2 * dpr), Math.max(6, h - 2 * dpr), Math.min(6 * dpr, h / 3)); ctx.fill();
+    const markerRadius = Math.max(2.5 * dpr, Math.min(6 * dpr, h * .32));
+    const reverse = String(segment.physical?.direction || 'forward').toLowerCase() === 'reverse';
+    const startX = reverse ? w / 2 : -w / 2;
+    const endX = reverse ? -w / 2 : w / 2;
+    const markerPositions = state.stageDiagnostics
+      ? [[startX, '#7ef0c2'], [0, '#ffffff'], [endX, '#ff6b7a']]
+      : [[-w / 2, '#7ef0c2'], [0, '#ffffff'], [w / 2, '#ff6b7a']];
+    markerPositions.forEach(([markerX, markerColor]) => {
+      ctx.fillStyle = markerColor;
+      ctx.beginPath(); ctx.arc(markerX, 0, markerRadius, 0, Math.PI * 2); ctx.fill();
+    });
+    if (state.stageDiagnostics) {
+      ctx.strokeStyle = 'rgba(126,240,194,.72)';
+      ctx.lineWidth = Math.max(1, dpr);
+      ctx.setLineDash?.([4 * dpr, 3 * dpr]);
+      ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.stroke();
+      ctx.setLineDash?.([]);
+    }
     ctx.strokeStyle = selected ? '#7ef0c2' : 'rgba(255,255,255,.18)';
     ctx.lineWidth = selected ? 2 * dpr : dpr;
-    roundRect(ctx, x, y, w, h, Math.min(8 * dpr, h / 3)); ctx.stroke();
+    roundRect(ctx, -w / 2, -h / 2, w, h, Math.min(8 * dpr, h / 3)); ctx.stroke();
+    ctx.restore();
     if (w > 42 * dpr) {
       ctx.fillStyle = '#eff6ff';
       ctx.font = `${labelScale}px ui-sans-serif`;
-      ctx.fillText(`${index + 1}. ${segment.label}`, x + 5 * dpr, y + Math.min(h - 5 * dpr, labelScale + 4 * dpr));
+      const directionLabel = reverse ? 'REV' : 'FWD';
+      const diagnosticLabel = state.stageDiagnostics
+        ? ` · ${directionLabel} · ${segment.physical?.pixelCount || 0}px · srcY ${segment.source?.y ?? index}`
+        : '';
+      ctx.fillText(`${index + 1}. ${segment.label}${diagnosticLabel}`, x + 5 * dpr, y + Math.min(h - 5 * dpr, labelScale + 4 * dpr));
     }
-    state.canvasItems.push({ id: segment.id, x, y, w, h, virtualX: sx, virtualY: sy, scale, offsetX, offsetY });
+    state.canvasItems.push({ id: segment.id, x: x - 5 * dpr, y: y - 5 * dpr, w: w + 10 * dpr, h: h + 10 * dpr, virtualX: position.x, virtualY: position.y, scale, offsetX, offsetY });
   });
-  ctx.fillStyle = 'rgba(239,246,255,.55)';
+  ctx.fillStyle = 'rgba(239,246,255,.72)';
   ctx.font = `${Math.max(10, 11 * dpr)}px ui-sans-serif`;
-  ctx.fillText(`${virtualWidth} × ${virtualHeight} virtual px · drag to place`, pad, height - 7 * dpr);
+  ctx.fillText(`STAGE LAYOUT · ${stageWidth} × ${stageHeight} · ● start  ● middle  ● end`, pad, height - 7 * dpr);
+  if (state.stageDiagnostics) {
+    ctx.fillStyle = 'rgba(126,240,194,.88)';
+    ctx.fillText('DIAGNOSTICS · green=start · white=center · red=end · REV reverses physical order', pad, height - 23 * dpr);
+  }
 }
 
 function drawPreview() {
@@ -1584,10 +1779,18 @@ function move2dDrag(event) {
   const dy = (point.y - drag.startY) / Math.max(0.0001, drag.scale);
   const nextX = Math.max(0, Math.round(drag.originX + dx));
   const nextY = Math.max(0, Math.round(drag.originY + dy));
-  const segments = state.mapping.segments.map((segment) => segment.id === drag.id
-    ? { ...segment, source: { ...segment.source, x: nextX, y: nextY } }
-    : segment);
-  state.mapping = normalizeMappingV2({ ...state.mapping, segments, virtual: { ...state.mapping.virtual, width: Math.max(state.mapping.virtual.width, nextX + (selectedSegment()?.source?.width || 1)), height: Math.max(state.mapping.virtual.height, nextY + (selectedSegment()?.source?.height || 1)) } });
+  const selected = state.mapping.segments.find((segment) => segment.id === drag.id);
+  if (!selected) return;
+  const positions = Object.fromEntries(state.mapping.segments.map((segment, index) => [
+    segment.id,
+    segment.id === drag.id ? { ...stagePositionForSegment(segment, index), x: nextX, y: nextY } : stagePositionForSegment(segment, index)
+  ]));
+  const stageWidth = Math.max(Number(state.mapping.layout?.stage?.width || 1), nextX + Math.max(1, Math.round(Number(selected.source?.width || selected.physical?.pixelCount || 1) * Number(positions[drag.id].scale || 1))));
+  const stageHeight = Math.max(Number(state.mapping.layout?.stage?.height || 1), nextY + Math.max(1, Math.round(Number(selected.source?.height || 1) * Number(positions[drag.id].scale || 1))));
+  state.mapping = normalizeMappingV2({
+    ...state.mapping,
+    layout: { ...state.mapping.layout, stage: stageLayoutWithPositions(positions, { width: stageWidth, height: stageHeight }) }
+  });
   state.dirty = true;
   scheduleMappingRender37BP({ summary: false, preview: true, reason: '2d-drag' });
   event.preventDefault();
@@ -1602,12 +1805,29 @@ function end2dDrag(event) {
 
 function reset2dLayout() {
   const rowGap = Math.max(0, Number(state.mapping.layout?.rowGap || 20));
-  const segments = state.mapping.segments.map((segment, index) => ({
-    ...segment,
-    source: { ...segment.source, x: 0, y: index * (Number(segment.source?.height || 1) + rowGap) }
+  const columns = Math.max(1, Number(state.mapping.layout?.columns || 4));
+  const maxWidth = Math.max(1, ...state.mapping.segments.map((segment) => Number(segment.source?.width || segment.physical?.pixelCount || 1)));
+  const maxHeight = Math.max(1, ...state.mapping.segments.map((segment) => Number(segment.source?.height || 1)));
+  const positions = Object.fromEntries(state.mapping.segments.map((segment, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    return [segment.id, {
+      ...stagePositionForSegment(segment, index),
+      x: column * (maxWidth + rowGap),
+      y: row * (maxHeight + rowGap),
+      rotation: 0,
+      scale: 1,
+      flipX: false,
+      flipY: false
+    }];
   }));
-  const height = Math.max(1, ...segments.map((s) => Number(s.source.y || 0) + Number(s.source.height || 1)));
-  state.mapping = normalizeMappingV2({ ...state.mapping, virtual: { ...state.mapping.virtual, height }, segments });
+  const rows = Math.max(1, Math.ceil(state.mapping.segments.length / columns));
+  const stageWidth = Math.max(1, Math.min(columns, state.mapping.segments.length) * maxWidth + Math.max(0, Math.min(columns, state.mapping.segments.length) - 1) * rowGap);
+  const stageHeight = Math.max(1, rows * maxHeight + Math.max(0, rows - 1) * rowGap);
+  state.mapping = normalizeMappingV2({
+    ...state.mapping,
+    layout: { ...state.mapping.layout, stage: stageLayoutWithPositions(positions, { width: stageWidth, height: stageHeight }) }
+  });
   state.dirty = true;
   scheduleMappingRender37BP({ summary: true, diagnostics: true, preview: true, list: true, editor: true, globals: true, reason: 'reset-2d-layout' });
 }
@@ -1862,6 +2082,7 @@ async function saveAndApply() {
   state.mapping = normalizeMappingV2(state.mapping);
   saveMappingV2(state.mapping, localStorage);
   localStorage.setItem(LEGACY_MAPPING_STORAGE_KEY, JSON.stringify(mappingV2ToLegacyExport(state.mapping)));
+  scheduleMappingStateSync37BL(0);
   state.dirty = false;
   renderDiagnostics();
   const patch = getArtNetPatch();
@@ -1942,6 +2163,7 @@ function normalizeSegmentDeep(segment) {
 function markDirty() {
   state.dirty = true;
   invalidateMappingCache();
+  scheduleMappingStateSync37BL();
 }
 
 function invalidateMappingCache() {
@@ -2131,7 +2353,6 @@ async function sendProbeFrame(kind = 'part') {
   const segment = selectedSegment();
   if (!segment) return renderProbeStatus('no strip selected');
   const mapping = normalizeMappingV2(state.mapping);
-  const patch = getArtNetPatch();
   const totalPixels = Math.max(1, Number(mapping.virtual.width || 1) * Number(mapping.virtual.height || 1));
   const rgb = new Array(totalPixels * 3).fill(0);
   const parts = currentProbeParts();
@@ -2140,18 +2361,32 @@ async function sendProbeFrame(kind = 'part') {
   const stripColor = probeStripColor(selectedIndex());
   paintProbeTargets({ rgb, width: mapping.virtual.width, stripIndex: selectedIndex(), targets, stripColor, kind, direction: segment?.physical?.direction || 'forward' });
   try {
-    await publishArtNetPatch(patch, `mapping-probe-patch-${kind}-step37e`);
-    await refreshServerPatchReport(`probe patch active: ${kind}`);
+    // Resolve the configured live target first. Mapping entries commonly
+    // contain the Art-Net slot but no IP; the sender still has the real target.
+    // Passing it into the compiled probe patch prevents a silent fallback to
+    // the legacy default strip map.
     const liveConfig = await fetchJson('/api/artnet/live-config');
     const cfg = liveConfig?.config || {};
+    const outputIp = cfg.outputIp || cfg.host || '';
+    const outputPort = Number(cfg.port || 6454);
+    const patch = compileArtNetPatchFromMappingV2(mapping, {
+      width: mapping.virtual.width,
+      height: mapping.virtual.height,
+      outputIp,
+      targetPort: outputPort
+    });
+    await publishArtNetPatch(patch, `mapping-probe-patch-${kind}-step37e`);
+    await refreshServerPatchReport(`probe patch active: ${kind}`);
     const payload = {
-      outputIp: cfg.outputIp || '2.1.1.30',
-      host: cfg.outputIp || '2.1.1.30',
-      port: Number(cfg.port || 6454),
+      outputIp: outputIp || '2.1.1.30',
+      host: outputIp || '2.1.1.30',
+      port: outputPort,
       startUniverse: Number(cfg.universeStart || 0),
       fps: Number(cfg.fps || 60),
-      stripCount: Number(cfg.stripCount || mapping.virtual.height || 8),
-      pixelsPerStrip: Number(cfg.pixelsPerStrip || mapping.virtual.width || 300),
+      width: Number(mapping.virtual.width || cfg.pixelsPerStrip || 300),
+      height: Number(mapping.virtual.height || cfg.stripCount || 8),
+      stripCount: Number(mapping.virtual.height || cfg.stripCount || 8),
+      pixelsPerStrip: Number(mapping.virtual.width || cfg.pixelsPerStrip || 300),
       pixelsPerUniverse: Number(cfg.pixelsPerUniverse || 170),
       targetMode: cfg.targetMode || 'unicast',
       bindIp: cfg.bindIp || '',
@@ -2163,6 +2398,10 @@ async function sendProbeFrame(kind = 'part') {
       sourceMode: 'explicit-frame',
       mode: 'udp-armed',
       armed: true,
+      // Probe buttons are explicit operator actions. This allows the live
+      // sender guard to distinguish a deliberate mapping test from an
+      // autonomous/debug writer while the master output is running.
+      operatorIntent: true,
       artSyncMode: 'off'
     };
     publishMappingCommand37BL('mapping-test', { kind, stripIndex: selectedIndex(), partIndex: state.selectedProbePartIndex }, `mapping-probe-${kind}`);
@@ -2186,7 +2425,8 @@ function setSelectedStripEnabled(enabled) {
   const segment = selectedSegment();
   if (index < 0 || !segment) return renderProbeStatus('no strip selected');
   setStripEnabledAt(index, enabled);
-  renderProbeStatus(enabled ? 'selected strip ON | press SAVE + APPLY PATCH' : 'selected strip OFF | will be black after SAVE + APPLY PATCH');
+  scheduleLivePatchApply(`selected-strip-${enabled ? 'on' : 'off'}`, 30);
+  renderProbeStatus(enabled ? 'selected strip ON | live patch queued' : 'selected strip OFF | live patch queued');
 }
 
 function setAllStripsEnabled(enabled) {
@@ -2194,7 +2434,8 @@ function setAllStripsEnabled(enabled) {
   state.mapping = normalizeMappingV2({ ...state.mapping, segments: nextSegments });
   markDirty();
   scheduleRenderAll37BP("deferred-render-all");
-  renderProbeStatus(enabled ? 'all strips ON | press SAVE + APPLY PATCH' : 'all strips OFF | output will blackout after SAVE + APPLY PATCH');
+  scheduleLivePatchApply(`all-strips-${enabled ? 'on' : 'off'}`, 30);
+  renderProbeStatus(enabled ? 'all strips ON | live patch queued' : 'all strips OFF | live patch queued');
 }
 
 function setStripEnabledAt(index, enabled) {
@@ -2245,7 +2486,8 @@ function applySelectedStripRgbOrder(order = 'rgb') {
   state.mapping = normalizeMappingV2({ ...state.mapping, segments: nextSegments });
   markDirty();
   scheduleRenderAll37BP("deferred-render-all");
-  renderProbeStatus(`RGB order saved as ${nextOrder.toUpperCase()} | press SAVE + APPLY PATCH`);
+  scheduleLivePatchApply(`rgb-order-${nextOrder}`, 30);
+  renderProbeStatus(`RGB order saved as ${nextOrder.toUpperCase()} | live patch queued`);
 }
 
 async function blackoutProbeFrame() {

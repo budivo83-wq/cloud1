@@ -842,7 +842,8 @@ body.mapping-page {
   cursor: pointer;
 }
 .preview-mode-toggle button.active,
-.preview-reset:hover {
+.preview-reset:hover,
+.preview-reset.active {
   color: #071017;
   background: #7ef0c2;
 }
@@ -874,6 +875,45 @@ body.mapping-page {
 .mapping-v2-workbench .strip-card-head {
   padding-bottom: 7px;
   border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.mapping-v2-workbench .strip-order-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.mapping-v2-workbench .strip-order-tools button {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 5px;
+  border: 1px solid rgba(126,240,194,.24);
+  border-radius: 4px;
+  background: rgba(126,240,194,.06);
+  color: rgba(239,246,255,.86);
+  cursor: pointer;
+}
+
+.mapping-v2-workbench .strip-order-tools button:hover:not(:disabled),
+.mapping-v2-workbench .strip-order-tools button:focus-visible {
+  border-color: rgba(126,240,194,.72);
+  background: rgba(126,240,194,.16);
+}
+
+.mapping-v2-workbench .strip-order-tools button:disabled {
+  opacity: .28;
+  cursor: default;
+}
+
+.mapping-v2-workbench .strip-order-tools .strip-drag-handle {
+  cursor: grab;
+  color: #7ef0c2;
+  letter-spacing: -2px;
+}
+
+.mapping-v2-workbench .strip-order-tools .strip-drag-handle:active {
+  cursor: grabbing;
 }
 
 .mapping-v2-workbench .inline-strip-card .strip-card-head strong {

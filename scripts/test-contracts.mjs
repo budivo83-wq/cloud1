@@ -6,7 +6,6 @@ const root = process.cwd();
 const requiredFiles = [
   "server.js",
   "public/index.html",
-  "public/login.html",
   "public/mapping.html",
   "public/settings.html",
   "public/animations.html",
@@ -14,17 +13,11 @@ const requiredFiles = [
   "public/runtime/startup_sequence.js",
   "public/runtime/selected_modules_loader.js",
   "src/server/main_routes_registry.js",
-  "src/server/auth_routes.js",
   "src/server/meta_routes.js",
   "src/server/live_routes.js"
 ];
 
 const requiredPatterns = [
-  {
-    file: "src/server/auth_routes.js",
-    pattern: /app\.post\("\/api\/auth\/login"/,
-    note: "login route must stay registered"
-  },
   {
     file: "src/server/meta_routes.js",
     pattern: /app\.get\("\/api\/list\/:folder"/,

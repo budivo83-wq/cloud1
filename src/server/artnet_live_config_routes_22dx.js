@@ -9,7 +9,6 @@ const DEFAULT_CONFIG = Object.freeze({
 });
 
 const ALLOWED_VISUAL_PATTERNS = Object.freeze([
-  'visible-chase',
   'black',
   'blackout',
   'master',
@@ -22,7 +21,6 @@ const ALLOWED_VISUAL_PATTERNS = Object.freeze([
 const ALLOWED_SOURCE_MODES = Object.freeze([
   'performance-master-only',
   'master-with-cache',
-  'test-generator',
   'explicit-frame'
 ]);
 

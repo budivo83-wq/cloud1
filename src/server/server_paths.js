@@ -7,20 +7,6 @@ export const assetFolderAliases = Object.freeze({
   l2_palettes: "l1_palettes"
 });
 
-export const publicPaths = Object.freeze(
-  new Set([
-    "/login.html",
-    "/login.js",
-    "/login.css",
-    "/appearance.js",
-    "/style.css",
-    "/login.png",
-    "/bg.jpg",
-    "/bg.png",
-    "/favicon.ico"
-  ])
-);
-
 export function createServerPaths(rootDir) {
   return Object.freeze({
     publicDir: path.join(rootDir, "public"),
@@ -28,7 +14,6 @@ export function createServerPaths(rootDir) {
     runtimePrefsFile: path.join(rootDir, "data", "runtime-profile-prefs.json"),
     liveStateFile: path.join(rootDir, "data", "live-state.json"),
     liveAuditFile: path.join(rootDir, "data", "live-audit-log.json"),
-    authFile: path.join(rootDir, "auth.json"),
     animationLibraryFile: path.join(rootDir, "data", "animation-library.json")
   });
 }

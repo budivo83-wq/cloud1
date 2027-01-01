@@ -9,7 +9,7 @@ const state = source.slice(start, end);
 assert.match(state, /window\.leddjAudioAnalysisState = Object\.freeze/, 'public analysis state must be immutable');
 for (const name of [
   'timestamp', 'bpm', 'beat', 'beatInBar', 'phraseBeat', 'cycleLength',
-  'tempoConfidence', 'autocorrelationConfidence', 'phraseLockConfidence',
+  'tempoConfidence', 'beatConfidence', 'autocorrelationConfidence', 'phraseLockConfidence',
   'phraseLockConfirmed', 'phraseBoundaryConfidence', 'section',
   'energy', 'motion', 'brightness', 'pulse',
   'kick', 'snare', 'clap', 'tom', 'hihat', 'vocal', 'drop',
@@ -22,7 +22,7 @@ assert.match(source, /publishAnalysisState\(now, \{ bpm, kick, snare, clap, tom,
 
 const sampleState = {
   timestamp: 12, bpm: 120, beat: 1, beatInBar: 1, phraseBeat: 1, cycleLength: 128,
-  tempoConfidence: 0.8, autocorrelationConfidence: 0.7, phraseLockConfidence: 0.75,
+  tempoConfidence: 0.8, beatConfidence: 0.78, autocorrelationConfidence: 0.7, phraseLockConfidence: 0.75,
   phraseLockConfirmed: true, phraseBoundaryConfidence: 0.6, section: 'GROOVE',
   energy: 0.5, motion: 0.4, brightness: 0.6, pulse: 0.8,
   kick: 0.9, snare: 0.1, clap: 0.05, tom: 0.2, hihat: 0.3, vocal: 0.2, drop: 0,

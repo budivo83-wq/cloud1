@@ -203,14 +203,7 @@ const MASTER_FRAME_SOURCE_PATTERNS = Object.freeze([
   'performance-master'
 ]);
 
-const EXPLICIT_GENERATOR_PATTERNS = Object.freeze([
-  'visible-chase'
-]);
-
-
 const BACKEND_WRITER_FORBIDDEN_SOURCES_37BZ = Object.freeze([
-  'visible-chase',
-  'test-generator',
   'fallback',
   'startup-fallback',
   'preview',
@@ -243,7 +236,6 @@ function backendWriterGuard37BZ(state, frameOptions = {}, context = 'send-one') 
   if (explicitOperator && (visualPattern === 'blackout' || visualPattern === 'black' || hasExplicitRgb)) return { ok: true, allowed: true, reason: 'explicit-operator-frame' };
   if (isMasterLive) {
     if (forbidden) return { ok: false, allowed: false, reason: 'backend-writer-forbidden-source', forbidden, context, visualPattern, sourceMode, frameClockSource, source };
-    if (sourceMode === 'test-generator' || visualPattern === 'visible-chase') return { ok: false, allowed: false, reason: 'backend-generator-blocked-during-master-live', context, visualPattern, sourceMode };
     if (!hasExplicitRgb && !isMasterFrame && !explicitOperator) return { ok: false, allowed: false, reason: 'backend-autonomous-frame-blocked-during-master-live', context, visualPattern, sourceMode };
   }
   return { ok: true, allowed: true, reason: 'allowed' };
@@ -252,7 +244,6 @@ function backendWriterGuard37BZ(state, frameOptions = {}, context = 'send-one') 
 const SOURCE_MODES = Object.freeze([
   'performance-master-only',
   'master-with-cache',
-  'test-generator',
   'explicit-frame'
 ]);
 
@@ -264,7 +255,6 @@ function normalizeVisualPattern(value, fallback = 'master-framebus') {
   const pattern = String(value || '').trim();
   if (wantsMasterFrameSource(pattern)) return pattern;
   if (pattern === 'black' || pattern === 'blackout') return pattern;
-  if (EXPLICIT_GENERATOR_PATTERNS.includes(pattern)) return pattern;
   return fallback;
 }
 
@@ -282,8 +272,7 @@ function resolveSourcePolicy(frameOptions = {}, stateOptions = {}) {
     visualPattern,
     wantsMaster,
     allowMasterCache: sourceMode === 'master-with-cache',
-    allowSyntheticGenerator: sourceMode === 'test-generator',
-    allowExplicitFrame: sourceMode === 'explicit-frame' || sourceMode === 'test-generator' || !wantsMaster
+    allowExplicitFrame: sourceMode === 'explicit-frame' || !wantsMaster
   });
 }
 
@@ -579,38 +568,6 @@ function addIntervalStat(box, interval, target) {
   box.jitterAvgMs = Number((((Number(box.jitterAvgMs || 0) * (jitterSamples - 1)) + diff) / jitterSamples).toFixed(2));
 }
 
-function makeVisibleLivePattern({ stripCount = 8, pixelsPerStrip = 300, frameIndex = 0, bpm = 145 } = {}) {
-  const strips = clampInt(stripCount, 1, 64, 8);
-  const pixels = clampInt(pixelsPerStrip, 1, 1000, 300);
-  const out = new Uint8Array(strips * pixels * 3);
-  const speed = Math.max(1, Math.round(Number(bpm || 145) / 30));
-  const head = (Math.floor(frameIndex * speed) % pixels + pixels) % pixels;
-  const tail = Math.max(12, Math.round(pixels * 0.055));
-  for (let s = 0; s < strips; s += 1) {
-    const stripPhase = Math.floor((s / Math.max(1, strips)) * pixels);
-    const localHead = (head + stripPhase) % pixels;
-    const baseHue = (s * 37 + frameIndex * 2) % 256;
-    for (let x = 0; x < pixels; x += 1) {
-      const dist = Math.min((x - localHead + pixels) % pixels, (localHead - x + pixels) % pixels);
-      const hit = dist <= tail;
-      const edge = x === 0 || x === pixels - 1 || x === 149 || x === 150;
-      let r = 0, g = 0, b = 0;
-      if (hit) {
-        const power = Math.max(0, 1 - dist / Math.max(1, tail));
-        r = clampByte(30 + power * (180 + (baseHue % 60)));
-        g = clampByte(20 + power * (90 + ((baseHue + 80) % 90)));
-        b = clampByte(45 + power * (130 + ((baseHue + 150) % 70)));
-      }
-      if (edge && ((Math.floor(frameIndex / 15) + s) % 2 === 0)) {
-        r = Math.max(r, 80); g = Math.max(g, 80); b = Math.max(b, 80);
-      }
-      const i = (s * pixels + x) * 3;
-      out[i] = r; out[i + 1] = g; out[i + 2] = b;
-    }
-  }
-  return out;
-}
-
 function buildMasterFrameInfo(latestMaster, fallback = null) {
   if (!latestMaster) return fallback || null;
   return {
@@ -672,15 +629,12 @@ function buildStep22DqFrameFast(options = {}) {
   const latestMaster = options.masterFrameSnapshot?.frame ? options.masterFrameSnapshot : null;
   const masterFallback = wantsMaster && !latestMaster && !hasExplicitFrame;
   const usesBlackPattern = visualPattern === 'black' || visualPattern === 'blackout';
-  const usesSyntheticPattern = sourcePolicy.allowSyntheticGenerator && EXPLICIT_GENERATOR_PATTERNS.includes(visualPattern);
   const rgb = options.rgb
     || options.frame
     || latestMaster?.frame
     || (usesBlackPattern || masterFallback
       ? makeBlackFrame({ stripCount, pixelsPerStrip })
-      : (usesSyntheticPattern
-        ? makeVisibleLivePattern({ stripCount, pixelsPerStrip, frameIndex, bpm })
-        : makeBlackFrame({ stripCount, pixelsPerStrip })));
+      : makeBlackFrame({ stripCount, pixelsPerStrip }));
   const frameSource = latestMaster
     ? 'master-framebus'
     : (options.frameClockSource === 'master-live-fresh'
@@ -688,7 +642,7 @@ function buildStep22DqFrameFast(options = {}) {
       : (options.frameClockSource
         || (masterFallback
           ? 'master-framebus-missing-blackout'
-          : (hasExplicitFrame ? 'explicit-frame' : (usesBlackPattern ? 'explicit-blackout' : (usesSyntheticPattern ? 'explicit-visible-chase' : 'blackout-default'))))));
+          : (hasExplicitFrame ? 'explicit-frame' : (usesBlackPattern ? 'explicit-blackout' : 'blackout-default')))));
   const patchWidth = clampInt(options.width ?? options.artnetPatch?.width ?? latestMaster?.artnetPatch?.width, 1, 65535, pixelsPerStrip);
   const patchHeight = clampInt(options.height ?? options.artnetPatch?.height ?? latestMaster?.artnetPatch?.height, 1, 65535, stripCount);
   const snapshot = buildFastClockSnapshot({ ...options, frameIndex });
@@ -791,15 +745,12 @@ export function buildStep22DqFrame(options = {}) {
   }) : null);
   const masterFallback = wantsMaster && !latestMaster && !hasExplicitFrame;
   const usesBlackPattern = visualPattern === 'black' || visualPattern === 'blackout';
-  const usesSyntheticPattern = sourcePolicy.allowSyntheticGenerator && EXPLICIT_GENERATOR_PATTERNS.includes(visualPattern);
   const rgb = options.rgb
     || options.frame
     || latestMaster?.frame
     || (usesBlackPattern || masterFallback
       ? makeBlackFrame({ stripCount, pixelsPerStrip })
-      : (usesSyntheticPattern
-        ? makeVisibleLivePattern({ stripCount, pixelsPerStrip, frameIndex, bpm })
-        : makeBlackFrame({ stripCount, pixelsPerStrip })));
+      : makeBlackFrame({ stripCount, pixelsPerStrip }));
   const frameSource = latestMaster
     ? 'master-framebus'
     : (options.frameClockSource === 'master-live-fresh'
@@ -811,7 +762,7 @@ export function buildStep22DqFrame(options = {}) {
             ? 'explicit-frame'
             : (usesBlackPattern
               ? 'explicit-blackout'
-              : (usesSyntheticPattern ? 'explicit-visible-chase' : 'blackout-default'))))));
+              : 'blackout-default')))));
   const patchWidth = clampInt(options.width ?? options.artnetPatch?.width ?? latestMaster?.artnetPatch?.width, 1, 65535, pixelsPerStrip);
   const patchHeight = clampInt(options.height ?? options.artnetPatch?.height ?? latestMaster?.artnetPatch?.height, 1, 65535, stripCount);
   const dry = buildArtnetDryRunFrame({

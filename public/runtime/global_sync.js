@@ -1,3 +1,6 @@
+import { mappingV2ToLegacyExport, normalizeMappingV2 } from "./mapping_v2.js";
+import { saveMappingV2, LEGACY_MAPPING_STORAGE_KEY } from "./mapping_v2_store.js";
+
 export function bindRuntimeStateSync(deps) {
   const {
     windowRef,
@@ -17,7 +20,8 @@ export function bindRuntimeStateSync(deps) {
     applyState,
     loadSelectedModules,
     scheduleCpuPrewarm,
-    syncControls
+    syncControls,
+    onRuntimeCommand = null
   } = deps;
 
   const applyIncomingStateSync = async (nextState) => {
@@ -61,6 +65,45 @@ export function bindRuntimeStateSync(deps) {
       refreshAnimationLibraryRuntime?.();
     }
   });
+
+  windowRef.addEventListener("budilight:command", (event) => {
+    const detail = event?.detail || {};
+    const payload = detail?.payload || {};
+    if (String(detail.kind || "") === "mapping-state") {
+      const incoming = payload.mapping || payload.mappingV2;
+      if (incoming && Array.isArray(incoming.segments)) {
+        try {
+          const mapping = normalizeMappingV2(incoming);
+          saveMappingV2(mapping, windowRef.localStorage);
+          windowRef.localStorage.setItem(
+            LEGACY_MAPPING_STORAGE_KEY,
+            JSON.stringify(payload.legacyMapping || mappingV2ToLegacyExport(mapping))
+          );
+          if (mappingKey !== LEGACY_MAPPING_STORAGE_KEY) {
+            windowRef.localStorage.setItem(mappingKey, JSON.stringify(
+              payload.legacyMapping || mappingV2ToLegacyExport(mapping)
+            ));
+          }
+          restoreMapping();
+          syncControls?.();
+          windowRef.dispatchEvent(new CustomEvent("led-mapping-remote-applied", {
+            detail: { mapping, revision: payload.revision || null }
+          }));
+          if (windowRef.__budilightPendingMappingState === detail) delete windowRef.__budilightPendingMappingState;
+        } catch (error) {
+          console.warn("Bad remote mapping snapshot", error);
+        }
+      }
+    }
+    try { onRuntimeCommand?.(detail); } catch (error) {
+      console.warn("Bad runtime command", error);
+    }
+  });
+
+  if (windowRef.__budilightPendingMappingState) {
+    const pending = windowRef.__budilightPendingMappingState;
+    windowRef.dispatchEvent(new CustomEvent("budilight:command", { detail: pending }));
+  }
 
   windowRef.addEventListener("message", (event) => {
     const message = event.data;

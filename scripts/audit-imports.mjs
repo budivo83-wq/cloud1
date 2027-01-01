@@ -9,15 +9,12 @@ const ROOT_HTMLS = [
   "public/shell.html",
   "public/index.html",
   "public/animations.html",
-  "public/generator.html",
-  "public/login.html",
   "public/mapping.html",
   "public/settings.html",
   "public/shorts.html",
   "public/preview3d.html",
   "public/shadertoy.html",
   "public/output-runner.html",
-  "public/live-input.html",
   "public/audio-analysis.html",
 ];
 

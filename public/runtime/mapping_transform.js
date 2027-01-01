@@ -1,4 +1,4 @@
-import { centeredStripStart, sampleStripChannel } from "./strip_sampling.js";
+import { sampleStripChannel, sampleStripPixel } from "./strip_sampling.js";
 
 export function routeMatchesMode(route, mode, fallbackWhenUnrouted = false) {
   const normalizedRoute = String(route || "none").toLowerCase();
@@ -55,9 +55,7 @@ export function buildSerialFrame(frame, width, height, rows, mode, physicalTestP
     const rowBrightness = Number.isFinite(brightnessRows[y]) ? Math.max(0, Math.min(1, brightnessRows[y])) : 1;
     const pixelLimit = Number.isFinite(pixelLimitRows[y]) ? Math.max(0, Math.min(width, pixelLimitRows[y])) : width;
     const reversed = Boolean(reversedRows[y]);
-    const start = physicalTestPattern ? 0 : centeredStripStart(width, pixelLimit);
     for (let x = 0; x < width; x += 1) {
-      const sourceX = start + (reversed ? pixelLimit - 1 - x : x);
       const dstOffset = (y * width + x) * 3;
       if (!routeAllowed || !rowEnabled || x >= pixelLimit) {
         serialFrame[dstOffset] = 0;
@@ -65,12 +63,16 @@ export function buildSerialFrame(frame, width, height, rows, mode, physicalTestP
         serialFrame[dstOffset + 2] = 0;
         continue;
       }
-      const ordered = applyColorOrder(
-        sampleStripChannel(frame, y * width * 3, width, sourceX, 0),
-        sampleStripChannel(frame, y * width * 3, width, sourceX, 1),
-        sampleStripChannel(frame, y * width * 3, width, sourceX, 2),
-        colorOrderRows[y]
-      );
+      const sourcePixel = physicalTestPattern
+        ? [0, 1, 2].map((channel) => sampleStripChannel(
+          frame,
+          y * width * 3,
+          width,
+          reversed ? pixelLimit - 1 - x : x,
+          channel
+        ))
+        : sampleStripPixel(frame, y * width * 3, width, pixelLimit, x, reversed ? "reverse" : "forward");
+      const ordered = applyColorOrder(...sourcePixel, colorOrderRows[y]);
       serialFrame[dstOffset] = Math.max(0, Math.min(255, Math.round(ordered[0] * rowBrightness)));
       serialFrame[dstOffset + 1] = Math.max(0, Math.min(255, Math.round(ordered[1] * rowBrightness)));
       serialFrame[dstOffset + 2] = Math.max(0, Math.min(255, Math.round(ordered[2] * rowBrightness)));

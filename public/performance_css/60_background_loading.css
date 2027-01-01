@@ -264,7 +264,7 @@ body::after {
 }
 
 
-/* STEP 13AL: loading uses the same visual background as login.html. */
+/* STEP 13AL: loading uses the same visual background as the operator shell. */
 .startup-overlay {
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.10), transparent 24%),

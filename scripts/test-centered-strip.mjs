@@ -1,7 +1,23 @@
 import assert from 'node:assert/strict';
 import { createStagePreviewRenderer } from '../public/runtime/stage_preview.js';
 import { buildSerialFrame } from '../public/runtime/mapping_transform.js';
+import { stripSampleX as browserStripSampleX } from '../public/runtime/strip_sampling.js';
 import { splitRgbByArtnetPatch } from '../src/output/artnet_core.js';
+import { stripSampleX as outputStripSampleX } from '../src/output/strip_sampling.js';
+
+for (const width of [300, 301]) {
+  for (const length of [1, 159, 160, 201, 300]) {
+    for (const direction of ['forward', 'reverse']) {
+      for (let pixel = 0; pixel < length; pixel += Math.max(1, Math.floor(length / 7))) {
+        assert.equal(
+          browserStripSampleX(width, length, pixel, direction),
+          outputStripSampleX(width, length, pixel, direction),
+          `browser/output sampler drift at ${width}/${length}/${direction}/${pixel}`
+        );
+      }
+    }
+  }
+}
 
 // Capture the actual RGBA scanline submitted to the Stage canvas.
 let stageRgb;

@@ -46,7 +46,6 @@ export function startAppLifecycle({
   startUiRefreshLoops,
   syncMasterValue,
   refreshRangeVisuals,
-  initPostLoginTransition,
   init
 }) {
   startFpsMeter();
@@ -58,6 +57,5 @@ export function startAppLifecycle({
   }
   syncMasterValue();
   refreshRangeVisuals();
-  initPostLoginTransition();
   init();
 }

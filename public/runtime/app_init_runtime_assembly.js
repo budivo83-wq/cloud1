@@ -26,6 +26,8 @@ export function createCoreRuntimeAssembly({
   clamp01,
   fallbackColor,
   getBeatPosition,
+  getVisualTime = () => performance.now() / 1000,
+  performanceDiagnostics = null,
   transitionProgress,
   easeInOut,
   widthRef,
@@ -83,6 +85,7 @@ export function createCoreRuntimeAssembly({
     clamp01,
     fallbackColor,
     getBeatPosition: () => getBeatPosition(),
+    getVisualTime,
     transitionProgress,
     easeInOut,
     WRef: widthRef,
@@ -101,7 +104,9 @@ export function createCoreRuntimeAssembly({
     getLayerRuntime: () => layerRuntime,
     getTransitions: () => transitions,
     getTransitionProgress: () => transitionProgress,
-    getState: () => state
+    getState: () => state,
+    getVisualTime,
+    performanceDiagnostics
   });
 
   const previewModeRuntime = createPreviewModeRuntime({

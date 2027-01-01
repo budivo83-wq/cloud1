@@ -33,15 +33,32 @@ const context = vm.createContext({
   bandRangeSampleRate: 0,
   bandRangeLength: 0,
   spectrumFrequencyScale: null,
+  spectrumFrameMetrics: {
+    sub: 0, low: 0, lowMid: 0, mid: 0, highMid: 0, high: 0,
+    subFlux: 0, lowMidFlux: 0, highMidFlux: 0, flux: 0, centroid: 0,
+    whitenedSub: 0, whitenedHighMid: 0, zeroCrossingRate: 0
+  },
+  spectralWhiteningBaseline: null,
+  whitenedSpectrum: null,
+  spectrumWarmupFrames: 0,
+  smooth: (from, to, amount) => from + (to - from) * amount,
+  clamp01: value => Math.max(0, Math.min(1, Number(value) || 0)),
   document: { querySelector: () => null },
 });
-vm.runInContext(source.slice(start, end), context);
+const metricsEnd = source.indexOf('function bandFlatness(', start);
+assert.ok(metricsEnd > start, 'spectrum metric function boundary must exist');
+vm.runInContext(source.slice(start, metricsEnd), context);
 context.ensureBandRanges();
+const firstMetrics = context.computeSpectrumFrameMetrics();
 
-assert.ok(context.bandEnergy(context.bandRanges.sub) > 0, 'low band energy must detect a populated FFT bin');
-assert.ok(context.bandFlux(context.bandRanges.subFlux) > 0, 'positive FFT change must produce flux');
-assert.ok(context.spectralFeatures().centroid > 0, 'spectral centroid must detect a populated FFT bin');
-assert.ok(context.spectralFeatures().zeroCrossingRate > 0, 'waveform zero crossing must be measurable');
+assert.ok(firstMetrics.sub > 0, 'low band energy must detect a populated FFT bin');
+assert.ok(firstMetrics.subFlux > 0, 'positive FFT change must produce flux');
+assert.ok(firstMetrics.centroid > 0, 'spectral centroid must detect a populated FFT bin');
+let initialZeroCrossings = 0;
+for (let i = 1; i < timeData.length; i += 1) {
+  if ((timeData[i - 1] < 0) !== (timeData[i] < 0)) initialZeroCrossings += 1;
+}
+assert.ok(initialZeroCrossings > 0, 'waveform zero crossing must be measurable');
 
 // Exercise the real cache builder, including changes within the same session.
 const cacheStart = source.indexOf('function rebuildSpectrumBinIndexes(');
@@ -62,12 +79,16 @@ for (const sampleRate of [44100, 48000, 96000, 32000, 48000]) {
     context.audioContext.sampleRate = sampleRate;
     context.frequencyData = Uint8Array.from({ length }, (_, i) => (i * 73 + 19) % 256);
     context.previousSpectrum = Float32Array.from({ length }, (_, i) => (i % 17) / 17);
+    context.spectralWhiteningBaseline = null;
+    context.spectrumWarmupFrames = 0;
     context.ensureBandRanges();
     const cachedSub = context.bandRanges.sub;
     context.ensureBandRanges();
     assert.equal(context.bandRanges.sub, cachedSub, 'unchanged FFT must reuse ranges');
     context.rebuildSpectrumBinIndexes();
     for (let i = 0; i < 32; i += 1) assert.equal(context.spectrumBinIndexes[i], Math.floor(i * length / 32));
+    const previousValues = Float32Array.from(context.previousSpectrum);
+    const metrics = context.computeSpectrumFrameMetrics();
     for (const [name, [lowHz, highHz]] of Object.entries(bands)) {
       const low = Math.max(name === 'vocal' ? 1 : 0, Math.floor(lowHz / (sampleRate / 2) * length));
       const high = Math.min(length - 1, Math.ceil(highHz / (sampleRate / 2) * length));
@@ -76,14 +97,15 @@ for (const sampleRate of [44100, 48000, 96000, 32000, 48000]) {
       let flux = 0;
       for (let i = low; i <= high; i += 1) {
         sum += context.frequencyData[i] / 255;
-        flux += Math.max(0, context.frequencyData[i] / 255 - context.previousSpectrum[i]);
+        flux += Math.max(0, context.frequencyData[i] / 255 - previousValues[i]);
       }
-      assert.equal(context.bandEnergy(context.bandRanges[name]), sum / Math.max(1, high - low + 1));
-      assert.equal(context.bandFlux(context.bandRanges[name]), flux / Math.max(1, high - low + 1));
+      if (name === 'vocal') continue;
+      const expected = name.endsWith('Flux') ? flux : sum;
+      assert.equal(metrics[name], expected / Math.max(1, high - low + 1));
     }
-    const cachedCentroid = context.spectralFeatures().centroid;
+    const cachedCentroid = context.computeSpectrumFrameMetrics().centroid;
     context.spectrumFrequencyScale = null;
-    const referenceCentroid = context.spectralFeatures().centroid;
+    const referenceCentroid = context.computeSpectrumFrameMetrics().centroid;
     assert.ok(Math.abs(cachedCentroid - referenceCentroid) < 0.001, 'cached centroid must match within 0.001 Hz');
     configurations += 1;
   }

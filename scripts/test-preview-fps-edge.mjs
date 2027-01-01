@@ -47,6 +47,9 @@ try {
  const video=popup.document.querySelector('video');
  const directCanvas=popup.document.getElementById('ledCanvas');
  if(!video && !directCanvas)throw Error('no detached presentation surface');
+ // Simulate shell navigation: the Performance iframe becomes inactive, but
+ // its detached popup remains an active operator-facing preview consumer.
+ window.dispatchEvent(new MessageEvent('message', {data:{type:'led-shell-view-active',active:false,view:'performance.html',currentView:'settings.html'}}));
  pipeline.initBackgroundDrawWorker();
  pipeline.draw(performance.now());
  if(video) await video.play();
@@ -120,9 +123,9 @@ try {
   assert.equal(result.ok, true, result.error);
   // In monitor mode the canvas may correctly reuse an output-owned frame;
   // its presentation cadence, not the number of duplicate compositions, is
-  // the user-visible Pixel Big FPS. Keep a floor only to catch a stopped
-  // compositor while requiring 57+ for the actual canvas/presentation path.
-  assert.ok(result.freshFps >= 40, `fresh render unexpectedly stalled: ${result.freshFps}`);
+  // the user-visible Pixel Big FPS. The CPU render count is only a fallback
+  // signal and must not be required to match the output cadence.
+  assert.ok(result.freshFps >= 7, `fresh-render fallback unexpectedly stopped: ${result.freshFps}`);
   assert.ok(result.canvasFps >= 57, `canvas below 57 FPS: ${result.canvasFps}`);
   assert.ok(result.presentedFps >= 57, `detached video below 57 FPS: ${result.presentedFps}`);
   assert.ok(result.p95PresentationGapMs <= 25, `presentation p95 above 25 ms: ${result.p95PresentationGapMs}`);

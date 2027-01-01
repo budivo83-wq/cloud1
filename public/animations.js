@@ -75,7 +75,9 @@ import {
   buildGalleryHealth,
   galleryItemMatches
 } from './gallery_library_index.js';
+import { getLocalModuleFiles } from './runtime/local_module_manifest.js';
 import { renderShaderLayerCanvas } from './gpu_renderer.js';
+import { BUILTIN_PALETTES, colorByName } from './palette_engine.js';
 
 
 // STEP 37BF: all gallery top navigation is routed through the shell when embedded.
@@ -131,7 +133,10 @@ function cancelManagedRaf37CF(id) {
 // STEP37BU: cached shell pages stay mounted. Keep gallery/editor animation work
 // dormant while this iframe is hidden so thumbnails/previews cannot steal frames
 // from the active view or from the output runner.
-let galleryShellActive37BU = !GALLERY_SHELL_VIEW;
+// The gallery is visible by default. The shell can explicitly pause this
+// iframe when another cached view becomes active, but waiting for an initial
+// activation message made the preview stay on its first frame indefinitely.
+let galleryShellActive37BU = true;
 let galleryInactiveWakeTimer37BU = 0;
 const galleryFrameLoopStats37BU = window.__budilightGalleryFrameGate37BU = window.__budilightGalleryFrameGate37BU || {
   version: '37BU',
@@ -167,6 +172,8 @@ try {
       clearManagedTimer37CF(galleryInactiveWakeTimer37BU);
       galleryInactiveWakeTimer37BU = 0;
       lastGalleryPreviewFrameAt = 0;
+      cancelManagedRaf37CF(raf);
+      raf = managedRaf37CF(animate, 'gallery:preview-loop');
       if (galleryThumbQueue.length) scheduleGalleryThumbPump(1.25);
       if (selectorThumbQueue.length) scheduleSelectorThumbPump(80);
     }
@@ -178,8 +185,8 @@ const GALLERY_THUMB_CHUNK_DELAY_MS = GALLERY_SHELL_VIEW ? 220 : 140;
 const GALLERY_THUMB_START_DELAY_MS = GALLERY_SHELL_VIEW ? 2200 : 900;
 const GALLERY_PREVIEW_FPS = GALLERY_SHELL_VIEW ? 5 : 8;
 const GALLERY_PREVIEW_FRAME_MS = 1000 / GALLERY_PREVIEW_FPS;
-const GALLERY_THUMB_CACHE_PREFIX = 'led-gallery-thumb-v38-thumb-buffer:'; // Invalidate full-size thumbnail cache after switching to the bounded render buffer.
-const PERFORMANCE_THUMB_SESSION_PREFIX = 'led-thumb-v9-cpu-authoritative:item:'; // Regenerate after aligning thumbnails with the LED CPU render path.
+const GALLERY_THUMB_CACHE_PREFIX = 'led-gallery-thumb-v39-gpu-renderer:'; // Invalidate thumbnails generated before the GPU renderer became authoritative.
+const PERFORMANCE_THUMB_SESSION_PREFIX = 'led-thumb-v10-gpu-authoritative:item:'; // Never reuse the legacy CPU thumbnail cache.
 const GALLERY_RUNTIME_THUMB_RENDER = true; // thumbnails are still generated, but STEP22NW throttles them hard.
 const galleryThumbMemoryCache = new Map();
 let galleryThumbQueue = [];
@@ -187,9 +194,12 @@ let galleryThumbQueueTimer = 0;
 let galleryThumbQueueRaf = 0;
 let galleryCardObserver = null;
 let galleryObservedCardIds = new Set();
+const galleryThumbTaskByCanvas = new Map();
 let selectorThumbQueue = [];
 let selectorThumbQueueTimer = 0;
 let selectorThumbQueueRaf = 0;
+const selectorThumbPending = new Map();
+let selectorThumbSequence = 0;
 let lastGalleryPreviewFrameAt = 0;
 
 function drawGalleryThumbFromCacheWithRuntime(canvas, item) {
@@ -238,11 +248,10 @@ const comparePreviewLabel = document.getElementById('comparePreviewLabel');
 const comparePreviewStatus = document.getElementById('comparePreviewStatus');
 const runSelectedPreviewBtn = document.getElementById('runSelectedPreviewBtn');
 const comparePreviewBtn = document.getElementById('comparePreviewBtn');
-const sendToGeneratorBtn = document.getElementById('sendToGeneratorBtn');
 const previewRunnerStatus = document.getElementById('previewRunnerStatus');
 const bigCtx = bigCanvas.getContext('2d', { alpha: false });
 const speedInput = document.getElementById('speedInput');
-const params = ['param1', 'param2', 'param3'].map((id) => document.getElementById(id));
+const params = ['param1', 'param2', 'param3', 'param4'].map((id) => document.getElementById(id));
 const toggleL1Btn = document.getElementById('toggleL1Btn');
 const toggleL2Btn = document.getElementById('toggleL2Btn');
 const moveUpBtn = document.getElementById('moveUpBtn');
@@ -279,11 +288,14 @@ const duplicateAnimBtn = document.getElementById('duplicateAnimBtn');
 const archiveAnimBtn = document.getElementById('archiveAnimBtn');
 const validateCodeBtn = document.getElementById('validateCodeBtn');
 const validationReport = document.getElementById('validationReport');
-const paramLabels = ['param1Label', 'param2Label', 'param3Label'].map((id) => document.getElementById(id));
+const paramLabels = ['param1Label', 'param2Label', 'param3Label', 'param4Label'].map((id) => document.getElementById(id));
 const thumbMotionToggle = document.getElementById('thumbMotionToggle');
 const cardDetailsToggle = document.getElementById('cardDetailsToggle');
 const selectorViewBtn = document.getElementById('selectorViewBtn');
 const paletteViewBtn = document.getElementById('paletteViewBtn');
+const paletteGalleryGrid = document.getElementById('paletteGalleryGrid');
+const paletteGalleryStatus = document.getElementById('paletteGalleryStatus');
+const paletteAssignmentStatus = document.getElementById('paletteAssignmentStatus');
 const backToGalleryBtn = document.getElementById('backToGalleryBtn');
 const resetSelectorDraftBtn = document.getElementById('resetSelectorDraftBtn');
 const saveSelectorBtn = document.getElementById('saveSelectorBtn');
@@ -315,6 +327,8 @@ const quickPrevBtn = document.getElementById('quickPrevBtn');
 const quickNextBtn = document.getElementById('quickNextBtn');
 const quickFocusSearchBtn = document.getElementById('quickFocusSearchBtn');
 const quickEditorTabBtn = document.getElementById('quickEditorTabBtn');
+const editorBackToGalleryBtn = document.getElementById('editorBackToGalleryBtn');
+const editorOpenShaderToyBtn = document.getElementById('editorOpenShaderToyBtn');
 const shadertoyStatus = document.getElementById('shadertoyStatus');
 const shadertoyCode = document.getElementById('shadertoyCode');
 const shadertoyValidateBtn = document.getElementById('shadertoyValidateBtn');
@@ -327,7 +341,9 @@ const shadertoyImportFile = document.getElementById('shadertoyImportFile');
 const shadertoyDraftInfo = document.getElementById('shadertoyDraftInfo');
 const shadertoyErrorPanel = document.getElementById('shadertoyErrorPanel');
 const shadertoyPreviewCanvas = document.getElementById('shadertoyPreviewCanvas');
-const shadertoyPreviewCtx = shadertoyPreviewCanvas?.getContext?.('2d', { alpha: false }) || null;
+// Keep the preview canvas available for WebGL. Acquiring a 2D context first
+// permanently prevents the same canvas from creating a WebGL context later.
+const shadertoyPreviewCtx = null;
 const batchStatus = document.getElementById('batchStatus');
 const batchSelectVisibleBtn = document.getElementById('batchSelectVisibleBtn');
 const batchClearBtn = document.getElementById('batchClearBtn');
@@ -345,7 +361,138 @@ const batchWarmBtn = document.getElementById('batchWarmBtn');
 const editorResizeHandle = document.getElementById('editorResizeHandle');
 const editorWorkspace = document.querySelector('.editor-workspace');
 
+const STUDIO_TABS = new Set(['gallery', 'editor', 'shadertoy', 'selectors', 'palettes']);
+const STUDIO_HASH_PREFIX = '#studio-';
 let activeTab = 'gallery';
+let selectedPaletteName = '';
+const PALETTE_GALLERY_STATE_KEY = 'leddj.palette-gallery-assignments.v1';
+const PERFORMANCE_STATE_KEY = 'led-engine-state-v3';
+
+function paletteDisplayName(name) {
+  return String(name || '').replace(/\.js$/i, '').split('_').filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+}
+
+function paletteNameFromFile(value) {
+  const name = String(value || '').replace(/\.js$/i, '').toLowerCase();
+  return BUILTIN_PALETTES.includes(name) ? name : '';
+}
+
+function readPaletteAssignments() {
+  const fallback = { l1: 'aurora_voltage', l2: 'aurora_voltage' };
+  try {
+    const stored = JSON.parse(localStorage.getItem(PALETTE_GALLERY_STATE_KEY) || '{}');
+    if (paletteNameFromFile(stored?.l1)) fallback.l1 = paletteNameFromFile(stored.l1);
+    if (paletteNameFromFile(stored?.l2)) fallback.l2 = paletteNameFromFile(stored.l2);
+  } catch {}
+  try {
+    const state = JSON.parse(localStorage.getItem(PERFORMANCE_STATE_KEY) || '{}');
+    const l1 = paletteNameFromFile(state?.l1?.paletteFile);
+    const l2 = paletteNameFromFile(state?.l2?.paletteFile);
+    if (l1) fallback.l1 = l1;
+    if (l2) fallback.l2 = l2;
+  } catch {}
+  return fallback;
+}
+
+function writePaletteAssignment(layer, name) {
+  const nextName = paletteNameFromFile(name);
+  if (!['l1', 'l2'].includes(layer) || !nextName) return;
+  const assignments = readPaletteAssignments();
+  assignments[layer] = nextName;
+  try { localStorage.setItem(PALETTE_GALLERY_STATE_KEY, JSON.stringify(assignments)); } catch {}
+  try {
+    const state = JSON.parse(localStorage.getItem(PERFORMANCE_STATE_KEY) || '{}');
+    if (state && typeof state === 'object' && state[layer] && typeof state[layer] === 'object') {
+      state[layer].paletteFile = `${nextName}.js`;
+      localStorage.setItem(PERFORMANCE_STATE_KEY, JSON.stringify(state));
+    }
+  } catch {}
+  try {
+    window.parent?.postMessage({ type: 'led-palette-assignment', layer, paletteFile: `${nextName}.js` }, '*');
+  } catch {}
+  window.dispatchEvent(new CustomEvent('leddj-palette-assigned', { detail: { layer, paletteFile: `${nextName}.js` } }));
+}
+
+function paletteGradient(name) {
+  const stops = Array.from({ length: 9 }, (_, index) => {
+    const value = index / 8;
+    const rgb = colorByName(name, value).map((channel) => Math.round(Math.max(0, Math.min(255, Number(channel) || 0))));
+    return `rgb(${rgb.join(',')}) ${(value * 100).toFixed(1)}%`;
+  });
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
+}
+
+function renderPaletteGallery() {
+  if (!paletteGalleryGrid) return;
+  const assignments = readPaletteAssignments();
+  if (!selectedPaletteName || !BUILTIN_PALETTES.includes(selectedPaletteName)) selectedPaletteName = assignments.l1;
+  paletteGalleryGrid.replaceChildren();
+  BUILTIN_PALETTES.forEach((name, index) => {
+    const card = document.createElement('article');
+    card.className = `palette-card${selectedPaletteName === name ? ' is-selected' : ''}`;
+    card.dataset.palette = name;
+    const head = document.createElement('div');
+    head.className = 'palette-card-head';
+    const title = document.createElement('strong');
+    title.className = 'palette-card-title';
+    title.textContent = paletteDisplayName(name);
+    const order = document.createElement('span');
+    order.className = 'palette-card-index';
+    order.textContent = `P${String(index + 1).padStart(2, '0')}`;
+    head.append(title, order);
+    const swatch = document.createElement('div');
+    swatch.className = 'palette-swatch';
+    swatch.style.background = paletteGradient(name);
+    swatch.title = `Vybrat ${paletteDisplayName(name)}`;
+    const meta = document.createElement('div');
+    meta.className = 'palette-card-meta';
+    const badges = document.createElement('div');
+    badges.className = 'palette-card-badges';
+    ['l1', 'l2'].forEach((layer) => {
+      const badge = document.createElement('span');
+      badge.className = `palette-layer-badge${assignments[layer] === name ? '' : ' is-muted'}`;
+      badge.textContent = assignments[layer] === name ? layer.toUpperCase() : `${layer.toUpperCase()} —`;
+      badges.appendChild(badge);
+    });
+    const selected = document.createElement('span');
+    selected.textContent = selectedPaletteName === name ? 'selected' : 'preset';
+    meta.append(badges, selected);
+    const actions = document.createElement('div');
+    actions.className = 'palette-card-actions';
+    ['l1', 'l2'].forEach((layer) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.paletteLayer = layer;
+      button.dataset.palette = name;
+      button.className = assignments[layer] === name ? 'is-active' : '';
+      button.textContent = `Použít pro ${layer.toUpperCase()}`;
+      actions.appendChild(button);
+    });
+    card.append(head, swatch, meta, actions);
+    paletteGalleryGrid.appendChild(card);
+  });
+  if (paletteGalleryStatus) paletteGalleryStatus.textContent = `${BUILTIN_PALETTES.length} active`;
+  if (paletteAssignmentStatus) {
+    paletteAssignmentStatus.textContent = `L1: ${paletteDisplayName(assignments.l1)} · L2: ${paletteDisplayName(assignments.l2)}`;
+  }
+}
+
+function readStudioTabFromLocation() {
+  const hash = String(window.location.hash || '');
+  if (!hash.startsWith(STUDIO_HASH_PREFIX)) return 'gallery';
+  const candidate = hash.slice(STUDIO_HASH_PREFIX.length).toLowerCase();
+  return STUDIO_TABS.has(candidate) ? candidate : 'gallery';
+}
+
+function syncStudioTabLocation(tab, replace = true) {
+  const nextHash = `${STUDIO_HASH_PREFIX}${tab}`;
+  if (window.location.hash === nextHash) return;
+  try {
+    if (replace && window.history?.replaceState) window.history.replaceState(null, '', nextHash);
+    else window.location.hash = nextHash;
+  } catch {}
+}
 
 let library = [];
 let libraryById = new Map();
@@ -411,7 +558,7 @@ function setGalleryRuntimeStatus(item, status) {
 function updateGalleryRuntimeStatusAfterRender(item) {
   if (!item?.mod) return setGalleryRuntimeStatus(item, 'missing');
   if (typeof item.mod.render !== 'function') return setGalleryRuntimeStatus(item, 'compile-error');
-  if (item.mod.gpu && item.mod.__galleryGpuFallback) return setGalleryRuntimeStatus(item, 'fallback');
+  if (item.mod.gpu && galleryGpuFallbackState.get(item.mod) === true) return setGalleryRuntimeStatus(item, 'fallback');
   setGalleryRuntimeStatus(item, 'ready');
 }
 
@@ -462,15 +609,16 @@ let shadertoyChannel0 = null;
 const CUSTOM_ALBUM_ID = 'custom';
 const EDITOR_DRAFT_KEY = 'leddj.editorDraft.v1';
 const SHADERTOY_DRAFT_KEY = 'leddj.shadertoyDraft.v1';
+const SELECTED_ANIMATION_KEY = 'leddj.gallerySelectedAnimation.v1';
 const EDITOR_SPLIT_KEY = 'leddj.editorSplit.v1';
 const DEFAULT_ALBUMS = [
   { id: 'all', name: 'All animations', system: true, ids: [] },
   { id: 'favorites', name: 'Favorites', system: true, ids: [] },
+  { id: 'recent', name: 'Recently used', system: true, smart: 'recent', ids: [] },
   { id: CUSTOM_ALBUM_ID, name: 'Custom', system: true, ids: [] },
   { id: 'user', name: 'User imports', system: true, smart: 'user', ids: [] },
   { id: 'live-safe', name: 'Live-safe', system: true, smart: 'live-safe', ids: [] },
   { id: 'gpu', name: 'GPU shaders', system: true, smart: 'gpu', ids: [] },
-  { id: 'cpu', name: 'CPU modules', system: true, smart: 'cpu', ids: [] },
   { id: 'beat', name: 'Beat reactive', system: true, smart: 'beat', ids: [] },
   { id: 'ambient', name: 'Ambient', system: true, smart: 'ambient', ids: [] }
 ];
@@ -577,20 +725,43 @@ function colorToRgb(color) {
   return [0, 0, 0];
 }
 
-const previewRenderCache = new WeakMap();
+function drawEditorCpuPreview(canvas, mod, t, p) {
+  const ctx = canvas?.getContext('2d', { alpha: false });
+  const w = Number(canvas?.width || 0);
+  const h = Number(canvas?.height || 0);
+  if (!ctx || !w || !h || typeof mod?.render !== 'function') return false;
+  const image = reusablePreviewImageData(ctx, w, h);
+  const data = image.data;
+  const maxX = Math.max(1, w - 1);
+  const maxY = Math.max(1, h - 1);
+  try {
+    for (let y = 0; y < h; y += 1) {
+      const ny = y / maxY;
+      for (let x = 0; x < w; x += 1) {
+        const rgb = colorToRgb(mod.render(x / maxX, ny, t, p));
+        const offset = (y * w + x) * 4;
+        data[offset] = rgb[0];
+        data[offset + 1] = rgb[1];
+        data[offset + 2] = rgb[2];
+        data[offset + 3] = 255;
+      }
+    }
+  } catch (error) {
+    console.warn('Editor preview render failed', error);
+    drawGalleryFallbackThumb(canvas, 'EDITOR ERROR');
+    return false;
+  }
+  ctx.putImageData(image, 0, 0);
+  galleryPreviewMetrics.backend = 'cpu-editor';
+  galleryPreviewMetrics.cpuFrames += 1;
+  return true;
+}
+
 const previewImageCache = new WeakMap();
 const previewThumbBufferCache = new WeakMap();
-
-function resolvePreviewRender(mod) {
-  if (!mod || (typeof mod !== 'object' && typeof mod !== 'function')) return null;
-  if (previewRenderCache.has(mod)) return previewRenderCache.get(mod);
-  let render = null;
-  if (typeof mod.render === 'function') render = mod.render.bind(mod);
-  else if (typeof mod.default?.render === 'function') render = mod.default.render.bind(mod.default);
-  else if (typeof mod.default === 'function') render = mod.default.bind(mod);
-  previewRenderCache.set(mod, render);
-  return render;
-}
+// ES module namespace objects are immutable. Keep gallery diagnostics outside
+// the imported module instead of assigning __galleryGpuFallback onto them.
+const galleryGpuFallbackState = new WeakMap();
 
 function reusablePreviewImageData(ctx, width, height) {
   const cached = previewImageCache.get(ctx);
@@ -611,8 +782,41 @@ function reusablePreviewThumbBuffer(mod, width, height) {
   return buffer;
 }
 
-function galleryThumbnailNeedsProbe(item) {
-  return !(item?.tags || []).some((tag) => String(tag).toLowerCase() === 'gpu');
+function galleryThumbnailNeedsProbe() {
+  // GPU-only gallery: never probe or paint a CPU thumbnail variant.
+  return false;
+}
+
+function galleryTestAudio(time = 0) {
+  const t = Number(time) || 0;
+  const beatPhase = ((t * 1.75) % 1 + 1) % 1;
+  const barPhase = ((t * 0.4375) % 1 + 1) % 1;
+  const beatPulse = Math.pow(Math.max(0, 1 - beatPhase * 5), 2);
+  const bass = 0.28 + 0.42 * Math.max(0, Math.sin(t * Math.PI * 1.75));
+  const mid = 0.22 + 0.34 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2.4 + 1.1));
+  const treble = 0.18 + 0.48 * (0.5 + 0.5 * Math.sin(t * Math.PI * 4.7 + 0.6));
+  const energy = Math.min(1, bass * 0.48 + mid * 0.32 + treble * 0.2 + beatPulse * 0.28);
+  return {
+    enabled: true,
+    bass, mid, treble, energy,
+    beat: beatPulse,
+    beatPulse,
+    onset: Math.min(1, beatPulse * 1.25),
+    kick: beatPulse,
+    snare: Math.max(0, Math.sin(t * Math.PI * 3.5 + 0.8)) ** 8,
+    hihat: treble,
+    drop: 0,
+    impact: beatPulse,
+    air: treble,
+    groove: mid,
+    downbeat: barPhase < 0.08 ? 1 : 0,
+    brightness: treble,
+    spectralFlux: treble * 0.8,
+    beatPhase,
+    barPhase,
+    bpm: 105,
+    confidence: 1
+  };
 }
 
 function drawPreview(canvas, mod, t, p = [0.5, 0.5, 0.5, 0.5], options = {}) {
@@ -620,57 +824,30 @@ function drawPreview(canvas, mod, t, p = [0.5, 0.5, 0.5, 0.5], options = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const w = canvas.width;
   const h = canvas.height;
-  const render = resolvePreviewRender(mod);
-  if (!ctx || !w || !h || !render) {
-    if (ctx) drawFallback(ctx, w || 92, h || 42, t);
+  const gpuDescriptor = mod?.gpu?.code && mod?.gpu?.functionName ? mod.gpu : null;
+  if (!ctx || !w || !h) return false;
+  if (!gpuDescriptor) {
+    if (options?.editorCpu === true && drawEditorCpuPreview(canvas, mod, t, p)) return true;
+    drawGalleryFallbackThumb(canvas, 'GPU required');
     return false;
   }
 
-  // STEP37DX: the newest rhythmic CPU shaders are deliberately gated/pulsed.
-  // A single fixed thumbnail time can catch them during a closed gate and store
-  // an almost black cache image. Probe a tiny low-res luminance preview first
-  // and choose a musically useful time before painting the real thumbnail.
-  const pickVisibleThumbTime = () => {
-    const times = [Number(t) || 1.25, 0.18, 0.37, 0.63, 0.91, 1.44, 2.08];
-    let bestT = times[0];
-    let bestLum = -1;
-    for (const tt of times) {
-      let lum = 0;
-      let samples = 0;
-      for (let yy = 0; yy < 4; yy++) {
-        for (let xx = 0; xx < 8; xx++) {
-          try {
-            const rgb = colorToRgb(render(xx / 7, yy / 3, tt, p));
-            lum += (Number(rgb[0]) || 0) * 0.2126 + (Number(rgb[1]) || 0) * 0.7152 + (Number(rgb[2]) || 0) * 0.0722;
-            samples += 1;
-          } catch {}
-        }
-      }
-      const avg = samples ? lum / samples : 0;
-      if (avg > bestLum) { bestLum = avg; bestT = tt; }
-      if (avg > 22) break;
-    }
-    return bestT;
-  };
-
   const thumbnail = options?.thumbnail === true;
-  // Full preview frames must use the live timeline directly. The visibility
-  // probe is only useful for low-frequency thumbnails of gated legacy/user code.
-  const drawT = thumbnail && options?.probe !== false
-    ? pickVisibleThumbTime()
-    : (Number.isFinite(Number(t)) ? Number(t) : 1.25);
+  const drawT = Number.isFinite(Number(t)) ? Number(t) : 1.25;
   const renderWidth = thumbnail ? Math.min(w, 144) : w;
   const renderHeight = thumbnail ? Math.max(1, Math.round(renderWidth * h / Math.max(1, w))) : h;
   const gpuTarget = thumbnail && (renderWidth !== w || renderHeight !== h)
     ? reusablePreviewThumbBuffer(mod, renderWidth, renderHeight)
     : canvas;
-  if (mod?.gpu?.code && mod?.gpu?.functionName && options?.allowGpu !== false) {
+  if (options?.allowGpu !== false) {
     const gpuRendered = renderShaderLayerCanvas(gpuTarget, mod.gpu, {
       time: drawT,
-      params: p
+      params: p,
+      audio: galleryTestAudio(drawT),
+      bypassAudioRouter: true
     });
     if (gpuRendered) {
-      mod.__galleryGpuFallback = false;
+      galleryGpuFallbackState.set(mod, false);
       galleryPreviewMetrics.backend = 'webgl';
       if (thumbnail) galleryPreviewMetrics.gpuThumbnailFrames += 1;
       else galleryPreviewMetrics.gpuFrames += 1;
@@ -681,54 +858,18 @@ function drawPreview(canvas, mod, t, p = [0.5, 0.5, 0.5, 0.5], options = {}) {
       }
       return true;
     }
-    mod.__galleryGpuFallback = true;
+    galleryGpuFallbackState.set(mod, true);
     galleryPreviewMetrics.gpuFailures += 1;
-  }
-  galleryPreviewMetrics.backend = 'cpu';
-  if (thumbnail) galleryPreviewMetrics.cpuThumbnailFrames += 1;
-  else galleryPreviewMetrics.cpuFrames += 1;
-  const image = reusablePreviewImageData(ctx, renderWidth, renderHeight);
-  let okPixels = 0;
-  let totalLum = 0;
-  for (let y = 0; y < renderHeight; y++) {
-    for (let x = 0; x < renderWidth; x++) {
-      const nx = x / Math.max(1, renderWidth - 1);
-      const ny = y / Math.max(1, renderHeight - 1);
-      let rgb;
-      try {
-        rgb = colorToRgb(render(nx, ny, drawT, p));
-        okPixels += 1;
-      } catch (error) {
-        if (!mod.__thumbRenderErrorLogged) {
-          mod.__thumbRenderErrorLogged = true;
-          console.warn('[gallery-thumb] render failed', mod?.meta?.name || mod?.name || 'module', error);
-        }
-        rgb = [255, 0, 90];
-      }
-      const r = Math.max(0, Math.min(255, Number(rgb[0]) || 0));
-      const g = Math.max(0, Math.min(255, Number(rgb[1]) || 0));
-      const b = Math.max(0, Math.min(255, Number(rgb[2]) || 0));
-      totalLum += r * 0.2126 + g * 0.7152 + b * 0.0722;
-      const i = (y * renderWidth + x) * 4;
-      image.data[i] = r; image.data[i + 1] = g; image.data[i + 2] = b; image.data[i + 3] = 255;
-    }
-  }
-  if (thumbnail && (renderWidth !== w || renderHeight !== h)) {
-    const buffer = gpuTarget;
-    const bufferCtx = buffer.getContext('2d', { alpha: false });
-    if (!bufferCtx) return false;
-    bufferCtx.putImageData(image, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'medium';
-    ctx.drawImage(buffer, 0, 0, w, h);
-  } else {
-    ctx.putImageData(image, 0, 0);
-  }
-  if (okPixels > 0 && totalLum / Math.max(1, okPixels) < 1.2) {
-    // Do not cache totally black gated frames as permanent thumbnails.
+    // A module that declares a GPU shader must not silently switch to its
+    // legacy CPU render function. That made the gallery look correct while
+    // the live preview used a different implementation. Leave a visible
+    // diagnostic placeholder and let the next queued pass retry WebGL.
+    drawGalleryFallbackThumb(canvas, 'GPU unavailable');
     return false;
   }
-  return okPixels > 0;
+  // GPU-only contract: a shader module never falls back to CPU pixels.
+  drawGalleryFallbackThumb(canvas, options?.allowGpu === false ? 'GPU forced' : 'GPU unavailable');
+  return false;
 }
 
 function setPreviewRunning(next) {
@@ -773,26 +914,6 @@ async function toggleGalleryCompare() {
   updateCompareUi();
 }
 
-async function sendSelectedToGenerator() {
-  if (!selected) return;
-  await ensureGalleryModule(selected, { priority: 100 });
-  const draft = {
-    version: 1,
-    id: selected.id,
-    name: selected.name,
-    source: selected.source,
-    tags: selected.tags || [],
-    params: selected.params || selected.mod?.meta?.params || [],
-    origin: selected.origin || 'gallery',
-    at: Date.now()
-  };
-  try { localStorage.setItem('leddj.generator.galleryDraft.v1', JSON.stringify(draft)); } catch {}
-  try { window.parent?.postMessage({ type: 'led-gallery-generator-draft', detail: draft }, '*'); } catch {}
-  if (assignStatus) assignStatus.textContent = `Generator draft ready · ${selected.name}`;
-  if (sendToGeneratorBtn) sendToGeneratorBtn.textContent = 'Draft sent';
-}
-
-
 function cancelSelectorThumbQueue() {
   if (selectorThumbQueueTimer) {
     clearManagedTimer37CF(selectorThumbQueueTimer);
@@ -803,15 +924,36 @@ function cancelSelectorThumbQueue() {
     selectorThumbQueueRaf = 0;
   }
   selectorThumbQueue = [];
+  selectorThumbPending.clear();
 }
 
-function queueSelectorThumb(canvas, item, t = 1.25) {
-  if (!canvas || !item?.mod || !resolvePreviewRender(item.mod)) return;
+function enqueueSelectorThumbTask(canvas, item, t = 1.25, priority = 40) {
+  if (!canvas || !item?.mod?.gpu) return;
   if (drawGalleryThumbFromCacheWithRuntime(canvas, item)) return;
-  selectorThumbQueue = selectorThumbQueue.filter((task) => task?.canvas !== canvas);
-  selectorThumbQueue.push({ canvas, item, t });
+  const existing = selectorThumbQueue.find((task) => task?.canvas === canvas);
+  if (existing) {
+    existing.priority = Math.max(existing.priority, Number(priority) || 0);
+  } else {
+    selectorThumbQueue.push({ canvas, item, t, priority: Number(priority) || 0, sequence: selectorThumbSequence++ });
+  }
+  selectorThumbQueue.sort((a, b) => (b.priority - a.priority) || (a.sequence - b.sequence));
   if (selectorThumbQueue.length > 240) selectorThumbQueue.splice(0, selectorThumbQueue.length - 240);
   scheduleSelectorThumbPump();
+}
+
+function queueSelectorThumb(canvas, item, t = 1.25, priority = 40, options = {}) {
+  if (!canvas || !item) return;
+  if (drawGalleryThumbFromCacheWithRuntime(canvas, item)) return;
+  if (!item.mod?.gpu) {
+    if (!options.loadModule || selectorThumbPending.has(canvas)) return;
+    selectorThumbPending.set(canvas, true);
+    ensureGalleryModule(item, { priority }).then((mod) => {
+      selectorThumbPending.delete(canvas);
+      if (mod?.gpu && canvas.isConnected) enqueueSelectorThumbTask(canvas, item, t, priority);
+    }).catch(() => selectorThumbPending.delete(canvas));
+    return;
+  }
+  enqueueSelectorThumbTask(canvas, item, t, priority);
 }
 
 function scheduleSelectorThumbPump(delay = 120) {
@@ -854,22 +996,66 @@ function cancelGalleryThumbQueue() {
     galleryThumbQueueRaf = 0;
   }
   galleryThumbQueue = [];
+  galleryThumbTaskByCanvas.clear();
   galleryCardObserver?.disconnect?.();
   galleryCardObserver = null;
   galleryObservedCardIds = new Set();
 }
 
-function hydrateGalleryCard(card, t = 1.25) {
+function enqueueGalleryThumbTask(canvas, mod, item, priority = 50) {
+  if (!canvas || !mod || !item) return false;
+  const existing = galleryThumbTaskByCanvas.get(canvas);
+  if (existing) {
+    existing.priority = Math.max(existing.priority, Number(priority) || 0);
+    galleryThumbQueue.sort((a, b) => (b.priority - a.priority) || (a.sequence - b.sequence));
+    return false;
+  }
+  const task = {
+    canvas,
+    mod,
+    item,
+    priority: Number(priority) || 0,
+    sequence: galleryThumbTaskByCanvas.size
+  };
+  galleryThumbTaskByCanvas.set(canvas, task);
+  galleryThumbQueue.push(task);
+  galleryThumbQueue.sort((a, b) => (b.priority - a.priority) || (a.sequence - b.sequence));
+  return true;
+}
+
+function hydrateGalleryCard(card, t = 1.25, priority = 50, immediate = false) {
   if (!card || galleryObservedCardIds.has(card.dataset.id)) return;
   galleryObservedCardIds.add(card.dataset.id);
   const item = findLibraryItem(card.dataset.id);
   const canvas = card.querySelector('canvas');
   if (!item || !canvas) return;
-  ensureGalleryModule(item, { priority: 50 }).then((mod) => {
-    if (!mod || !card.isConnected || !resolvePreviewRender(mod)) return;
-    galleryThumbQueue.push({ canvas, mod, item });
-    if (!galleryThumbQueueTimer && !galleryThumbQueueRaf) scheduleGalleryThumbPump(t);
+  ensureGalleryModule(item, { priority }).then((mod) => {
+    if (!mod?.gpu || !card.isConnected) return;
+    enqueueGalleryThumbTask(canvas, mod, item, priority);
+    if (immediate) scheduleGalleryThumbPump(0);
+    else if (!galleryThumbQueueTimer && !galleryThumbQueueRaf) scheduleGalleryThumbPump(t);
   });
+}
+
+function prioritizeGalleryThumbnail(item, priority = 120, t = 1.25) {
+  const card = item?._galleryCard;
+  const canvas = card?.querySelector('canvas');
+  if (!card?.isConnected || !canvas || !item) return;
+  if (drawGalleryThumbFromCacheWithRuntime(canvas, item)) return;
+  const queued = galleryThumbTaskByCanvas.get(canvas);
+  if (queued) {
+    queued.priority = Math.max(queued.priority, priority);
+    galleryThumbQueue.sort((a, b) => (b.priority - a.priority) || (a.sequence - b.sequence));
+    scheduleGalleryThumbPump(0);
+    return;
+  }
+  ensureGalleryModule(item, { priority }).then((mod) => {
+    if (!mod?.gpu || !card.isConnected) return;
+    enqueueGalleryThumbTask(canvas, mod, item, priority);
+    scheduleGalleryThumbPump(0);
+  });
+  galleryObservedCardIds.add(card.dataset.id);
+  if (!galleryThumbQueueTimer && !galleryThumbQueueRaf) scheduleGalleryThumbPump(t);
 }
 
 function pumpGalleryThumbQueue(t = 1.25) {
@@ -882,7 +1068,9 @@ function pumpGalleryThumbQueue(t = 1.25) {
   const started = performance.now();
   let count = 0;
   while (galleryThumbQueue.length && count < GALLERY_THUMB_BATCH && performance.now() - started < GALLERY_THUMB_BUDGET_MS) {
-    const { canvas, mod, item } = galleryThumbQueue.shift();
+    const task = galleryThumbQueue.shift();
+    const { canvas, mod, item } = task || {};
+    if (task) galleryThumbTaskByCanvas.delete(canvas);
     if (canvas?.isConnected && mod) {
       if (drawPreview(canvas, mod, t, [0.52, 0.48, 0.58, 0.58], { thumbnail: true, probe: galleryThumbnailNeedsProbe(item) })) {
         storeGalleryThumbToCacheWithRuntime(canvas, item);
@@ -916,16 +1104,27 @@ function queueGalleryThumbnails(t = 1.25) {
     scheduleGalleryThumbPump(t);
   }, GALLERY_THUMB_START_DELAY_MS, { maxMs: 2200 });
   const cards = Array.from(grid.querySelectorAll('.anim-card'));
+  const selectedIndex = selected?.id
+    ? cards.findIndex((card) => card.dataset.id === String(selected.id))
+    : -1;
+  if (selectedIndex >= 0) {
+    // Warm the selected card and its immediate visual neighbors first. The
+    // remaining cards stay lazy and are still imported through the 2-wide
+    // module queue as they approach the viewport.
+    hydrateGalleryCard(cards[selectedIndex], t, 120, true);
+    hydrateGalleryCard(cards[selectedIndex - 1], t, 82, true);
+    hydrateGalleryCard(cards[selectedIndex + 1], t, 82, true);
+  }
   if (typeof IntersectionObserver === 'function') {
     galleryCardObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) hydrateGalleryCard(entry.target, t);
+        if (entry.isIntersecting) hydrateGalleryCard(entry.target, t, 50, false);
       });
     }, { root: null, rootMargin: '720px 0px', threshold: 0.01 });
     cards.forEach((card) => galleryCardObserver.observe(card));
   } else {
     // Deterministic fallback for older/headless browsers.
-    cards.slice(0, 12).forEach((card) => hydrateGalleryCard(card, t));
+    cards.slice(0, 12).forEach((card) => hydrateGalleryCard(card, t, 50, false));
   }
 }
 
@@ -941,10 +1140,50 @@ function redrawGalleryThumbnails(t) {
 }
 
 async function loadManifestItems() {
+  const localGalleryLabels = Object.freeze({
+    'shader_liquid_ribbons.js': 'Liquid Ribbons',
+    'shader_stellar_gate.js': 'Stellar Gate',
+    'shader_electric_flower.js': 'Electric Flower',
+    'shader_resonant_kaleidoscope.js': 'Resonant Kaleidoscope',
+    'shader_nebula_rift.js': 'Nebula Rift',
+    'shader_chromatic_tunnel.js': 'Chromatic Tunnel',
+    'shader_quantum_shatterwave.js': 'Quantum Shatterwave',
+    'shader_lissajous_cascade.js': 'Lissajous Cascade',
+    'shader_bass_vortex.js': 'Bass Vortex',
+    'shader_treble_prism_rain.js': 'Treble Prism Rain'
+  });
+  const localGalleryItems = (items) => {
+    const sourceItems = Array.isArray(items) ? [...items] : [];
+    const knownFiles = new Set(sourceItems.map((item) => String(item?.file || '').trim()).filter(Boolean));
+    const localFiles = getLocalModuleFiles('l1_anims');
+    localFiles.forEach((file, index) => {
+      const cleanFile = String(file || '').trim();
+      if (!cleanFile || knownFiles.has(cleanFile)) return;
+      sourceItems.push({
+        id: `builtin:${cleanFile.replace(/\.js$/i, '')}`,
+        name: localGalleryLabels[cleanFile] || prettyName(cleanFile),
+        description: 'GPU audio-reactive shader animation.',
+        file: cleanFile,
+        source: `l1_anims/${cleanFile}`,
+        kind: 'module',
+        origin: 'builtin',
+        enabledFor: ['l1', 'l2'],
+        tags: ['builtin', 'shader', 'gpu', 'l1', 'l2'],
+        params: ['Scale', 'Speed', 'Shape', 'Intensity'],
+        order: sourceItems.length + index,
+        readonly: true
+      });
+    });
+    return sourceItems;
+  };
   try {
     const res = await fetch('/api/animations/library');
     const payload = await res.json();
-    if (payload?.ok && Array.isArray(payload.items)) return { source: payload.source || 'manifest', items: payload.items };
+    if (payload?.ok && Array.isArray(payload.items)) {
+      // Gallery is the complete management catalog. Selector curation happens
+      // separately in module_list_loader.js and must never hide gallery cards.
+      return { source: payload.source || 'manifest', items: localGalleryItems(payload.items) };
+    }
   } catch (error) {
     console.warn('Animation manifest failed, falling back to legacy list.', error);
   }
@@ -952,7 +1191,7 @@ async function loadManifestItems() {
   const files = await res.json();
   return {
     source: 'legacy-list',
-    items: files.map((file, index) => ({
+      items: localGalleryItems(files.map((file, index) => ({
       id: file,
       name: prettyName(file),
       file,
@@ -960,10 +1199,10 @@ async function loadManifestItems() {
       kind: 'module',
       origin: 'builtin',
       enabledFor: ['l1', 'l2'],
-      tags: ['builtin', 'cpu', 'l1', 'l2'],
+      tags: ['builtin', 'shader', 'gpu', 'l1', 'l2'],
       order: index,
       readonly: true
-    }))
+      })))
   };
 }
 
@@ -1038,37 +1277,23 @@ async function ensureGalleryModule(item, options = {}) {
   }
 }
 
-let galleryGpuWarmupCanvas = null;
-function warmGalleryGpuModule(mod) {
-  if (!mod?.gpu?.code || !mod?.gpu?.functionName) return false;
-  if (!galleryGpuWarmupCanvas) galleryGpuWarmupCanvas = document.createElement('canvas');
-  galleryGpuWarmupCanvas.width = 8;
-  galleryGpuWarmupCanvas.height = 8;
-  const warmed = renderShaderLayerCanvas(galleryGpuWarmupCanvas, mod.gpu, {
-    time: 0,
-    params: [0.5, 0.5, 0.5, 0.5]
-  });
-  if (warmed) galleryPreviewMetrics.gpuWarmups += 1;
-  else galleryPreviewMetrics.gpuWarmupFailures += 1;
-  return warmed;
-}
-
-
 function defaultUserCode() {
   return `export const meta = {
   name: "User Plasma",
-  params: ["scale", "speed", "color"]
+  params: ["Scale", "Speed", "Shape", "Intensity"]
 };
 
 export function render(x, y, t, p) {
   const scale = 8 + p[0] * 24;
   const speed = 0.5 + p[1] * 3.0;
+  const shape = 0.5 + p[2] * 2.5;
+  const intensity = 0.45 + p[3] * 0.9;
   const hue = p[2] * 6.28318;
-  const v = Math.sin((x + y) * scale + t * speed)
-    + Math.sin((x - y) * scale * 0.7 - t * speed * 1.3);
-  const r = 128 + 127 * Math.sin(v + hue);
-  const g = 128 + 127 * Math.sin(v + hue + 2.1);
-  const b = 128 + 127 * Math.sin(v + hue + 4.2);
+  const v = Math.sin((x + y) * scale * shape + t * speed)
+    + Math.sin((x - y) * scale * 0.7 * shape - t * speed * 1.3);
+  const r = 128 + 127 * intensity * Math.sin(v + hue);
+  const g = 128 + 127 * intensity * Math.sin(v + hue + 2.1);
+  const b = 128 + 127 * intensity * Math.sin(v + hue + 4.2);
   return [r, g, b];
 }
 `;
@@ -1145,14 +1370,19 @@ async function compileEditorCode() {
   return mod;
 }
 
-function setActiveTab(nextTab) {
-  activeTab = nextTab || 'gallery';
+function setActiveTab(nextTab, options = {}) {
+  activeTab = STUDIO_TABS.has(nextTab) ? nextTab : 'gallery';
+  if (options.syncLocation !== false) syncStudioTabLocation(activeTab, true);
   studioTabs.forEach((tab) => {
     const isActive = tab.dataset.tab === activeTab;
     tab.classList.toggle('is-active', isActive);
     tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
   });
-  studioViews.forEach((view) => view.classList.toggle('is-active', view.dataset.view === activeTab));
+  studioViews.forEach((view) => {
+    const isActive = view.dataset.view === activeTab;
+    view.classList.toggle('is-active', isActive);
+    view.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+  });
   selectorViewBtn?.classList.toggle('is-on', activeTab === 'selectors');
   paletteViewBtn?.classList.toggle('is-on', activeTab === 'palettes');
   document.body.classList.toggle('selector-mode', activeTab === 'selectors');
@@ -1160,6 +1390,7 @@ function setActiveTab(nextTab) {
   libraryMenuItems.forEach((item) => item.classList.toggle('is-active', item.dataset.libraryView === activeTab));
   quickEditorTabBtn?.classList.toggle('is-on', activeTab === 'editor');
   if (activeTab === 'selectors') renderSelectorManager();
+  if (activeTab === 'palettes') renderPaletteGallery();
   updateEditorCollectionLabel();
 }
 
@@ -1517,8 +1748,10 @@ void main() {
 
 function createShadertoyProgram(userCode) {
   if (!shadertoyPreviewCanvas) return null;
-  const gl = shadertoyPreviewCanvas.getContext('webgl2', { alpha: false, antialias: true, preserveDrawingBuffer: false })
-    || shadertoyPreviewCanvas.getContext('webgl', { alpha: false, antialias: true, preserveDrawingBuffer: false });
+  // The embedded bridge emits WebGL1-compatible GLSL (varying/gl_FragColor).
+  // Use one context type consistently; a failed WebGL2 compile must not leave
+  // the canvas locked to the wrong shader dialect.
+  const gl = shadertoyPreviewCanvas.getContext('webgl', { alpha: false, antialias: true, preserveDrawingBuffer: false });
   if (!gl) return null;
   const vertexSource = `attribute vec2 aPos;
 varying vec2 vUv;
@@ -1700,7 +1933,7 @@ function buildShadertoyBridgeModule(text) {
   return `export const meta = {
   name: "Shadertoy Draft",
   origin: "shadertoy",
-  params: ["param1", "param2", "param3"]
+  params: ["Scale", "Speed", "Shape", "Intensity"]
 };
 
 export const shadertoy = {
@@ -1776,13 +2009,13 @@ async function previewEditorCode() {
     metaFile.textContent = 'unsaved editor code';
     metaExports.textContent = ['render', mod?.meta ? 'meta' : '', 'origin:editor'].filter(Boolean).join(', ');
     metaDescription.textContent = 'Unsaved editor preview';
-    metaParams.textContent = Array.isArray(mod?.meta?.params) ? mod.meta.params.join(', ') : 'p1, p2, p3';
+    metaParams.textContent = Array.isArray(mod?.meta?.params) ? mod.meta.params.join(', ') : 'Scale, Speed, Shape, Intensity';
     fillMetadataForm(selected);
     syncParamLabels(selected);
     syncAssignButtons();
     renderGallery();
     setActiveTab('editor');
-    if (editorPreviewCanvas) drawPreview(editorPreviewCanvas, mod, 1.25);
+    if (editorPreviewCanvas) drawPreview(editorPreviewCanvas, mod, 1.25, params.map((input) => Number(input?.value || 0.5)), { editorCpu: true });
     editorStatus.textContent = 'Preview OK';
   } catch (error) {
     console.warn(error);
@@ -1976,9 +2209,10 @@ function idlePrewarmGalleryNeighbors(item) {
     targets.forEach((source, n) => {
       managedTimeout37CF(`gallery:module-prewarm-${n}`, () => {
         const neighbor = sorted.find((entry) => entry.source === source);
-        ensureGalleryModule(neighbor, { priority: 1 }).then((mod) => {
-          if (mod) warmGalleryGpuModule(mod);
-        }).catch((error) => console.warn('Gallery module prewarm failed', source, error));
+        // Importing the module is enough for the idle neighbor hint. Do not
+        // synchronously compile a hidden WebGL program here: the visible
+        // preview will compile only when the user actually opens it.
+        ensureGalleryModule(neighbor, { priority: 1 }).catch((error) => console.warn('Gallery module prewarm failed', source, error));
       }, n * 90, { liveFactor: 2, hiddenFactor: 4, maxMs: 3000 });
     });
   };
@@ -2018,7 +2252,16 @@ async function moveSelected(direction) {
 
 
 function dynamicFilterTags() {
-  return buildDynamicFilterTags(library, canonicalTag, filterKey);
+  const styleTags = [
+    { key: 'bass', label: 'Bass' },
+    { key: 'ambient', label: 'Ambient' },
+    { key: 'glitch', label: 'Glitch' },
+    { key: 'melodic', label: 'Melodic' },
+    { key: 'reactive', label: 'Reactive' }
+  ];
+  const dynamic = buildDynamicFilterTags(library, canonicalTag, filterKey);
+  const fixedKeys = new Set(styleTags.map((entry) => entry.key));
+  return [...styleTags, ...dynamic.filter((entry) => !fixedKeys.has(entry.key))];
 }
 
 function setFilterChipState() {
@@ -2096,7 +2339,7 @@ async function loadLibrary(options = {}) {
       file: item.file || source.split('/').pop(),
       source,
       name: item.name || prettyName(item.file || source),
-      description: item.description || '',
+      description: item.description || 'GPU audio-reactive shader animation.',
       params: Array.isArray(item.params) ? item.params : [],
       tags,
       layerOrder: item.layerOrder || {}
@@ -2117,16 +2360,10 @@ async function loadLibrary(options = {}) {
   renderFilterChips();
   renderAlbums();
   renderGallery();
-  let galleryDraftId = '';
-  try {
-    const query = new URLSearchParams(location.search || '');
-    if (query.get('galleryDraft') === '1') {
-      const draft = JSON.parse(localStorage.getItem('leddj.generator.galleryDraft.v1') || 'null');
-      galleryDraftId = String(draft?.id || '');
-      if (galleryDraftId) statusText.textContent += ' · Generator draft selected';
-    }
-  } catch {}
-  const keepSelection = options.keepSelection || galleryDraftId || selected?.id;
+  let storedSelection = '';
+  try { storedSelection = localStorage.getItem(SELECTED_ANIMATION_KEY) || ''; } catch {}
+  const liveSelection = selected?.id === '__editor_preview' ? '' : selected?.id;
+  const keepSelection = options.keepSelection || liveSelection || storedSelection;
   if (keepSelection && libraryById.has(String(keepSelection))) selectAnim(keepSelection);
   else if (library[0]) selectAnim(library[0].id);
 }
@@ -2193,6 +2430,7 @@ async function renderSelectorManager({ reload = false } = {}) {
     selectorList.innerHTML = '<div class="library-note">Tento selector zatím nemá žádné položky.</div>';
     return;
   }
+  const selectedSelectorIndex = selectorDraftItems.findIndex((item) => selectorLocalItem(item)?.id === selected?.id);
   selectorDraftItems.forEach((item, index) => {
     const local = selectorLocalItem(item);
     const card = document.createElement('div');
@@ -2209,7 +2447,9 @@ async function renderSelectorManager({ reload = false } = {}) {
         <button type="button" data-action="remove" title="Remove from selector">×</button>
       </div>`;
     prepareSharpCanvas37ED(card.querySelector('canvas'), SELECTOR_CARD_THUMB_SIZE_37ED);
-    queueSelectorThumb(card.querySelector('canvas'), local, 1.25);
+    const distance = selectedSelectorIndex >= 0 ? Math.abs(index - selectedSelectorIndex) : index;
+    const priority = index === selectedSelectorIndex ? 120 : (distance <= 1 ? 80 : 40);
+    queueSelectorThumb(card.querySelector('canvas'), local, 1.25, priority, { loadModule: true });
     card.querySelector('[data-action="select"]').addEventListener('click', () => {
       if (local?.id) selectAnim(local.id);
       selectorList.querySelectorAll('.selector-card.is-selected').forEach((el) => el.classList.remove('is-selected'));
@@ -2812,23 +3052,42 @@ function syncSelectedGalleryCard() {
   card?.classList.add('is-selected');
 }
 
+function rememberRecentlyUsedAnimation(id) {
+  if (!id || id === '__editor_preview') return;
+  const album = albums.find((entry) => entry.id === 'recent');
+  if (!album) return;
+  album.ids = [String(id), ...(album.ids || []).filter((entry) => String(entry) !== String(id))].slice(0, 24);
+  try { localStorage.setItem('leddj.animationAlbums', JSON.stringify(albums)); } catch {}
+  if (activeAlbumId === 'recent') {
+    renderAlbums();
+    renderGallery();
+  }
+}
+
 async function selectAnim(id) {
   selected = findLibraryItem(id);
   if (!selected) return;
+  if (selected.id !== '__editor_preview') {
+    try { localStorage.setItem(SELECTED_ANIMATION_KEY, String(selected.id)); } catch {}
+  }
+  rememberRecentlyUsedAnimation(selected.id);
   selectedName.textContent = selected.file.replace(/\.js$/i, '').slice(0, 12).toUpperCase();
   if (editorAnimSelect && Array.from(editorAnimSelect.options).some((option) => option.value === selected.id)) editorAnimSelect.value = selected.id;
   syncEditorAnimPickerButton();
   if (editorAnimPickerPanel && !editorAnimPickerPanel.hidden) renderEditorAnimPicker();
   inspectTitle.textContent = selected.name;
-  inspectType.textContent = (selected.tags || []).map((tag) => String(tag).toLowerCase()).includes('shader') ? 'shader/candidate' : 'cpu/module';
+  inspectType.textContent = selected.id === '__editor_preview'
+    ? 'CPU editor preview'
+    : (selected.mod?.gpu || (selected.tags || []).some((tag) => ['shader', 'gpu'].includes(String(tag).toLowerCase())) ? 'GPU shader' : 'GPU required');
   metaFile.textContent = `public/${selected.source || `l1_anims/${selected.file}`}`;
   metaExports.textContent = ['render', selected.mod?.meta ? 'meta' : '', selected.mod?.gpu ? 'gpu' : '', selected.origin ? `origin:${selected.origin}` : '', selected.archived ? 'archived' : '', selected.enabledFor?.length ? `layers:${selected.enabledFor.join('/')}` : ''].filter(Boolean).join(', ') || 'unknown';
   metaDescription.textContent = selected.description || '—';
-  metaParams.textContent = Array.isArray(selected.params) && selected.params.length ? selected.params.join(', ') : 'p1, p2, p3';
+  metaParams.textContent = Array.isArray(selected.params) && selected.params.length ? selected.params.join(', ') : 'Scale, Speed, Shape, Intensity';
   fillMetadataForm(selected);
   syncParamLabels(selected);
   syncAssignButtons();
   const selectedAtStart = selected;
+  prioritizeGalleryThumbnail(selectedAtStart, 140);
   await ensureGalleryModule(selectedAtStart, { priority: 100 });
   if (selected !== selectedAtStart) return;
   if (!selectedAtStart.description && selectedAtStart.mod?.meta?.description) {
@@ -2840,7 +3099,7 @@ async function selectAnim(id) {
     syncParamLabels(selectedAtStart);
   }
   managedRaf37CF(() => {
-    if (selected?.mod) drawPreview(bigCanvas, selected.mod, 1.25, [Number(params[0].value), Number(params[1].value), Number(params[2].value), Number(params[2].value)]);
+    if (selected?.mod) drawPreview(bigCanvas, selected.mod, 1.25, params.map((input) => Number(input?.value || 0.5)));
   }, 'gallery:selected-preview-draw');
   if (selected.id !== '__editor_preview') {
     setPreviewRunning(true);
@@ -2866,16 +3125,16 @@ function animate(now = performance.now()) {
   }
   lastGalleryPreviewFrameAt = now;
   const t = ((now - startedAt) / 1000) * Number(speedInput.value || 1);
-  const p = [Number(params[0].value), Number(params[1].value), Number(params[2].value), Number(params[2].value)];
+  const p = params.map((input) => Number(input?.value || 0.5));
   if (selected?.mod) {
     const previewStartedAt = performance.now();
     if (previewRunning) {
-      drawPreview(bigCanvas, selected.mod, t, p);
+      drawPreview(bigCanvas, selected.mod, t, p, selected.id === '__editor_preview' ? { editorCpu: true } : {});
     }
     if (compareItem?.mod && comparePreviewCanvas) {
       drawPreview(comparePreviewCanvas, compareItem.mod, t, p);
     }
-    if (selected.id === '__editor_preview') drawPreview(editorPreviewCanvas, selected.mod, t, p);
+    if (selected.id === '__editor_preview') drawPreview(editorPreviewCanvas, selected.mod, t, p, { editorCpu: true });
     galleryPreviewMetrics.frames += 1;
     galleryPreviewMetrics.lastRenderMs = Math.max(0, performance.now() - previewStartedAt);
     const elapsed = now - galleryPreviewMetrics.startedAt;
@@ -2891,6 +3150,7 @@ function animate(now = performance.now()) {
   } else {
     drawFallback(bigCtx, bigCanvas.width, bigCanvas.height, t);
   }
+  if (activeTab === 'shadertoy') renderShadertoyPreview(t);
   if (!GALLERY_SHELL_VIEW && thumbnailMotionEnabled && performance.now() - lastThumbnailUpdate > 240) {
     lastThumbnailUpdate = now;
     redrawGalleryThumbnails(t * 0.55);
@@ -2899,8 +3159,23 @@ function animate(now = performance.now()) {
 }
 
 studioTabs.forEach((tab) => tab.addEventListener('click', () => setActiveTab(tab.dataset.tab)));
+window.addEventListener('hashchange', () => setActiveTab(readStudioTabFromLocation(), { syncLocation: false }));
 selectorViewBtn?.addEventListener('click', () => setActiveTab('selectors'));
 paletteViewBtn?.addEventListener('click', () => setActiveTab('palettes'));
+paletteGalleryGrid?.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const layerButton = target?.closest?.('button[data-palette-layer]');
+  if (layerButton && paletteGalleryGrid.contains(layerButton)) {
+    writePaletteAssignment(layerButton.dataset.paletteLayer, layerButton.dataset.palette);
+    selectedPaletteName = layerButton.dataset.palette || selectedPaletteName;
+    renderPaletteGallery();
+    return;
+  }
+  const card = target?.closest?.('.palette-card');
+  if (!card || !paletteGalleryGrid.contains(card)) return;
+  selectedPaletteName = card.dataset.palette || selectedPaletteName;
+  renderPaletteGallery();
+});
 libraryMenuToggle?.addEventListener('click', toggleLibraryMenu);
 libraryMenuItems.forEach((item) => item.addEventListener('click', () => { setActiveTab(item.dataset.libraryView); closeLibraryMenu(); }));
 document.addEventListener('click', (event) => {
@@ -2959,7 +3234,6 @@ duplicateAnimBtn?.addEventListener('click', duplicateSelected);
 archiveAnimBtn?.addEventListener('click', setSelectedArchived);
 runSelectedPreviewBtn?.addEventListener('click', () => setPreviewRunning(!previewRunning));
 comparePreviewBtn?.addEventListener('click', () => { toggleGalleryCompare().catch((error) => console.warn('Gallery compare failed', error)); });
-sendToGeneratorBtn?.addEventListener('click', () => { sendSelectedToGenerator().catch((error) => console.warn('Gallery generator handoff failed', error)); });
 thumbMotionToggle?.addEventListener('click', () => setThumbnailMotion(!thumbnailMotionEnabled));
 cardDetailsToggle?.addEventListener('click', () => setGalleryCardDetails(!galleryCardDetails));
 selectorLayerSelect?.addEventListener('change', () => { selectorLayer = selectorLayerSelect.value || 'l1'; selectorDraftItems = []; selectorDraftDirty = false; renderSelectorManager({ reload: true }); });
@@ -2981,6 +3255,8 @@ quickPrevBtn?.addEventListener('click', () => selectRelative(-1));
 quickNextBtn?.addEventListener('click', () => selectRelative(1));
 quickFocusSearchBtn?.addEventListener('click', () => searchInput?.focus());
 quickEditorTabBtn?.addEventListener('click', () => setActiveTab('editor'));
+editorBackToGalleryBtn?.addEventListener('click', () => setActiveTab('gallery'));
+editorOpenShaderToyBtn?.addEventListener('click', () => setActiveTab('shadertoy'));
 batchSelectVisibleBtn?.addEventListener('click', selectVisibleBatch);
 batchClearBtn?.addEventListener('click', clearBatchSelection);
 batchEnableL1Btn?.addEventListener('click', () => runBatchLayerOperation('l1', true));
@@ -3108,41 +3384,10 @@ shadertoyPreviewBtn?.addEventListener('click', () => {
     shadertoyDraftInfo.textContent = 'Sandbox preview refreshed';
   }
 });
-document.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented) return;
-  const key = String(event.key || '').toLowerCase();
-  const typing = isTypingContext(event.target);
-  if ((event.ctrlKey || event.metaKey) && key === 's') {
-    if (activeTab === 'editor') {
-      event.preventDefault();
-      saveEditorCode();
-    }
-    return;
-  }
-  if ((event.ctrlKey || event.metaKey) && key === 'enter' && activeTab === 'editor') {
-    event.preventDefault();
-    previewEditorCode();
-    return;
-  }
-  if (!typing && key === '/') {
-    event.preventDefault();
-    searchInput?.focus();
-    searchInput?.select?.();
-    return;
-  }
-  if (typing) return;
-  if (key === 'j') return selectRelative(1);
-  if (key === 'k') return selectRelative(-1);
-  if (key === 'e') return setActiveTab('editor');
-  if (key === 'g') return setActiveTab('gallery');
-  if (event.key === 'Enter' && activeTab !== 'editor') {
-    event.preventDefault();
-    setPreviewRunning(!previewRunning);
-  }
-});
 if (!codeEditor.value.trim()) codeEditor.value = defaultUserCode();
 restoreEditorDraftLocal();
 restoreShadertoyDraftLocal();
+setActiveTab(readStudioTabFromLocation(), { syncLocation: false });
 drawShadertoyPlaceholder(0.35);
 initEditorSplitResize();
 updateBatchStatus();

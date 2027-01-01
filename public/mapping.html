@@ -26,11 +26,9 @@
       <nav class="workspace-tabs" aria-label="Workspace navigation">
         <button class="nav" type="button" data-nav="index.html">PERFORMANCE</button>
         <button class="nav" type="button" data-nav="animations.html">GALLERY</button>
-        <button class="nav" type="button" data-nav="generator.html">GENERATOR</button>
         <button class="nav active" type="button">MAPPING</button>
         <button class="nav" type="button" data-nav="settings.html">SETTINGS</button>
         <button class="nav" type="button" data-nav="audio-analysis.html">AUDIO ANALYSIS</button>
-        <button class="nav" type="button" data-nav="live-input.html">LIVE INPUT</button>
       </nav>
       <div class="top-right-cluster">
         <div class="status-strip status-strip-inline">
@@ -51,9 +49,7 @@
 
     <section id="centerMenuStrip" class="center-menu-strip" aria-label="Main menu">
       <button data-href="settings.html" type="button">SETTINGS</button>
-    <button data-href="live-input.html" type="button">LIVE INPUT</button>
       <button data-href="animations.html" type="button">GALLERY</button>
-      <button data-href="generator.html" type="button">GENERATOR</button>
       <button data-href="mapping.html" type="button">MAPPING V2</button>
       <button data-href="shorts.html" type="button">SHORTS</button>
       <button id="menuFullscreenBtn" type="button">FULLSCREEN OFF</button>
@@ -72,7 +68,7 @@
             <label class="field"><span>New strip px</span><input id="defaultPixels" type="number" min="1" max="20000" step="1" value="300"></label>
           </div>
           <button type="button" id="applyStripCount" class="wide-btn">APPLY STRIP COUNT</button>
-          <p class="mini-note">`Patch parts` can be simple `150,150` or explicit `U0:0:150 | U1:0:150`. One strip stays one row in preview even when split across universes.</p>
+          <p class="mini-note">Pořadí karet = pořadí řádků pixelů. Přetáhni kartu za úchyt ⋮⋮ nebo použij ↑/↓. Universe a start address pásku zůstanou stejné.</p>
         </section>
 
         <section class="mapping-card">
@@ -80,8 +76,8 @@
           <div class="mapping-help-list">
             <div><strong>1.</strong> One card = one physical strip.</div>
             <div><strong>2.</strong> `Patch parts` = how that strip is split into universes.</div>
-            <div><strong>3.</strong> Preview always shows the whole strip in one line.</div>
-            <div><strong>4.</strong> `PART ON/OFF` checks one universe part, `DIR ON/OFF` checks physical start/end, `RGB TEST` checks color order.</div>
+            <div><strong>3.</strong> ROUTING shows physical patch rows; STAGE LAYOUT shows the real spatial arrangement.</div>
+            <div><strong>4.</strong> Probe tests can mark a whole strip, a selected universe part, start/middle/end pixels, boundaries, direction and RGB order.</div>
           </div>
         </section>
 
@@ -94,19 +90,19 @@
         </section>
 
         <section class="mapping-card">
-          <div class="mapping-card-title"><span>02B</span><h2>Probe selected strip</h2></div>
+            <div class="mapping-card-title"><span>02B</span><h2>Strip / pixel probe</h2></div>
           <div class="button-grid two">
             <button type="button" id="probePrevPart">PREV PART</button>
             <button type="button" id="probeNextPart">NEXT PART</button>
-            <button type="button" id="probeFlashStrip">STRIP ON/OFF</button>
-            <button type="button" id="probeFlashPart">PART ON/OFF</button>
-            <button type="button" id="probeFlashStart">START ON/OFF</button>
-            <button type="button" id="probeFlashMiddle">MIDDLE ON/OFF</button>
-            <button type="button" id="probeFlashEnd">END ON/OFF</button>
-            <button type="button" id="probeFlashBoundaries">BOUNDARY ON/OFF</button>
-            <button type="button" id="probeFlashQuarterMarks">MARKS ON/OFF</button>
-            <button type="button" id="probeFlashEvery10">10PX ON/OFF</button>
-            <button type="button" id="probeFlashDirection">DIR ON/OFF</button>
+            <button type="button" id="probeFlashStrip">STRIP SOLID TEST</button>
+            <button type="button" id="probeFlashPart">PART SOLID TEST</button>
+            <button type="button" id="probeFlashStart">START MARK</button>
+            <button type="button" id="probeFlashMiddle">MIDDLE MARK</button>
+            <button type="button" id="probeFlashEnd">END MARK</button>
+            <button type="button" id="probeFlashBoundaries">PART BOUNDARIES</button>
+            <button type="button" id="probeFlashQuarterMarks">QUARTER MARKS</button>
+            <button type="button" id="probeFlashEvery10">EVERY 10 PX</button>
+            <button type="button" id="probeFlashDirection">DIRECTION TEST</button>
             <button type="button" id="probeFlashRgbOrder">RGB TEST</button>
             <button type="button" id="probeDirForward">DIR OK / FORWARD</button>
             <button type="button" id="probeDirReverse">FLIP DIRECTION</button>
@@ -118,7 +114,7 @@
           </div>
           <label class="field compact-field"><span>Observed RGB order</span><select id="probeRgbObserved"><option value="rgb">RGB</option><option value="grb">GRB</option><option value="brg">BRG</option><option value="rbg">RBG</option><option value="bgr">BGR</option><option value="gbr">GBR</option></select></label>
           <button type="button" id="probeRgbApply" class="wide-btn secondary">SAVE OBSERVED RGB ORDER</button>
-          <div id="probeStatus" class="mini-note">Select a strip and toggle strip/part visibility.</div>
+          <div id="probeStatus" class="mini-note">Select a strip and send a physical strip/part/pixel test to the active output.</div>
         </section>
 
         <section class="mapping-card">
@@ -149,9 +145,10 @@
             <div class="preview-tools">
               <div class="preview-mode-toggle" role="group" aria-label="Preview mode">
                 <button type="button" id="previewModeRouting" class="active">ROUTING</button>
-                <button type="button" id="previewMode2d">2D LAYOUT</button>
+                <button type="button" id="previewMode2d">STAGE LAYOUT</button>
               </div>
-              <button type="button" id="reset2dLayout" class="preview-reset">RESET 2D</button>
+              <button type="button" id="reset2dLayout" class="preview-reset">RESET STAGE</button>
+              <button type="button" id="toggleStageDiagnostics" class="preview-reset diagnostic-toggle">DIAGNOSTICS OFF</button>
               <div class="preview-readout" id="summaryReadout">0 strips</div>
             </div>
           </div>

@@ -15,7 +15,8 @@ export function connectSocketBridge(deps) {
     saveLocalState,
     setApplyingRemoteState,
     syncRemoteUi,
-    persistRemoteState
+    persistRemoteState,
+    onAudioAnalysis
   } = deps;
 
   connectSocketRuntime({
@@ -32,7 +33,8 @@ export function connectSocketBridge(deps) {
     saveLocalState,
     setApplyingRemoteState,
     syncRemoteUi,
-    persistRemoteState
+    persistRemoteState,
+    onAudioAnalysis
   });
 }
 

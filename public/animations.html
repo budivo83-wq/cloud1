@@ -25,11 +25,9 @@
       <nav class="workspace-tabs" aria-label="Workspace">
         <button class="nav" type="button" data-nav-href="index.html" data-main-return-fast="1">PERFORMANCE</button>
         <button class="nav active" type="button" data-nav-href="animations.html">GALLERY</button>
-        <button class="nav" type="button" data-nav-href="generator.html">GENERATOR</button>
         <button class="nav" type="button" data-nav-href="mapping.html">MAPPING</button>
         <button class="nav" type="button" data-nav-href="settings.html">SETTINGS</button>
         <button class="nav" type="button" data-nav-href="audio-analysis.html">AUDIO ANALYSIS</button>
-      <button class="nav" type="button" onclick="location.href='live-input.html'">LIVE INPUT</button>
       </nav>
 
       <div class="top-right-cluster">
@@ -44,9 +42,7 @@
 
     <section id="centerMenuStrip" class="center-menu-strip" aria-label="Main menu">
       <button data-href="settings.html" type="button">SETTINGS</button>
-    <button data-href="live-input.html" type="button">LIVE INPUT</button>
       <button data-href="animations.html" type="button">GALLERY</button>
-      <button data-href="generator.html" type="button">GENERATOR</button>
       <button data-href="mapping.html" type="button">MAPPING V2</button>
       <button data-href="shorts.html" type="button">SHORTS</button>
       <button id="menuFullscreenBtn" type="button">FULLSCREEN OFF</button>
@@ -86,9 +82,9 @@
         </div>
 
         <div class="studio-tabs" role="tablist" aria-label="Animation studio tabs">
-          <button class="studio-tab is-active" data-tab="gallery" type="button">Gallery</button>
-          <button class="studio-tab" data-tab="editor" type="button">Editor</button>
-          <button class="studio-tab" data-tab="shadertoy" type="button">ShaderToy</button>
+          <button id="studioTabGallery" class="studio-tab is-active" data-tab="gallery" role="tab" aria-controls="studioViewGallery" aria-selected="true" type="button">Gallery</button>
+          <button id="studioTabEditor" class="studio-tab" data-tab="editor" role="tab" aria-controls="studioViewEditor" aria-selected="false" type="button">Editor</button>
+          <button id="studioTabShadertoy" class="studio-tab" data-tab="shadertoy" role="tab" aria-controls="studioViewShadertoy" aria-selected="false" type="button">ShaderToy</button>
         </div>
 
         <div class="filter-row" id="filterRow" role="group" aria-label="Animation filters">
@@ -118,7 +114,7 @@ Animation Library je rozbalovací vstup do více galerií. Prostor Albums bude s
         </div>
       </section>
 
-      <section class="anim-panel anim-gallery-wrap studio-view is-active" data-view="gallery">
+      <section id="studioViewGallery" class="anim-panel anim-gallery-wrap studio-view is-active" data-view="gallery" role="tabpanel" aria-labelledby="studioTabGallery">
         <div class="panel-head compact">
           <div>
             <small>Library source</small>
@@ -149,13 +145,15 @@ Animation Library je rozbalovací vstup do více galerií. Prostor Albums bude s
         <div id="galleryGrid" class="gallery-grid" aria-live="polite"></div>
       </section>
 
-      <section class="anim-panel anim-editor-wrap studio-view" data-view="editor">
+      <section id="studioViewEditor" class="anim-panel anim-editor-wrap studio-view" data-view="editor" role="tabpanel" aria-labelledby="studioTabEditor" aria-hidden="true">
         <div class="panel-head compact editor-panel-head">
           <div>
             <small>Animation editor</small>
             <h2>Code editor / import</h2>
           </div>
           <div class="editor-head-actions">
+            <button id="editorBackToGalleryBtn" class="mini-toggle" type="button">← Gallery</button>
+            <button id="editorOpenShaderToyBtn" class="mini-toggle" type="button">ShaderToy</button>
             <button id="editorSourceToggle" class="mini-toggle library-source-toggle" type="button" aria-expanded="false" hidden>Source ▾</button>
             <div id="editorStatus" class="status-pill">idle</div>
           </div>
@@ -229,17 +227,64 @@ Animation Library je rozbalovací vstup do více galerií. Prostor Albums bude s
         </div>
       </section>
 
-      <section class="anim-panel studio-view" data-view="shadertoy">
-        <div class="panel-head compact">
+      <section id="studioViewShadertoy" class="anim-panel shadertoy-panel studio-view" data-view="shadertoy" role="tabpanel" aria-labelledby="studioTabShadertoy" aria-hidden="true">
+        <div class="panel-head compact shadertoy-panel-head">
           <div>
-            <small>Prepared workspace</small>
-            <h2>Shadertoy workspace</h2>
+            <small>Prepared workspace · sandbox only</small>
+            <h2>ShaderToy workspace</h2>
           </div>
-          <div class="status-pill">reserved</div>
+          <div class="shadertoy-head-actions">
+            <div id="shadertoyStatus" class="status-pill">draft ready</div>
+            <a class="mini-toggle" href="shadertoy.html">Open full workspace</a>
+          </div>
         </div>
-        <div class="library-note compact-note shadertoy-placeholder">
-          Tato zalozka je rezervovana pro Shadertoy workflow uvnitr galerie.
-          V tomto kroku plati zadny live apply.
+
+        <div class="shadertoy-workspace" aria-label="ShaderToy source and isolated preview">
+          <section class="shadertoy-source-pane">
+            <div class="shadertoy-toolbar" role="toolbar" aria-label="ShaderToy draft actions">
+              <button id="shadertoyValidateBtn" class="mini-toggle" type="button">Validate</button>
+              <button id="shadertoyPreviewBtn" class="assign-btn is-enabled" type="button">Preview</button>
+              <button id="shadertoySaveDraftBtn" class="mini-toggle" type="button">Save draft</button>
+              <button id="shadertoyImportBtn" class="mini-toggle" type="button">Import GLSL</button>
+              <button id="shadertoyExportBtn" class="mini-toggle" type="button">Export</button>
+              <button id="shadertoyToEditorBtn" class="assign-btn subtle" type="button">To Editor</button>
+              <input id="shadertoyImportFile" type="file" accept=".glsl,.frag,.txt,text/plain" hidden />
+            </div>
+            <label class="editor-label shadertoy-code-label">
+              <span>GLSL fragment / mainImage</span>
+              <textarea id="shadertoyCode" spellcheck="false" rows="24">void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  vec2 uv = fragCoord / iResolution.xy;
+  vec2 p = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
+  float ring = sin(length(p) * 28.0 - iTime * 4.0);
+  vec3 color = 0.5 + 0.5 * cos(iTime + uv.xyx * 6.283 + vec3(0.0, 2.0, 4.0));
+  color *= 0.45 + 0.55 * ring;
+  fragColor = vec4(color, 1.0);
+}</textarea>
+            </label>
+            <div id="shadertoyErrorPanel" class="shadertoy-error-panel" hidden role="alert"></div>
+            <div class="shadertoy-source-footer">
+              <span id="shadertoyDraftInfo">Local draft · no live apply</span>
+              <span>mainImage + iResolution/iTime/iMouse scaffold</span>
+            </div>
+          </section>
+
+          <aside class="shadertoy-preview-pane">
+            <div class="shadertoy-preview-head">
+              <div>
+                <small>Isolated WebGL preview</small>
+                <strong>Shader preview</strong>
+              </div>
+              <span class="status-pill">output safe</span>
+            </div>
+            <canvas id="shadertoyPreviewCanvas" width="640" height="360" aria-label="ShaderToy isolated preview"></canvas>
+            <div class="shadertoy-preview-info">
+              <span>Preview only</span>
+              <span>Click/drag = iMouse</span>
+            </div>
+            <div class="library-note compact-note">
+              Tento krok připravuje GLSL workflow a bezpečný převod do Editoru. Do Performance ani do LED outputu se shader nepoužije automaticky.
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -270,21 +315,19 @@ Tady uvidíš položky 1:1 jako v layer selectoru. Pořadí měníš přetažen�
       <section class="anim-panel anim-palettes-wrap studio-view" data-view="palettes">
         <div class="panel-head compact">
           <div>
-            <small>Prepared workspace</small>
+            <small>Built-in palette catalog</small>
             <h2>Palette Gallery</h2>
           </div>
-          <div class="status-pill">prepared</div>
+          <div id="paletteGalleryStatus" class="status-pill">10 active</div>
         </div>
-        <div class="palette-placeholder">
-          <h3>Správa barevných palet</h3>
-          <p>Tahle záložka je připravené místo pro další krok: vlastní palety, import/export, tagy, favority a přiřazování palet pro L1/L2/FX.</p>
-          <div class="palette-feature-grid">
-            <div><strong>Custom palettes</strong><span>tvorba vlastních gradientů a barevných stop</span></div>
-            <div><strong>Palette presets</strong><span>vestavěné + user palety odděleně</span></div>
-            <div><strong>Assign to layer</strong><span>povolit paletu pro L1, L2 nebo FX</span></div>
-            <div><strong>Features</strong><span>mirror, rotate hue, contrast, warmth, black clamp</span></div>
+        <div class="palette-gallery-toolbar">
+          <div>
+            <strong>10 základních palet</strong>
+            <span>Gradienty jsou stejné jako v Performance selectoru.</span>
           </div>
+          <div id="paletteAssignmentStatus" class="palette-assignment-status">L1: — · L2: —</div>
         </div>
+        <div id="paletteGalleryGrid" class="palette-gallery-grid" aria-live="polite"></div>
       </section>
 
       <section class="anim-panel anim-inspector">
@@ -301,7 +344,6 @@ Tady uvidíš položky 1:1 jako v layer selectoru. Pořadí měníš přetažen�
         <div class="preview-runner-row">
           <button id="runSelectedPreviewBtn" class="assign-btn is-enabled" type="button">▶ Run animation preview</button>
           <button id="comparePreviewBtn" class="assign-btn subtle" type="button">Set A / Compare</button>
-          <button id="sendToGeneratorBtn" class="assign-btn subtle" type="button">Open in Generator</button>
           <span id="previewRunnerStatus" class="preview-runner-status">isolated / output safe</span>
         </div>
         <div id="comparePreviewRow" class="compare-preview-row" hidden>
@@ -314,6 +356,7 @@ Tady uvidíš položky 1:1 jako v layer selectoru. Pořadí měníš přetažen�
           <label><span id="param1Label">P1</span><input id="param1" type="range" min="0" max="1" step="0.01" value="0.5" /></label>
           <label><span id="param2Label">P2</span><input id="param2" type="range" min="0" max="1" step="0.01" value="0.5" /></label>
           <label><span id="param3Label">P3</span><input id="param3" type="range" min="0" max="1" step="0.01" value="0.5" /></label>
+          <label><span id="param4Label">P4</span><input id="param4" type="range" min="0" max="1" step="0.01" value="0.5" /></label>
         </div>
 
         <div class="assign-box" aria-label="Layer menu assignment">
@@ -421,6 +464,6 @@ Tady uvidíš položky 1:1 jako v layer selectoru. Pořadí měníš přetažen�
 
   <script type="module" src="runtime/topbar_menu_global.js?v=13bu-am"></script>
   <script src="runtime/runtime_mode_authority.js?v=13bu-az"></script>
-  <script type="module" src="animations.js?v=37ed-sharp-preview"></script>
+  <script type="module" src="animations.js?v=51catalog-gallery-v2"></script>
 </body>
 </html>

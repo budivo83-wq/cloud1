@@ -11,7 +11,8 @@ export function createStateSyncController(deps) {
     syncControls,
     saveLocalState,
     syncRemoteUi = true,
-    persistRemoteState = true
+    persistRemoteState = true,
+    onAudioAnalysis = null
   } = deps;
 
   let socket = null;
@@ -36,7 +37,8 @@ export function createStateSyncController(deps) {
       saveLocalState,
       setApplyingRemoteState: (value) => { applyingRemoteState = value; },
       syncRemoteUi,
-      persistRemoteState
+      persistRemoteState,
+      onAudioAnalysis
     });
   }
 
@@ -65,9 +67,26 @@ export function createStateSyncController(deps) {
     });
   }
 
+  function sendCommand(kind, payload = {}, options = {}) {
+    try {
+      if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+      const command = {
+        kind: String(kind || "command"),
+        payload: payload && typeof payload === "object" ? payload : {},
+        persist: options.persist === true,
+        reason: String(options.reason || kind || "command")
+      };
+      socket.send(JSON.stringify({ type: "command", command }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   return {
     connect,
     commit,
+    sendCommand,
     getSocket: () => socket,
     isApplyingRemoteState: () => applyingRemoteState,
     setPreferLocalStateOnBoot: (value) => { preferLocalStateOnBoot = value; }

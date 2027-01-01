@@ -1,4 +1,5 @@
 import { buildArtDmxPacket, buildReusableArtDmxPacket } from "../server/live_output_packet_builder.js";
+import { centeredStripStart, sampleStripChannel, stripSampleX } from "./strip_sampling.js";
 
 const DEFAULT_ARTSYNC_PROTOCOL_VERSION = 14;
 const artSyncPacketCache = new Map();
@@ -106,7 +107,7 @@ function getCompiledPatchPlan(patch = null, width = 0, height = 0) {
     const pixelCount = clampInt(route.pixelCount, 1, Math.max(1, universeCapacity - startAddress), 1);
     const srcRowOffset = stripIndex * normalizedWidth;
     const physicalPixelCount = clampInt(route.physicalPixelCount, 1, 65535, normalizedWidth);
-    const centeredStart = (normalizedWidth - physicalPixelCount) / 2;
+    const centeredStart = centeredStripStart(normalizedWidth, physicalPixelCount);
     const srcPixelStart = srcRowOffset + Math.floor(centeredStart) + sourcePixelOffset;
     const srcPixelEnd = srcPixelStart + pixelCount;
     const totalPixels = normalizedWidth * normalizedHeight;
@@ -213,10 +214,12 @@ export function splitRgbByArtnetPatch({ rgb = [], width = 0, height = 0, patch =
         continue;
       }
       for (let i = 0; i < route.pixelCount; i += 1) {
-        const physicalSource = route.direction === 'reverse'
-          ? Math.max(0, route.physicalPixelCount - 1 - (route.sourcePixelOffset + i))
-          : route.sourcePixelOffset + i;
-        const x = route.firstColumn + physicalSource;
+        const x = stripSampleX(
+          plan.width,
+          route.physicalPixelCount,
+          route.sourcePixelOffset + i,
+          route.direction
+        );
         const srcPixel = route.srcRowOffset + x;
         const srcByte = srcPixel * 3;
         const dstByte = route.dstByteStart + i * 3;
@@ -225,10 +228,9 @@ export function splitRgbByArtnetPatch({ rgb = [], width = 0, height = 0, patch =
         let g = inside ? bytes[srcByte + 1] || 0 : 0;
         let b = inside ? bytes[srcByte + 2] || 0 : 0;
         if (route.halfPixel) {
-          const next = x + 1 >= 0 && x + 1 < plan.width;
-          r = (r + (next ? bytes[srcByte + 3] || 0 : 0) + 1) >> 1;
-          g = (g + (next ? bytes[srcByte + 4] || 0 : 0) + 1) >> 1;
-          b = (b + (next ? bytes[srcByte + 5] || 0 : 0) + 1) >> 1;
+          r = sampleStripChannel(bytes, route.srcRowOffset * 3, plan.width, x, 0);
+          g = sampleStripChannel(bytes, route.srcRowOffset * 3, plan.width, x, 1);
+          b = sampleStripChannel(bytes, route.srcRowOffset * 3, plan.width, x, 2);
         }
         writeCorrectedPixel(dst, dstByte, r, g, b, route);
       }

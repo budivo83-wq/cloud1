@@ -7,7 +7,7 @@
   const VERSION = 'STEP37BY_OUTPUT_WRITER_INTERLOCK';
   const LOW_TRUST_PATTERNS = [
     'preview', 'debug', 'probe', 'test', 'self-test', 'fallback', 'startup-fallback',
-    'visible-chase', 'gallery', 'thumb', 'thumbnail', 'inspector', 'editor'
+    'gallery', 'thumb', 'thumbnail', 'inspector', 'editor'
   ];
   const TRUSTED_PATTERNS = [
     'artnet-master-framebus-mirror', 'live-serial-app-mirror', 'multi-output-router',
@@ -119,7 +119,7 @@
     const source = packetSource(packet);
     const activeOwner = activeTrustedOwner();
     if (!activeOwner || !source) return { blocked: false, reason: 'no-active-owner-or-source', source, activeOwner };
-    if (containsAny(source, ['preview-render', 'output-startup-fallback', 'fallback', 'visible-chase', 'test-generator', 'debug', 'probe'])) {
+    if (containsAny(source, ['preview-render', 'output-startup-fallback', 'fallback', 'debug', 'probe'])) {
       state.packetSourceDenied += 1;
       const reason = `packet-source-${source}-blocked-by-${activeOwner}`;
       push('packet-source-deny', owner || source, false, reason);

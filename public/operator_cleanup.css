@@ -7,7 +7,6 @@ body.settings-page .settings-card-output-routing,
 body.settings-page .settings-card-wireless,
 body.settings-page .settings-card-blx,
 body.settings-page .output-map-card,
-body.settings-page .settings-card-password,
 body.settings-page .advanced-auto-vault,
 body.settings-page .operator-hidden-test { display:none !important; }
 body.settings-page details.advanced-auto-vault { display:none !important; }

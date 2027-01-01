@@ -1,0 +1,2404 @@
+{
+  "version": 2,
+  "schema": "animation-library-v2",
+  "updatedAt": "2026-12-31T06:06:13.662Z",
+  "items": [
+    {
+      "id": "builtin:shader_ambient_moire_tide",
+      "name": "Shader Ambient Moire Tide",
+      "description": "Slow moire currents for intros, pads and atmospheric passages.",
+      "file": "shader_ambient_moire_tide.js",
+      "source": "l1_anims/shader_ambient_moire_tide.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 0,
+      "layerOrder": {
+        "l1": 0,
+        "l2": 0
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-24c15826e914",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_ambient_tide",
+      "name": "Shader Ambient Tide",
+      "description": "Audio-blooming electric petals with treble sparks and kick-reactive core energy.",
+      "file": "shader_ambient_tide.js",
+      "source": "l1_anims/shader_ambient_tide.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "melodic",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 1,
+      "layerOrder": {
+        "l1": 1,
+        "l2": 1
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-bf3bb79ad999",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_aurora_blade_reactor",
+      "name": "Shader Aurora Blade Reactor",
+      "description": "Six-layer rotating blade reactor with treble corona, rings and onset flares.",
+      "file": "shader_aurora_blade_reactor.js",
+      "source": "l1_anims/shader_aurora_blade_reactor.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "treble",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 2,
+      "layerOrder": {
+        "l1": 2,
+        "l2": 2
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-631991eeb3ef",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_barcode_horizon",
+      "name": "Shader Barcode Horizon",
+      "description": "A scanning rhythmic horizon of shifting audio bars.",
+      "file": "shader_barcode_horizon.js",
+      "source": "l1_anims/shader_barcode_horizon.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 3,
+      "layerOrder": {
+        "l1": 3,
+        "l2": 3
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-71dfbbf98a20",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_bass_cathedral",
+      "name": "Shader Bass Cathedral",
+      "description": "Deep polar tunnel with beat-phase rings, spectral spokes and impact edges.",
+      "file": "shader_bass_cathedral.js",
+      "source": "l1_anims/shader_bass_cathedral.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "beat",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 4,
+      "layerOrder": {
+        "l1": 4,
+        "l2": 4
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-8db36584fedf",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_bass_prism_choir",
+      "name": "Shader Bass Prism Choir",
+      "description": "Low-frequency prisms singing through a geometric choir.",
+      "file": "shader_bass_prism_choir.js",
+      "source": "l1_anims/shader_bass_prism_choir.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 5,
+      "layerOrder": {
+        "l1": 5,
+        "l2": 5
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-5d0a1ef51cf7",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_bass_vortex",
+      "name": "Bass Vortex",
+      "description": "Deep rotating vortex with bass-driven shock rings.",
+      "file": "shader_bass_vortex.js",
+      "source": "l1_anims/shader_bass_vortex.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 6,
+      "layerOrder": {
+        "l1": 6,
+        "l2": 6
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-eac369384aab",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_beatforge_megastructure",
+      "name": "Shader Beatforge Megastructure",
+      "description": "Perspective megastructure with bass towers, moving rails and beat-synced horizon shocks.",
+      "file": "shader_beatforge_megastructure.js",
+      "source": "l1_anims/shader_beatforge_megastructure.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "bass",
+        "beat",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 7,
+      "layerOrder": {
+        "l1": 7,
+        "l2": 7
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-152a2ae52ad6",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_drop_harmonics",
+      "name": "Shader Drop Harmonics",
+      "description": "Smooth spectral ribbon motion shaped by mids, treble and evolving audio energy.",
+      "file": "shader_drop_harmonics.js",
+      "source": "l1_anims/shader_drop_harmonics.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "melodic",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 8,
+      "layerOrder": {
+        "l1": 8,
+        "l2": 8
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-3d391fc97f52",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_drop_ripple_atlas",
+      "name": "Shader Drop Ripple Atlas",
+      "description": "Concentric impact maps that expand through the full field.",
+      "file": "shader_drop_ripple_atlas.js",
+      "source": "l1_anims/shader_drop_ripple_atlas.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 9,
+      "layerOrder": {
+        "l1": 9,
+        "l2": 9
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-7d6b1a815f00",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_drop_sonic_fracture",
+      "name": "Shader Drop Sonic Fracture",
+      "description": "Impact-triggered radial shards for drops and transitions.",
+      "file": "shader_drop_sonic_fracture.js",
+      "source": "l1_anims/shader_drop_sonic_fracture.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 10,
+      "layerOrder": {
+        "l1": 10,
+        "l2": 10
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-e8d64faa1be3",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_echo_archipelago",
+      "name": "Shader Echo Archipelago",
+      "description": "Floating audio islands with cascading harmonic echoes.",
+      "file": "shader_echo_archipelago.js",
+      "source": "l1_anims/shader_echo_archipelago.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 11,
+      "layerOrder": {
+        "l1": 11,
+        "l2": 11
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-a73a61b6b815",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_electric_flower",
+      "name": "Electric Flower",
+      "description": "Radiant petal bloom with treble shimmer and beat-lit core.",
+      "file": "shader_electric_flower.js",
+      "source": "l1_anims/shader_electric_flower.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 12,
+      "layerOrder": {
+        "l1": 12,
+        "l2": 12
+      },
+      "readonly": true,
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-6794d944691c"
+      }
+    },
+    {
+      "id": "builtin:shader_flux_tapestry",
+      "name": "Shader Flux Tapestry",
+      "description": "Interwoven spectral threads reacting to brightness and flux.",
+      "file": "shader_flux_tapestry.js",
+      "source": "l1_anims/shader_flux_tapestry.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 13,
+      "layerOrder": {
+        "l1": 13,
+        "l2": 13
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-ee6666909a71",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_fractal_wave",
+      "name": "Shader Fractal Wave",
+      "description": "Kick-driven luminous grid with concentric pulse energy for clear LED wall readability.",
+      "file": "shader_fractal_wave.js",
+      "source": "l1_anims/shader_fractal_wave.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "bass",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 14,
+      "layerOrder": {
+        "l1": 14,
+        "l2": 14
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-1e330f1db170",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_glitch_polyrhythm",
+      "name": "Shader Glitch Polyrhythm",
+      "description": "Beat-resonant mirrored geometry with evolving sectors and a deep central bloom.",
+      "file": "shader_glitch_polyrhythm.js",
+      "source": "l1_anims/shader_glitch_polyrhythm.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "melodic",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 15,
+      "layerOrder": {
+        "l1": 15,
+        "l2": 15
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-dcdb8325ff82",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_groove_radar",
+      "name": "Shader Groove Radar",
+      "description": "Rotating beat and bar sweep with mid and groove energy.",
+      "file": "shader_groove_radar.js",
+      "source": "l1_anims/shader_groove_radar.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "bass",
+        "impact",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 16,
+      "layerOrder": {
+        "l1": 16,
+        "l2": 16
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-9e9dbf47a2ee",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_harmonic_mandala",
+      "name": "Shader Harmonic Mandala",
+      "description": "Layered harmonic petals and resonant rings for melodic sections.",
+      "file": "shader_harmonic_mandala.js",
+      "source": "l1_anims/shader_harmonic_mandala.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 17,
+      "layerOrder": {
+        "l1": 17,
+        "l2": 17
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-b1fa4c8a810d",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_holographic_city",
+      "name": "Shader Holographic City",
+      "description": "Perspective hologram grid with reactive skyline, energy horizon and impact signals.",
+      "file": "shader_holographic_city.js",
+      "source": "l1_anims/shader_holographic_city.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "treble",
+        "impact",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 18,
+      "layerOrder": {
+        "l1": 18,
+        "l2": 18
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-cc2e673f5eb2",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_hyperdrive_singularity",
+      "name": "Shader Hyperdrive Singularity",
+      "description": "Black-hole accretion reactor with spiral energy, bass gravity and impact jets.",
+      "file": "shader_hyperdrive_singularity.js",
+      "source": "l1_anims/shader_hyperdrive_singularity.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "impact",
+        "beat",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 19,
+      "layerOrder": {
+        "l1": 19,
+        "l2": 19
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-5d4cda9149c0",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_chroma_kaleido_engine",
+      "name": "Shader Chroma Kaleido Engine",
+      "description": "Rotating kaleidoscopic sectors with beat-locked chroma bands.",
+      "file": "shader_chroma_kaleido_engine.js",
+      "source": "l1_anims/shader_chroma_kaleido_engine.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 20,
+      "layerOrder": {
+        "l1": 20,
+        "l2": 20
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-b0a6469472c5",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_chromatic_tunnel",
+      "name": "Chromatic Tunnel",
+      "description": "Deep prismatic tunnel with beat rings and treble spokes.",
+      "file": "shader_chromatic_tunnel.js",
+      "source": "l1_anims/shader_chromatic_tunnel.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 21,
+      "layerOrder": {
+        "l1": 21,
+        "l2": 21
+      },
+      "readonly": true,
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-f6a1891bc5f4"
+      }
+    },
+    {
+      "id": "builtin:shader_kick_comet",
+      "name": "Shader Kick Comet",
+      "description": "Moving impact head and luminous trail for kick and onset accents.",
+      "file": "shader_kick_comet.js",
+      "source": "l1_anims/shader_kick_comet.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "flux",
+        "drop",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 22,
+      "layerOrder": {
+        "l1": 22,
+        "l2": 22
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-780271632e1c",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_laser_bloom_engine",
+      "name": "Shader Laser Bloom Engine",
+      "description": "High-energy radial laser array with spectral spokes, lens bloom and onset spikes.",
+      "file": "shader_laser_bloom_engine.js",
+      "source": "l1_anims/shader_laser_bloom_engine.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "treble",
+        "impact",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 23,
+      "layerOrder": {
+        "l1": 23,
+        "l2": 23
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-48bf0560253f",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_liquid_ribbons",
+      "name": "Liquid Ribbons",
+      "description": "Fluid spectral ribbons that breathe with mid energy and phrase motion.",
+      "file": "shader_liquid_ribbons.js",
+      "source": "l1_anims/shader_liquid_ribbons.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 24,
+      "layerOrder": {
+        "l1": 24,
+        "l2": 24
+      },
+      "readonly": true,
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-7599459be446"
+      }
+    },
+    {
+      "id": "builtin:shader_lissajous_cascade",
+      "name": "Lissajous Cascade",
+      "description": "Layered melodic curves that cascade with the beat phase.",
+      "file": "shader_lissajous_cascade.js",
+      "source": "l1_anims/shader_lissajous_cascade.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 25,
+      "layerOrder": {
+        "l1": 25,
+        "l2": 25
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-8d48c83b62b0",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_melodic_constellation",
+      "name": "Shader Melodic Constellation",
+      "description": "Orbiting tonal points responding to mid, treble and onset.",
+      "file": "shader_melodic_constellation.js",
+      "source": "l1_anims/shader_melodic_constellation.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 26,
+      "layerOrder": {
+        "l1": 26,
+        "l2": 26
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-7f733e067307",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_melodic_orbital_score",
+      "name": "Shader Melodic Orbital Score",
+      "description": "Orbiting note-like particles shaped by bar phase and mid energy.",
+      "file": "shader_melodic_orbital_score.js",
+      "source": "l1_anims/shader_melodic_orbital_score.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 27,
+      "layerOrder": {
+        "l1": 27,
+        "l2": 27
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-b825caad5416",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_microtonal_spiral",
+      "name": "Shader Microtonal Spiral",
+      "description": "A fine spiral instrument tuned by phase and mid energy.",
+      "file": "shader_microtonal_spiral.js",
+      "source": "l1_anims/shader_microtonal_spiral.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 28,
+      "layerOrder": {
+        "l1": 28,
+        "l2": 28
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-7745689ab9c8",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_nebula_rift",
+      "name": "Nebula Rift",
+      "description": "Layered cosmic mist with a bright audio-reactive singularity.",
+      "file": "shader_nebula_rift.js",
+      "source": "l1_anims/shader_nebula_rift.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 29,
+      "layerOrder": {
+        "l1": 29,
+        "l2": 29
+      },
+      "readonly": true,
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-843e4f989c92"
+      }
+    },
+    {
+      "id": "builtin:shader_orbit_bloom",
+      "name": "Shader Orbit Bloom",
+      "description": "Groove-driven orbiting bloom.",
+      "file": "shader_orbit_bloom.js",
+      "source": "l1_anims/shader_orbit_bloom.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 30,
+      "layerOrder": {
+        "l1": 30,
+        "l2": 30
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-2fa3f4e3e9d3",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_percussion_orchard",
+      "name": "Shader Percussion Orchard",
+      "description": "Moving impact nodes arranged as a rhythmic living field.",
+      "file": "shader_percussion_orchard.js",
+      "source": "l1_anims/shader_percussion_orchard.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 31,
+      "layerOrder": {
+        "l1": 31,
+        "l2": 31
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-833409399cf6",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_phase_weave",
+      "name": "Shader Phase Weave",
+      "description": "Crossing phase threads that breathe with bars and energy.",
+      "file": "shader_phase_weave.js",
+      "source": "l1_anims/shader_phase_weave.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 32,
+      "layerOrder": {
+        "l1": 32,
+        "l2": 32
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-8a983c5d6f65",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_prism_field",
+      "name": "Shader Prism Field",
+      "description": "Audio-reactive radial prism field.",
+      "file": "shader_prism_field.js",
+      "source": "l1_anims/shader_prism_field.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 33,
+      "layerOrder": {
+        "l1": 33,
+        "l2": 33
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-0253871dc66a",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_pulse_grid",
+      "name": "Shader Pulse Grid",
+      "description": "Beat-locked luminous grid with four manual and audio-reactive controls.",
+      "file": "shader_pulse_grid.js",
+      "source": "l1_anims/shader_pulse_grid.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 34,
+      "layerOrder": {
+        "l1": 34,
+        "l2": 34
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-7ba25eaa594b",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_quantum_bloom",
+      "name": "Shader Quantum Bloom",
+      "description": "Nested audio-reactive shells with onset rays and bar-synchronized expansion.",
+      "file": "shader_quantum_bloom.js",
+      "source": "l1_anims/shader_quantum_bloom.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 35,
+      "layerOrder": {
+        "l1": 35,
+        "l2": 35
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-4c49766af16b",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_quantum_shatterwave",
+      "name": "Shader Quantum Shatterwave",
+      "description": "Exploding shard lattice with nested radial waves, impact energy and crystalline breakup.",
+      "file": "shader_quantum_shatterwave.js",
+      "source": "l1_anims/shader_quantum_shatterwave.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "impact",
+        "beat",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 36,
+      "layerOrder": {
+        "l1": 36,
+        "l2": 36
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-d0df1d73ab8d",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_resonant_kaleidoscope",
+      "name": "Resonant Kaleidoscope",
+      "description": "Symmetric mirrored rays and ring harmonics for melodic passages.",
+      "file": "shader_resonant_kaleidoscope.js",
+      "source": "l1_anims/shader_resonant_kaleidoscope.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 37,
+      "layerOrder": {
+        "l1": 37,
+        "l2": 37
+      },
+      "readonly": true,
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-6453ecc219cf"
+      }
+    },
+    {
+      "id": "builtin:shader_rhythm_circuit_city",
+      "name": "Shader Rhythm Circuit City",
+      "description": "Perspective circuit skyline with beat-synchronised rails and towers.",
+      "file": "shader_rhythm_circuit_city.js",
+      "source": "l1_anims/shader_rhythm_circuit_city.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 38,
+      "layerOrder": {
+        "l1": 38,
+        "l2": 38
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-a5b100fc4522",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_rhythm_mosaic",
+      "name": "Shader Rhythm Mosaic",
+      "description": "Beat-pulsed tile field with evolving cells, borders and onset accents.",
+      "file": "shader_rhythm_mosaic.js",
+      "source": "l1_anims/shader_rhythm_mosaic.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 39,
+      "layerOrder": {
+        "l1": 39,
+        "l2": 39
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-db8a8f5483cd",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_riftstorm",
+      "name": "Shader Riftstorm",
+      "description": "Turbulent multi-octave storm field with spectral cracks and drop shockwaves.",
+      "file": "shader_riftstorm.js",
+      "source": "l1_anims/shader_riftstorm.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "audio",
+        "reactive",
+        "flux",
+        "drop",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 40,
+      "layerOrder": {
+        "l1": 40,
+        "l2": 40
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-b1bc211fe3b4",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_spectral_helix",
+      "name": "Shader Spectral Helix",
+      "description": "Nested logarithmic helices driven by treble and spectral flux.",
+      "file": "shader_spectral_helix.js",
+      "source": "l1_anims/shader_spectral_helix.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 41,
+      "layerOrder": {
+        "l1": 41,
+        "l2": 41
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-d12eba8b3d83",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_spectral_rain",
+      "name": "Shader Spectral Rain",
+      "description": "Layered falling frequency streams with flux-driven density and luminous tails.",
+      "file": "shader_spectral_rain.js",
+      "source": "l1_anims/shader_spectral_rain.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 42,
+      "layerOrder": {
+        "l1": 42,
+        "l2": 42
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-da1cf77658f5",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_stellar_gate",
+      "name": "Stellar Gate",
+      "description": "Onset and air-reactive stellar gate.",
+      "file": "shader_stellar_gate.js",
+      "source": "l1_anims/shader_stellar_gate.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 43,
+      "layerOrder": {
+        "l1": 43,
+        "l2": 43
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-5752688a6532",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_subbass_waveforms",
+      "name": "Shader Subbass Waveforms",
+      "description": "Low-end wave bands breathing with bass and kick.",
+      "file": "shader_subbass_waveforms.js",
+      "source": "l1_anims/shader_subbass_waveforms.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 44,
+      "layerOrder": {
+        "l1": 44,
+        "l2": 44
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-84d3fbbd15d0",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_syncopated_lattice",
+      "name": "Shader Syncopated Lattice",
+      "description": "Interlocking rhythm lattice with groove-sensitive phase gates.",
+      "file": "shader_syncopated_lattice.js",
+      "source": "l1_anims/shader_syncopated_lattice.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 45,
+      "layerOrder": {
+        "l1": 45,
+        "l2": 45
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-8bfc1ebf5d80",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_syncopated_prism",
+      "name": "Shader Syncopated Prism",
+      "description": "Angular bands locking to beat and syncopated kick pulses.",
+      "file": "shader_syncopated_prism.js",
+      "source": "l1_anims/shader_syncopated_prism.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 46,
+      "layerOrder": {
+        "l1": 46,
+        "l2": 46
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-a2d8f731bbce",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_treble_cathedral",
+      "name": "Shader Treble Cathedral",
+      "description": "Bright harmonic arches and columns driven by treble and air.",
+      "file": "shader_treble_cathedral.js",
+      "source": "l1_anims/shader_treble_cathedral.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 47,
+      "layerOrder": {
+        "l1": 47,
+        "l2": 47
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-fcef61904836",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_treble_prism_rain",
+      "name": "Treble Prism Rain",
+      "description": "Fast spectral columns and prismatic high-frequency shimmer.",
+      "file": "shader_treble_prism_rain.js",
+      "source": "l1_anims/shader_treble_prism_rain.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 48,
+      "layerOrder": {
+        "l1": 48,
+        "l2": 48
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-6c5d67e60a96",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_vocal_lattice",
+      "name": "Shader Vocal Lattice",
+      "description": "Interlocking harmonic lattice shaped by midrange and air.",
+      "file": "shader_vocal_lattice.js",
+      "source": "l1_anims/shader_vocal_lattice.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 49,
+      "layerOrder": {
+        "l1": 49,
+        "l2": 49
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-a1db58f7d9c9",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    },
+    {
+      "id": "builtin:shader_vocal_topography",
+      "name": "Shader Vocal Topography",
+      "description": "Contour lines shaped by harmonic voice-like motion.",
+      "file": "shader_vocal_topography.js",
+      "source": "l1_anims/shader_vocal_topography.js",
+      "kind": "module",
+      "origin": "builtin",
+      "enabledFor": [
+        "l1",
+        "l2"
+      ],
+      "tags": [
+        "builtin",
+        "shader",
+        "gpu",
+        "l1",
+        "l2"
+      ],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
+      "order": 50,
+      "layerOrder": {
+        "l1": 50,
+        "l2": 50
+      },
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
+      "gallery": {
+        "savable": true,
+        "favoriteable": true,
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-379f1456786a",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
+    }
+  ]
+}

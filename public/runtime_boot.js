@@ -60,20 +60,20 @@ export async function preloadEverythingForStartupRuntime(deps) {
     }
   }
 
-  startupStep(86, "Compiling realtime render banks");
+  startupStep(86, "Preparing realtime render banks");
   setStartupTiming({ phase: "gpu-banks", progress: 0.86, item: 0, total: 0, waitMs: 0 });
   await prewarmAllGpuCombos((done, total) => {
     const ratio = total ? done / total : 1;
     setStartupTiming({ phase: "gpu-banks", progress: ratio, item: done, total, waitMs: 0 });
-    startupStep(86 + ratio * 2, `Compiling render banks ${done}/${total}`);
+    startupStep(86 + ratio * 2, `Preparing render banks ${done}/${total}`);
   });
 
-  startupStep(88, "Compiling preview shaders");
+  startupStep(88, "Preparing preview shaders");
   setStartupTiming({ phase: "preview-shaders", progress: 0, item: 0, total: 0, waitMs: 0 });
   await warmupLayerPreviewShaders((done, total) => {
     const ratio = total ? done / total : 1;
     setStartupTiming({ phase: "preview-shaders", progress: ratio, item: done, total, waitMs: 0 });
-    startupStep(88 + ratio * 4, `Compiling preview shaders ${done}/${total}`);
+    startupStep(88 + ratio * 4, `Preparing preview shaders ${done}/${total}`);
   });
   setStartupTiming({ phase: "ready", progress: 1, item: 0, total: 0, waitMs: 0 });
 }
@@ -100,12 +100,29 @@ export async function preloadThumbnailCacheRuntime(deps) {
     if (!startupTimingState) return;
     Object.assign(startupTimingState, patch);
   };
-  const tasks = [
+  const rawTasks = [
     ...lists.l1Anims.map((file) => ({ kind: "anim", layer: "l1", folder: "l1_anims", file, sourcePath: resolveModulePath("l1_anims", file, lists.l1Anims) })),
     ...lists.l2Anims.map((file) => ({ kind: "anim", layer: "l2", folder: "l2_anims", file, sourcePath: resolveModulePath("l2_anims", file, lists.l2Anims) })),
     ...lists.l1Palettes.map((file) => ({ kind: "palette", layer: "l1", folder: "l1_palettes", file, sourcePath: resolveModulePath("l1_palettes", file, lists.l1Palettes) })),
     ...lists.l2Palettes.map((file) => ({ kind: "palette", layer: "l2", folder: "l2_palettes", file, sourcePath: resolveModulePath("l2_palettes", file, lists.l2Palettes) }))
   ];
+  // L2 is an alias of the canonical L1 module tree. Render each animation and
+  // palette thumbnail once, then publish the same ImageData under both layer
+  // cache keys. Rendering both aliases doubled synchronous WebGL/Canvas work
+  // during startup without adding any visual information.
+  const tasks = [];
+  const taskBySource = new Map();
+  rawTasks.forEach((task) => {
+    const sourceKey = `${task.kind}:${task.sourcePath}`;
+    const existing = taskBySource.get(sourceKey);
+    if (existing) {
+      existing.aliases.push(task);
+      return;
+    }
+    const grouped = { ...task, aliases: [task] };
+    taskBySource.set(sourceKey, grouped);
+    tasks.push(grouped);
+  });
 
   const canvas = document.createElement("canvas");
   canvas.width = STARTUP_ANIM_THUMB_SIZE.width;
@@ -113,11 +130,12 @@ export async function preloadThumbnailCacheRuntime(deps) {
 
   for (let index = 0; index < tasks.length; index += 1) {
     const task = tasks[index];
-    const key = thumbCacheKey(task);
-    if (thumbCache.has(key)) continue;
-    const sessionCached = readThumbFromSession?.(key);
-    if (sessionCached && imageHasVisibleColor(sessionCached)) {
-      thumbCache.set(key, sessionCached);
+    const keys = task.aliases.map((alias) => thumbCacheKey(alias)).filter(Boolean);
+    const memoryCached = keys.map((key) => thumbCache.get(key)).find(Boolean);
+    if (memoryCached) continue;
+    const sessionCached = keys.map((key) => readThumbFromSession?.(key)).find((image) => image && imageHasVisibleColor(image));
+    if (sessionCached) {
+      keys.forEach((key) => thumbCache.set(key, sessionCached));
       cachedCount += 1;
       continue;
     }
@@ -126,8 +144,10 @@ export async function preloadThumbnailCacheRuntime(deps) {
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (context) {
       const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-      thumbCache.set(key, imageData);
-      writeThumbToSession?.(key, imageData);
+      keys.forEach((key) => {
+        thumbCache.set(key, imageData);
+        writeThumbToSession?.(key, imageData);
+      });
       renderedCount += 1;
     }
     if (index % 4 === 3) {

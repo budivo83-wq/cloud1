@@ -21,6 +21,38 @@
   ];
   const MODE_EMPTY = "empty";
   const FX_MODES = ["strobe", "shimmer", "gate"];
+  // Blend mode is global between L1 and L2 in the renderer. B1/B2 are two
+  // independent sequencer cue rows; when both fire on the same slot, B2 is
+  // applied last and therefore wins deterministically.
+  const BLEND_MODES = [
+    "fade", "mix", "add", "screen", "multiply", "max", "difference",
+    "overlay", "softlight", "colorDodge", "lumaMask", "strobeGate",
+    "beatCut", "glitchMix", "subtract", "darken", "hardLight", "exclusion",
+    "colorBurn", "linearLight", "chromatic"
+  ];
+  const BLEND_SHORT_LABELS = Object.freeze({
+    fade: "FD",
+    mix: "MX",
+    add: "AD",
+    screen: "SC",
+    multiply: "MU",
+    max: "MX+",
+    difference: "DF",
+    overlay: "OV",
+    softlight: "SL",
+    colorDodge: "CD",
+    lumaMask: "LM",
+    strobeGate: "SG",
+    beatCut: "BC",
+    glitchMix: "GL",
+    subtract: "SU",
+    darken: "DK",
+    hardLight: "HL",
+    exclusion: "EX",
+    colorBurn: "CB",
+    linearLight: "LL",
+    chromatic: "CH"
+  });
   const SYMBOLS = Object.freeze({
     empty: "",
     prev: "<",
@@ -31,7 +63,8 @@
     strobe: "S",
     shimmer: "H",
     gate: "G",
-    fxrandom: "?"
+    fxrandom: "?",
+    blend: "B"
   });
   const ROWS = Object.freeze([
     { key: "anim1", layer: 1, role: "anim", label: "A1", title: "Layer 1 Animation", cycle: [MODE_EMPTY, "prev", "next", "random"] },
@@ -39,11 +72,13 @@
     { key: "param1", layer: 1, role: "param", label: "P1", title: "Layer 1 Random Params", cycle: [MODE_EMPTY, "param"] },
     { key: "flip1", layer: 1, role: "flip", label: "FL1", title: "Layer 1 Flip", cycle: [MODE_EMPTY, "flip"] },
     { key: "fx1", layer: 1, role: "fx", label: "FX1", title: "Layer 1 FX", cycle: [MODE_EMPTY, "strobe", "shimmer", "gate", "fxrandom"] },
+    { key: "blend1", layer: 1, role: "blend", label: "B1", title: "Layer 1 Blend cue", cycle: [MODE_EMPTY, ...BLEND_MODES] },
     { key: "anim2", layer: 2, role: "anim", label: "A2", title: "Layer 2 Animation", cycle: [MODE_EMPTY, "prev", "next", "random"] },
     { key: "color2", layer: 2, role: "color", label: "C2", title: "Layer 2 Palette", cycle: [MODE_EMPTY, "prev", "next", "random"] },
     { key: "param2", layer: 2, role: "param", label: "P2", title: "Layer 2 Random Params", cycle: [MODE_EMPTY, "param"] },
     { key: "flip2", layer: 2, role: "flip", label: "FL2", title: "Layer 2 Flip", cycle: [MODE_EMPTY, "flip"] },
-    { key: "fx2", layer: 2, role: "fx", label: "FX2", title: "Layer 2 FX", cycle: [MODE_EMPTY, "strobe", "shimmer", "gate", "fxrandom"] }
+    { key: "fx2", layer: 2, role: "fx", label: "FX2", title: "Layer 2 FX", cycle: [MODE_EMPTY, "strobe", "shimmer", "gate", "fxrandom"] },
+    { key: "blend2", layer: 2, role: "blend", label: "B2", title: "Layer 2 Blend cue", cycle: [MODE_EMPTY, ...BLEND_MODES] }
   ]);
   const ROW_BY_KEY = new Map(ROWS.map((row) => [row.key, row]));
 
@@ -76,6 +111,9 @@
     flipRestore: { 1: null, 2: null },
     rowMute: createRowMuteState(),
     rowLock: createRowMuteState(),
+    rowChance: createRowChanceState(),
+    rowHold: createRowHoldState(),
+    rowHoldRemaining: createRowHoldRemainingState(),
     compareSlots: { A: null, B: null },
     lastCompareLoaded: "",
     arrangementMeta: null,
@@ -298,8 +336,17 @@
     const delay = Math.max(30, Number(delayMs ?? nextTickDelayMs()) || 40);
     adaptiveTickTimer = managedTimeout37CE('adaptive-tick', () => {
       adaptiveTickTimer = 0;
-      tick();
-      scheduleAdaptiveTick();
+      // A malformed row action or a temporary control/runtime error must not
+      // permanently kill the transport. Before this guard, one exception in
+      // tick() skipped the reschedule and left the Step Sequencer frozen until
+      // a page reload.
+      try {
+        tick();
+      } catch (error) {
+        try { console.warn('[step-sequencer] tick recovered', error); } catch {}
+      } finally {
+        scheduleAdaptiveTick();
+      }
     }, delay, { liveFactor: state.enabled ? 1 : 2.2, hiddenFactor: 4, maxMs: state.enabled ? 120 : 1500 });
   }
 
@@ -328,6 +375,7 @@
     statusBuiltForStep: -1,
     statusBuiltForBeat: -1,
     statusBuiltForEnabled: null,
+    statusBuiltForBlend: "",
     statusLastUpdatedAt: 0
   };
 
@@ -342,6 +390,33 @@
     const mute = {};
     for (const row of ROWS) mute[row.key] = Boolean(input?.[row.key]);
     return mute;
+  }
+
+  function createRowChanceState(input = null) {
+    const chance = {};
+    for (const row of ROWS) {
+      const value = Number(input?.[row.key]);
+      chance[row.key] = Number.isFinite(value) ? clamp(value, 0.25, 1) : 1;
+    }
+    return chance;
+  }
+
+  function createRowHoldState(input = null) {
+    const hold = {};
+    for (const row of ROWS) {
+      const value = Number(input?.[row.key]);
+      hold[row.key] = Number.isFinite(value) ? clamp(Math.round(value), 1, 4) : 1;
+    }
+    return hold;
+  }
+
+  function createRowHoldRemainingState(input = null) {
+    const remaining = {};
+    for (const row of ROWS) {
+      const value = Number(input?.[row.key]);
+      remaining[row.key] = Number.isFinite(value) ? clamp(Math.round(value), 0, 3) : 0;
+    }
+    return remaining;
   }
 
   function createCompareSlots(input = null) {
@@ -410,6 +485,9 @@
     state.grid = normalizeGrid(saved.grid, state.cycleLength);
     state.rowMute = createRowMuteState(saved.rowMute);
     state.rowLock = createRowMuteState(saved.rowLock);
+    state.rowChance = createRowChanceState(saved.rowChance);
+    state.rowHold = createRowHoldState(saved.rowHold);
+    state.rowHoldRemaining = createRowHoldRemainingState();
     state.compareSlots = createCompareSlots(saved.compareSlots);
     restoreTransportState();
   }
@@ -466,6 +544,8 @@
         windowStart: state.windowStart,
         rowMute: state.rowMute,
         rowLock: state.rowLock,
+        rowChance: state.rowChance,
+        rowHold: state.rowHold,
         compareSlots: state.compareSlots,
         grid: state.grid
       };
@@ -618,6 +698,9 @@
     state.visibleCount = normalizeVisibleCount(snapshot.visibleCount, state.cycleLength);
     state.windowStart = clamp(Number(snapshot.windowStart) || 0, 0, Math.max(0, slotCountForLength(state.cycleLength) - state.visibleCount));
     state.grid = normalizeGrid(snapshot.grid, state.cycleLength);
+    state.rowChance = createRowChanceState(snapshot.rowChance);
+    state.rowHold = createRowHoldState(snapshot.rowHold);
+    state.rowHoldRemaining = createRowHoldRemainingState();
     state.arrangementMeta = null;
     state.lastStep = -1;
     invalidateGrid();
@@ -711,6 +794,10 @@
     }
     if (row.role === "param") return Math.random() < 0.56 ? "param" : MODE_EMPTY;
     if (row.role === "flip") return Math.random() < 0.08 ? "flip" : MODE_EMPTY;
+    if (row.role === "blend") {
+      if (Math.random() > 0.16) return MODE_EMPTY;
+      return BLEND_MODES[Math.floor(Math.random() * BLEND_MODES.length)] || "mix";
+    }
     const roll = Math.random();
     if (roll < 0.08) return "fxrandom";
     if (roll < 0.52) return FX_MODES[Math.floor(Math.random() * FX_MODES.length)];
@@ -787,7 +874,35 @@
   }
 
   function maybe(probability) {
-    return Math.random() < probability;
+    let density = 1;
+    try {
+      const getTargets = window.leddjGetAudioRouterPerformanceTargets;
+      const audio = window.leddjAudioReactiveState || {};
+      const routed = typeof getTargets === "function"
+        ? getTargets(audio, { stepDensity: 1 })
+        : null;
+      density = Math.max(0, Math.min(1.5, Number(routed?.stepDensity ?? 1) || 1));
+    } catch {}
+    return Math.random() < Math.max(0, Math.min(1, probability * density));
+  }
+
+  function audioRouterAllowsDropScenes() {
+    // Keep the historical generator behavior when no explicit router route
+    // exists. Once the operator routes a signal to Allow drop scenes, that
+    // target becomes the permission gate for generated scene-change moments.
+    try {
+      const getConfig = window.leddjGetAudioRouterConfig;
+      const getTargets = window.leddjGetAudioRouterPerformanceTargets;
+      const config = typeof getConfig === "function" ? getConfig() : null;
+      const hasRoute = config?.active === true
+        && Array.isArray(config.routes)
+        && config.routes.some(route => route?.enabled !== false && route?.target === "allowDropScenes");
+      if (!hasRoute || typeof getTargets !== "function") return true;
+      const routed = getTargets(window.leddjAudioReactiveState || {}, { allowDropScenes: false });
+      return routed?.allowDropScenes === true;
+    } catch {
+      return true;
+    }
   }
 
   function clampSlot(slot, start, end) {
@@ -923,6 +1038,7 @@
       { value: "fill", weight: 20 },
       { value: "break", weight: 16 }
     ]);
+    const allowDropScenes = audioRouterAllowsDropScenes();
 
     for (let base = start; base < end; base += phraseSize, phraseIndex += 1) {
       const phraseEnd = Math.min(end, base + phraseSize);
@@ -930,7 +1046,8 @@
       const isSectionStart = inSection === 0;
       const isSectionEnd = inSection === sectionSize - 1;
       const isSpecialPhrase = specialPhrases.has(phraseIndex);
-      const isDropMoment = isSpecialPhrase || (isSectionEnd && maybe(layer === 1 ? humanize.dropChanceL1 : humanize.dropChanceL2));
+      const isDropMoment = allowDropScenes
+        && (isSpecialPhrase || (isSectionEnd && maybe(layer === 1 ? humanize.dropChanceL1 : humanize.dropChanceL2)));
       if (isSectionStart && phraseIndex > 0 && maybe(0.55)) {
         motif = chooseWeighted([
           { value: "steady", weight: 40 },
@@ -1080,6 +1197,16 @@
     }
   }
 
+  function readCurrentBlendMode() {
+    const mode = String($("blend")?.value || "");
+    return BLEND_MODES.includes(mode) ? mode : "";
+  }
+
+  function restorePatternBlendMode(mode) {
+    const safeMode = String(mode || "");
+    return BLEND_MODES.includes(safeMode) ? performBlend(safeMode) : false;
+  }
+
   function createPatternSnapshot() {
     return {
       cycleLength: state.cycleLength,
@@ -1087,6 +1214,9 @@
       windowStart: state.windowStart,
       rowMute: createRowMuteState(state.rowMute),
       rowLock: createRowMuteState(state.rowLock),
+      rowChance: createRowChanceState(state.rowChance),
+      rowHold: createRowHoldState(state.rowHold),
+      baseBlendMode: readCurrentBlendMode(),
       grid: cloneGrid()
     };
   }
@@ -1109,12 +1239,16 @@
     state.windowStart = clamp(Number(snapshot.windowStart) || 0, 0, Math.max(0, slotCountForLength(state.cycleLength) - state.visibleCount));
     state.rowMute = createRowMuteState(snapshot.rowMute);
     state.rowLock = createRowMuteState(snapshot.rowLock);
+    state.rowChance = createRowChanceState(snapshot.rowChance);
+    state.rowHold = createRowHoldState(snapshot.rowHold);
+    state.rowHoldRemaining = createRowHoldRemainingState();
     state.grid = normalizeGrid(snapshot.grid, state.cycleLength);
     state.arrangementMeta = null;
+    restorePatternBlendMode(snapshot.baseBlendMode);
     state.lastCompareLoaded = safeSlot;
     invalidateGrid();
     scheduleRenderAll(true, 24);
-    updateCompareControls();
+    updateControls();
     scheduleStateSave(160);
     return true;
   }
@@ -1127,6 +1261,9 @@
       savedAt: Date.now(),
       rowMute: createRowMuteState(state.rowMute),
       rowLock: createRowMuteState(state.rowLock),
+      rowChance: createRowChanceState(state.rowChance),
+      rowHold: createRowHoldState(state.rowHold),
+      baseBlendMode: readCurrentBlendMode(),
       grid: cloneGrid()
     };
     state.patternSlot = safeSlot;
@@ -1174,12 +1311,16 @@
     state.grid = nextGrid;
     state.rowMute = createRowMuteState(entry.rowMute);
     state.rowLock = createRowMuteState(entry.rowLock);
+    state.rowChance = createRowChanceState(entry.rowChance);
+    state.rowHold = createRowHoldState(entry.rowHold);
+    state.rowHoldRemaining = createRowHoldRemainingState();
     state.patternSlot = safeSlot;
     state.arrangementMeta = null;
+    restorePatternBlendMode(entry.baseBlendMode);
     invalidateGrid();
     scheduleRenderAll(true, 24);
     scheduleStateSave();
-    updatePatternControls();
+    updateControls();
     return true;
   }
 
@@ -1212,6 +1353,88 @@
     }
   }
 
+  function rowChancePercent(rowKey) {
+    return Math.round(clamp(Number(state.rowChance?.[rowKey] ?? 1), 0.25, 1) * 100);
+  }
+
+  function updateRowChanceDom(rowKey) {
+    const row = ROW_BY_KEY.get(rowKey);
+    const percent = rowChancePercent(rowKey);
+    document.querySelectorAll(`[data-row-chance="${rowKey}"]`).forEach((button) => {
+      button.textContent = `${row?.label || rowKey} ${percent}%`;
+      button.classList.toggle("active", percent < 100);
+      button.setAttribute("aria-label", `${row?.title || rowKey}: ${percent}% chance`);
+      button.title = `${row?.title || rowKey}: ${percent}% chance. Kliknutím: 100 → 75 → 50 → 25 %`;
+    });
+  }
+
+  function cycleRowChance(rowKey) {
+    const row = ROW_BY_KEY.get(rowKey);
+    if (!row) return false;
+    const values = [1, 0.75, 0.5, 0.25];
+    const current = clamp(Number(state.rowChance?.[rowKey] ?? 1), 0.25, 1);
+    const index = values.findIndex((value) => Math.abs(value - current) < 0.001);
+    state.rowChance[rowKey] = values[(index + 1 + values.length) % values.length];
+    updateRowChanceDom(rowKey);
+    updateStatus(true);
+    sendSequencerCommand37BM("row-settings", {
+      rowKey,
+      chance: state.rowChance[rowKey],
+      hold: rowHoldSlots(rowKey)
+    }, { reason: "sequencer-row-chance" });
+    scheduleStateSave();
+    return true;
+  }
+
+  function rowChanceAllows(rowKey) {
+    const chance = clamp(Number(state.rowChance?.[rowKey] ?? 1), 0.25, 1);
+    return chance >= 0.999 || Math.random() < chance;
+  }
+
+  function rowHoldSlots(rowKey) {
+    return clamp(Math.round(Number(state.rowHold?.[rowKey] ?? 1)), 1, 4);
+  }
+
+  function updateRowHoldDom(rowKey) {
+    const row = ROW_BY_KEY.get(rowKey);
+    const slots = rowHoldSlots(rowKey);
+    document.querySelectorAll(`[data-row-hold="${rowKey}"]`).forEach((button) => {
+      button.textContent = `${row?.label || rowKey} ${slots}×`;
+      button.classList.toggle("active", slots > 1);
+      button.setAttribute("aria-label", `${row?.title || rowKey}: hold ${slots} slots`);
+      button.title = `${row?.title || rowKey}: hold ${slots} slot(s). Kliknutím: 1× → 2× → 4×`;
+    });
+  }
+
+  function cycleRowHold(rowKey) {
+    const row = ROW_BY_KEY.get(rowKey);
+    if (!row || !["fx", "blend"].includes(row.role)) return false;
+    const values = [1, 2, 4];
+    const current = rowHoldSlots(rowKey);
+    const index = values.indexOf(current);
+    state.rowHold[rowKey] = values[(index + 1 + values.length) % values.length];
+    updateRowHoldDom(rowKey);
+    sendSequencerCommand37BM("row-settings", {
+      rowKey,
+      chance: Number(state.rowChance?.[rowKey] ?? 1),
+      hold: state.rowHold[rowKey]
+    }, { reason: "sequencer-row-hold" });
+    scheduleStateSave();
+    return true;
+  }
+
+  function consumeRowHold(rowKey) {
+    const remaining = Math.max(0, Math.round(Number(state.rowHoldRemaining?.[rowKey] || 0)));
+    if (remaining <= 0) return false;
+    state.rowHoldRemaining[rowKey] = remaining - 1;
+    return true;
+  }
+
+  function armRowHold(rowKey) {
+    const holdSlots = rowHoldSlots(rowKey);
+    state.rowHoldRemaining[rowKey] = Math.max(0, holdSlots - 1);
+  }
+
   function applyModeToCell(cell, mode) {
     cell.className = cell.className
       .split(/\s+/)
@@ -1219,8 +1442,12 @@
       .join(" ");
     if (mode && mode !== MODE_EMPTY) cell.classList.add(`mode-${mode}`);
     cell.dataset.mode = mode || MODE_EMPTY;
-    cell.textContent = SYMBOLS[mode] || "";
-    cell.title = mode === MODE_EMPTY ? "Empty" : mode.toUpperCase();
+    cell.textContent = SYMBOLS[mode] || (BLEND_MODES.includes(mode) ? (BLEND_SHORT_LABELS[mode] || "B") : "");
+    cell.title = mode === MODE_EMPTY
+      ? "Empty"
+      : BLEND_MODES.includes(mode)
+        ? `BLEND: ${mode}`
+        : mode.toUpperCase();
   }
 
   function cellDomKey(rowKey, step) {
@@ -1545,7 +1772,9 @@
     const status = $("quickStepStatus");
     if (!status) return;
     const now = performance.now();
+    const activeBlend = String($("blend")?.value || "—");
     if (!force
+      && dom.statusBuiltForBlend === activeBlend
       && dom.statusBuiltForStep === state.currentStep
       && dom.statusBuiltForBeat === state.currentBeat
       && dom.statusBuiltForEnabled === state.enabled
@@ -1553,10 +1782,11 @@
     dom.statusBuiltForStep = state.currentStep;
     dom.statusBuiltForBeat = state.currentBeat;
     dom.statusBuiltForEnabled = state.enabled;
+    dom.statusBuiltForBlend = activeBlend;
     dom.statusLastUpdatedAt = now;
     const windowFirstBeat = beatForSlot(state.windowStart) + 1;
     const windowLastBeat = Math.min(state.cycleLength, beatForSlot(Math.min(totalSlots(), state.windowStart + state.visibleCount)));
-    const text = `${state.enabled ? "ON" : "OFF"} | SLOT ${state.currentStep + 1}/${totalSlots()} | BEAT ${state.currentBeat + 1}/${state.cycleLength} | VIEW ${windowFirstBeat}-${windowLastBeat}`;
+    const text = `${state.enabled ? "ON" : "OFF"} | SLOT ${state.currentStep + 1}/${totalSlots()} | BEAT ${state.currentBeat + 1}/${state.cycleLength} | BLEND ${activeBlend.toUpperCase()} | VIEW ${windowFirstBeat}-${windowLastBeat}`;
     if (dom.statusText !== text) {
       dom.statusText = text;
       status.textContent = text;
@@ -1572,6 +1802,12 @@
       enable.textContent = state.enabled ? "ON" : "OFF";
       enable.classList.toggle("active", state.enabled);
       enable.setAttribute("aria-pressed", String(state.enabled));
+    }
+    const collapsedEnable = $("quickStepCollapsedEnable");
+    if (collapsedEnable) {
+      collapsedEnable.textContent = state.enabled ? "STEP OFF" : "STEP ON";
+      collapsedEnable.classList.toggle("active", state.enabled);
+      collapsedEnable.setAttribute("aria-pressed", String(state.enabled));
     }
 
     const follow = $("quickStepFollow");
@@ -1609,6 +1845,8 @@
       button.classList.toggle("active", locked);
       button.setAttribute("aria-pressed", String(locked));
     });
+    ROWS.forEach((row) => updateRowChanceDom(row.key));
+    ["fx1", "blend1", "fx2", "blend2"].forEach((rowKey) => updateRowHoldDom(rowKey));
 
     updatePatternControls();
     updateCompareControls();
@@ -1801,10 +2039,12 @@
     scheduleStateSave();
   }
 
-  function resetBeat() {
-    try {
-      if (typeof window.resetBeat === "function") window.resetBeat();
-    } catch {}
+  function resetBeat(options = {}) {
+    if (options.skipTransport !== true) {
+      try {
+        if (typeof window.resetBeat === "function") window.resetBeat({ broadcast: options.broadcast !== false });
+      } catch {}
+    }
     state.beatZeroMs = performance.now();
     state.currentBeat = 0;
     state.currentStep = 0;
@@ -1818,10 +2058,13 @@
     updateHighlight(true);
   }
 
-  function syncBeat() {
+  function syncBeat(options = {}) {
     try {
       if (typeof window.syncBeatToNearestDownbeat === "function") {
-        const snappedBeat = Number(window.syncBeatToNearestDownbeat(16));
+        const snappedBeat = Number(window.syncBeatToNearestDownbeat(
+          16,
+          options.skipTransport === true ? { broadcast: false, commit: false } : {}
+        ));
         if (Number.isFinite(snappedBeat)) {
           syncBeatState(snappedBeat);
           state.lastStep = state.currentStep;
@@ -1917,6 +2160,29 @@
     } catch {}
     if (ok) return true;
     return clickControl(`l${safeLayer}_params_random`);
+  }
+
+  function performBlend(mode) {
+    if (!BLEND_MODES.includes(mode)) return false;
+    const api = fastApi();
+    if (api && typeof api.setBlendMode === "function") {
+      return api.setBlendMode(mode, {
+        delayMs: 0,
+        ui: true,
+        commit: true,
+        transport: "command",
+        volatile: true,
+        persist: false,
+        commandKind: "stepseq-blend-live",
+        reason: "sequencer-blend-live"
+      }) !== false;
+    }
+    const control = $("blend");
+    if (!control) return false;
+    if (String(control.value || "") === mode) return true;
+    control.value = mode;
+    control.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
   }
 
   function setFlip(layer, enabled) {
@@ -2087,6 +2353,10 @@
       performRandomParams(layer);
       return;
     }
+    if (row.role === "blend") {
+      performBlend(mode);
+      return;
+    }
     if (row.role === "flip") {
       if (!state.ownedFlip[layer]) state.flipRestore[layer] = readFlip(layer);
       setFlip(layer, true);
@@ -2114,23 +2384,33 @@
     const t0 = performance.now();
     let tRelease = t0;
     let changedRows = 0;
+    const appliedRows = [];
     for (const layer of [1, 2]) {
       const fxMode = rowMode(`fx${layer}`, step);
       const flipMode = rowMode(`flip${layer}`, step);
+      const fxHoldActive = Number(state.rowHoldRemaining?.[`fx${layer}`] || 0) > 0;
       // Sequencer module/color changes are applied as one immediate batch;
       // do not create a shared fade origin that can stack with row actions.
-      releaseMomentaryState(layer, fxMode, flipMode);
+      releaseMomentaryState(layer, fxHoldActive ? "hold" : fxMode, flipMode);
       tRelease = performance.now();
       const actions = [
         [`anim${layer}`, rowMode(`anim${layer}`, step)],
         [`color${layer}`, rowMode(`color${layer}`, step)],
         [`param${layer}`, rowMode(`param${layer}`, step)],
         [`flip${layer}`, flipMode],
-        [`fx${layer}`, fxMode]
+        [`fx${layer}`, fxMode],
+        [`blend${layer}`, rowMode(`blend${layer}`, step)]
       ];
       for (const [rowKey, mode] of actions) {
+        const row = ROW_BY_KEY.get(rowKey);
+        if (row && ["fx", "blend"].includes(row.role) && consumeRowHold(rowKey)) continue;
+        if (!state.rowMute[rowKey] && mode && mode !== MODE_EMPTY && !rowChanceAllows(rowKey)) continue;
         if (!state.rowMute[rowKey] && mode && mode !== MODE_EMPTY) changedRows += 1;
         applyRowAction(rowKey, mode);
+        if (!state.rowMute[rowKey] && mode && mode !== MODE_EMPTY) appliedRows.push(rowKey);
+        if (row && ["fx", "blend"].includes(row.role) && !state.rowMute[rowKey] && mode && mode !== MODE_EMPTY) {
+          armRowHold(rowKey);
+        }
       }
     }
     const tApply = performance.now();
@@ -2156,6 +2436,8 @@
         step,
         beat: state.currentBeat,
         rowModes: snapshotStepModes37BM(step),
+        appliedRows,
+        heldRows: ["fx1", "blend1", "fx2", "blend2"].filter((rowKey) => Number(state.rowHoldRemaining?.[rowKey] || 0) > 0),
         changedRows
       }, { reason: "sequencer-step-trigger" });
     }
@@ -2164,7 +2446,16 @@
 
   function setEnabled(enabled) {
     state.enabled = Boolean(enabled);
-    state.lastStep = state.currentStep;
+    // Re-arm the transport from the current playhead. Marking the current
+    // step as already processed made a freshly enabled sequencer look frozen
+    // until the next boundary, and a lost adaptive timer could leave it
+    // dormant indefinitely.
+    state.lastStep = state.enabled ? -1 : state.currentStep;
+
+    if (state.enabled) {
+      try { tick(); } catch (error) { try { console.warn('[step-sequencer] enable recovery', error); } catch {} }
+      scheduleAdaptiveTick(40);
+    }
 
     if (!state.enabled) {
       for (const layer of [1, 2]) {
@@ -2172,6 +2463,7 @@
       }
       if (deferredHeavyTimer) { try { clearManagedTimeout37CE(deferredHeavyTimer); } catch {} deferredHeavyTimer = 0; }
       if (state._deferredHeavyActions && state._deferredHeavyActions.length) { state._deferredHeavyActions.length = 0; state.profiler.heavyQueue = 0; publishStepProfiler(); }
+      state.rowHoldRemaining = createRowHoldRemainingState();
       flushFastApi({ commit: true, delayMs: 8 });
     }
 
@@ -2222,6 +2514,11 @@
     }
 
     $("quickStepEnable")?.addEventListener("click", () => setEnabled(!state.enabled));
+    $("quickStepCollapsedEnable")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setEnabled(!state.enabled);
+    });
     $("quickStepFollow")?.addEventListener("click", () => setFollow(!state.follow));
     $("quickStepSync")?.addEventListener("click", syncBeat);
     $("quickStepReset")?.addEventListener("click", resetBeat);
@@ -2232,6 +2529,12 @@
     $("quickStepClear")?.addEventListener("click", clearPattern);
     $("quickStepErase")?.addEventListener("click", toggleEraseMode);
     $("quickStepCollapse")?.addEventListener("click", () => setCollapsed(!state.collapsed));
+    document.querySelectorAll("[data-row-chance]").forEach((button) => {
+      button.addEventListener("click", () => cycleRowChance(String(button.dataset.rowChance || "")));
+    });
+    document.querySelectorAll("[data-row-hold]").forEach((button) => {
+      button.addEventListener("click", () => cycleRowHold(String(button.dataset.rowHold || "")));
+    });
     $("quickStepStoreA")?.addEventListener("click", () => storeCompareSlot("A"));
     $("quickStepLoadA")?.addEventListener("click", () => loadCompareSlot("A"));
     $("quickStepStoreB")?.addEventListener("click", () => storeCompareSlot("B"));
@@ -2374,12 +2677,17 @@
   function applyRemoteStepTrigger37BM(payload = {}) {
     const modes = payload?.rowModes && typeof payload.rowModes === "object" ? payload.rowModes : null;
     if (!modes) return false;
+    const appliedRows = Array.isArray(payload.appliedRows)
+      ? new Set(payload.appliedRows.map((key) => String(key)))
+      : null;
+    const heldRows = new Set(Array.isArray(payload.heldRows) ? payload.heldRows.map((key) => String(key)) : []);
     withSuppressedSequencerCommand37BM(() => {
       for (const layer of [1, 2]) {
         const fxMode = modes[`fx${layer}`] || MODE_EMPTY;
         const flipMode = modes[`flip${layer}`] || MODE_EMPTY;
-        releaseMomentaryState(layer, fxMode, flipMode);
-        for (const rowKey of [`anim${layer}`, `color${layer}`, `param${layer}`, `flip${layer}`, `fx${layer}`]) {
+        releaseMomentaryState(layer, heldRows.has(`fx${layer}`) ? "hold" : fxMode, flipMode);
+        for (const rowKey of [`anim${layer}`, `color${layer}`, `param${layer}`, `flip${layer}`, `fx${layer}`, `blend${layer}`]) {
+          if (appliedRows && !appliedRows.has(rowKey)) continue;
           const mode = modes[rowKey] || MODE_EMPTY;
           if (mode && mode !== MODE_EMPTY) applyRowAction(rowKey, mode);
         }
@@ -2414,6 +2722,17 @@
         if (payload.action === "follow") {
           state.follow = Boolean(payload.follow);
           updateControls(true);
+          return;
+        }
+        if (payload.action === "row-settings") {
+          const rowKey = String(payload.rowKey || "");
+          const row = ROW_BY_KEY.get(rowKey);
+          if (!row) return;
+          state.rowChance[rowKey] = clamp(Number(payload.chance ?? state.rowChance[rowKey] ?? 1), 0.25, 1);
+          state.rowHold[rowKey] = clamp(Math.round(Number(payload.hold ?? state.rowHold[rowKey] ?? 1)), 1, 4);
+          updateRowChanceDom(rowKey);
+          updateRowHoldDom(rowKey);
+          scheduleStateSave();
           return;
         }
         if (payload.action === "seek") {

@@ -682,6 +682,8 @@ export function createAppRuntimeTrace(context = {}) {
     const renderFps = perfProfileMetrics.renderFrames / elapsedSec;
     const outputTickFps = perfProfileMetrics.outputTicks / elapsedSec;
     const state = getState() || {};
+    const gpuOutput = schedulerDebugState.gpuOutput || {};
+    const gpuFallback = schedulerDebugState.gpuFallbackStats || {};
     return {
       elapsedMs: Math.round(elapsedMs),
       renderFps: Number(renderFps.toFixed(2)),
@@ -694,6 +696,7 @@ export function createAppRuntimeTrace(context = {}) {
         return Number.isFinite(fpsValue) ? Number(fpsValue.toFixed(2)) : 0;
       })(),
       outputClock: clonePlain(schedulerDebugState.outputClock || null),
+      outputPhases: clonePlain(schedulerDebugState.outputPhases || null),
       renderFrames: perfProfileMetrics.renderFrames,
       outputTicks: perfProfileMetrics.outputTicks,
       renderAvgMs: Number((perfProfileMetrics.renderMsSum / Math.max(1, perfProfileMetrics.renderFrames)).toFixed(2)),
@@ -709,6 +712,32 @@ export function createAppRuntimeTrace(context = {}) {
       outputLatencyMs: Number(outputPipelineMetrics.lastLatencyMs || 0),
       outputSendMs: Number(outputPipelineMetrics.lastSendMs || 0),
       outputPausedMs: Number(outputPipelineMetrics.pausedMs || 0),
+      gpuOutput: {
+        calls: Number(gpuOutput.calls || 0),
+        drawAvgMs: Number((Number(gpuOutput.drawMsSum || 0) / Math.max(1, Number(gpuOutput.calls || 0))).toFixed(3)),
+        drawMaxMs: Number(Number(gpuOutput.drawMsMax || 0).toFixed(3)),
+        readPixelsAvgMs: Number((Number(gpuOutput.readPixelsMsSum || 0) / Math.max(1, Number(gpuOutput.calls || 0))).toFixed(3)),
+        readPixelsMaxMs: Number(Number(gpuOutput.readPixelsMsMax || 0).toFixed(3)),
+        packAvgMs: Number((Number(gpuOutput.packMsSum || 0) / Math.max(1, Number(gpuOutput.calls || 0))).toFixed(3)),
+        packMaxMs: Number(Number(gpuOutput.packMsMax || 0).toFixed(3)),
+        readbackAvgMs: Number((Number(gpuOutput.readbackMsSum || 0) / Math.max(1, Number(gpuOutput.calls || 0))).toFixed(3)),
+        readbackMaxMs: Number(Number(gpuOutput.readbackMsMax || 0).toFixed(3)),
+        totalAvgMs: Number((Number(gpuOutput.totalMsSum || 0) / Math.max(1, Number(gpuOutput.calls || 0))).toFixed(3)),
+        totalMaxMs: Number(Number(gpuOutput.totalMsMax || 0).toFixed(3)),
+        lastDrawMs: Number(Number(gpuOutput.lastDrawMs || 0).toFixed(3)),
+        lastReadbackMs: Number(Number(gpuOutput.lastReadbackMs || 0).toFixed(3)),
+        lastTotalMs: Number(Number(gpuOutput.lastTotalMs || 0).toFixed(3)),
+        lastAt: Number(gpuOutput.lastAt || 0),
+        lastRenderer: String(gpuOutput.lastRenderer || "--")
+      },
+      gpuFallback: {
+        calls: Number(gpuFallback.calls || 0),
+        lastReason: String(gpuFallback.lastReason || "--"),
+        lastAt: Number(gpuFallback.lastAt || 0),
+        cpuCalls: Number(gpuFallback.cpuCalls || 0),
+        lastCpuReason: String(gpuFallback.lastCpuReason || "--"),
+        lastCpuAt: Number(gpuFallback.lastCpuAt || 0)
+      },
       uiSyncAvgMs: Number((perfProfileMetrics.uiSyncMsSum / Math.max(1, perfProfileMetrics.uiSyncCalls)).toFixed(3)),
       uiSyncMaxMs: Number(perfProfileMetrics.uiSyncMsMax.toFixed(3)),
       debugSyncAvgMs: Number((perfProfileMetrics.debugSyncMsSum / Math.max(1, perfProfileMetrics.debugSyncCalls)).toFixed(3)),
@@ -728,9 +757,20 @@ export function createAppRuntimeTrace(context = {}) {
         outputFrameId: Number(schedulerDebugState.outputFrameId || 0),
         outputSource: String(schedulerDebugState.outputFrameSource || "--"),
         outputFrameAgeMs: Number(schedulerDebugState.outputFrameAgeMs || 0),
+        outputRenderMs: Number(schedulerDebugState.outputRenderMs || 0),
+        outputRenderer: String(schedulerDebugState.outputRenderer || "--"),
         outputEnabled: Boolean(schedulerDebugState.outputEnabled),
         serialEnabled: Boolean(schedulerDebugState.serialEnabled),
         outputBlockedReason: String(schedulerDebugState.outputBlockedReason || "--"),
+        outputPhases: clonePlain(schedulerDebugState.outputPhases || null),
+        gpuOutput: {
+          drawMs: Number(gpuOutput.lastDrawMs || 0),
+          readPixelsMs: Number(gpuOutput.lastReadPixelsMs || 0),
+          packMs: Number(gpuOutput.lastPackMs || 0),
+          readbackMs: Number(gpuOutput.lastReadbackMs || 0),
+          totalMs: Number(gpuOutput.lastTotalMs || 0),
+          renderer: String(gpuOutput.lastRenderer || "--")
+        },
         stateEnabled: Boolean(state.enabled),
         protocolOutputEnabled: Boolean(getOutputEnabled()),
         startupFrameGuard: Boolean(getStartupFrameGuard()),

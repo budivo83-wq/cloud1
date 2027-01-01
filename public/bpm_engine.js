@@ -49,28 +49,29 @@ export function createBpmEngine(deps) {
     setLastTap(now);
   }
 
-  function setAudioBpm(value, confidence = 1) {
+  function setAudioBpm(value, confidence = 1, authoritative = true) {
     const nextBpm = Number(value);
-    if (state.bpmSource !== "audio" || !Number.isFinite(nextBpm) || nextBpm < 40 || nextBpm > 220) return false;
-    // The displayed BPM must follow the analyzer as soon as it has a valid
-    // period. Confidence is exposed by the analyzer for diagnostics; it must
-    // not leave the Performance number stuck on the previous manual BPM.
-    const rounded = bpmValue(nextBpm);
-    if (Math.abs(Number(state.bpm) - rounded) < 0.05) return false;
+    if (state.bpmSource !== "audio" || authoritative !== true || !Number.isFinite(nextBpm) || nextBpm < 40 || nextBpm > 220) return false;
+    // Audio Analysis owns candidate filtering and tempo smoothing. The
+    // transport must consume only its locked value; applying CANDIDATE frames
+    // makes the Performance BPM and sequencer jump between competing peaks.
+    void confidence;
+    const rounded = Math.round(nextBpm * 10) / 10;
+    if (Number(state.bpm) === rounded) return false;
     state.bpm = rounded;
     syncControls();
     return true;
   }
 
-  function resetBeat() {
+  function resetBeat(options = {}) {
     state.beat.resetId = (state.beat.resetId || 0) + 1;
     state.beat.startedAt = Date.now();
     setBeatStartedAt(performance.now());
     setLastBeatResetId(state.beat.resetId);
-    commitState();
+    if (options.commit !== false) commitState();
   }
 
-  function syncBeatToNearestDownbeat(groupBeats = 16) {
+  function syncBeatToNearestDownbeat(groupBeats = 16, options = {}) {
     const safeGroupBeats = Math.max(1, Number(groupBeats) || 16);
     const currentBeat = getBeatPosition();
     const snappedBeat = Math.max(0, Math.round(currentBeat / safeGroupBeats) * safeGroupBeats);
@@ -81,7 +82,7 @@ export function createBpmEngine(deps) {
     state.beat.startedAt = startedAtWall;
     setBeatStartedAt(startedAtPerf);
     setLastBeatResetId(state.beat.resetId);
-    commitState();
+    if (options.commit !== false) commitState();
     return snappedBeat;
   }
 
@@ -104,7 +105,7 @@ export function createBpmEngine(deps) {
     return Math.max(0, ((performance.now() - beatStartedAt) / 1000) * (state.bpm / 60));
   }
 
-  function seekBeatPosition(targetBeat = 0) {
+  function seekBeatPosition(targetBeat = 0, options = {}) {
     const beat = Math.max(0, Number(targetBeat) || 0);
     const beatMs = 60000 / Math.max(1, Number(state.bpm) || 120);
     const startedAtPerf = performance.now() - beat * beatMs;
@@ -113,7 +114,7 @@ export function createBpmEngine(deps) {
     state.beat.startedAt = startedAtWall;
     setBeatStartedAt(startedAtPerf);
     setLastBeatResetId(state.beat.resetId);
-    commitState();
+    if (options.commit !== false) commitState();
     return beat;
   }
 

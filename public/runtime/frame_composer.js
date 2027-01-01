@@ -1,4 +1,4 @@
-import { applySingleFxRuntime, applySingleFxRuntimeInto, blendWithModeRuntime, blendWithModeRuntimeInto } from "../fx_controls.js";
+import { applySingleFxRuntime, applySingleFxRuntimeInto, prepareSingleFxRuntime, blendWithModeRuntime, blendWithModeRuntimeInto } from "../fx_controls.js";
 
 export const FRAME_COMPOSER_VERSION = "3B-extracted";
 
@@ -13,7 +13,9 @@ export function createFrameComposer(deps) {
     getLayerRuntime,
     getTransitions,
     getTransitionProgress,
-    getState
+    getState,
+    getVisualTime = () => performance.now() / 1000,
+    performanceDiagnostics = null
   } = deps;
 
   // A blend transition is constant for every pixel in one composed frame.
@@ -28,11 +30,16 @@ export function createFrameComposer(deps) {
   const transitionCurrentColor = [0, 0, 0];
   const fxRuntimeDeps = {
     clamp01,
-    getBeatPosition: () => frameBeat == null ? getBeatPosition() : frameBeat
+    getBeatPosition: () => frameBeat == null ? getVisualTime() : frameBeat
   };
+  // Cache profiler methods once. The wrappers are intentionally sparse, but
+  // this keeps the diagnostics hook from repeatedly resolving object members
+  // in the per-pixel compositor loop.
+  const profileStart = performanceDiagnostics?.start;
+  const profileEnd = performanceDiagnostics?.end;
   const blendRuntimeDeps = {
     clamp01,
-    getBeatPosition: () => frameBeat == null ? getBeatPosition() : frameBeat,
+    getBeatPosition: () => frameBeat == null ? getVisualTime() : frameBeat,
     state: null
   };
 
@@ -40,7 +47,9 @@ export function createFrameComposer(deps) {
     frameLayerRuntime = getLayerRuntime();
     frameLayerRuntime?.beginFrame?.();
     const state = getState();
-    frameBeat = getBeatPosition();
+    // FX/blend animation uses a monotonic visual clock. Audio beat timing is
+    // an input to Audio Router only and must not become an implicit clock.
+    frameBeat = getVisualTime();
     frameLayerStates = {
       l1: getLayerState("l1"),
       l2: getLayerState("l2")
@@ -61,12 +70,17 @@ export function createFrameComposer(deps) {
     blendRuntimeDeps.state = state;
   }
 
-  function applyOutputCorrection(color) {
+  function applyOutputCorrectionCore(color) {
     const layerRuntime = frameLayerRuntime || getLayerRuntime();
     return layerRuntime ? layerRuntime.applyOutputCorrection(color) : color;
   }
 
-  function applyOutputCorrectionInPlace(color, target) {
+  function applyOutputCorrection(color) {
+    const token = profileStart?.("Correction");
+    try { return applyOutputCorrectionCore(color); } finally { profileEnd?.(token); }
+  }
+
+  function applyOutputCorrectionInPlaceCore(color, target) {
     const layerRuntime = frameLayerRuntime || getLayerRuntime();
     if (layerRuntime?.applyOutputCorrectionInPlace) {
       return layerRuntime.applyOutputCorrectionInPlace(color, target);
@@ -78,7 +92,12 @@ export function createFrameComposer(deps) {
     return target;
   }
 
-  function renderPixelColor(layerKey, x, y, mix) {
+  function applyOutputCorrectionInPlace(color, target) {
+    const token = profileStart?.("Correction");
+    try { return applyOutputCorrectionInPlaceCore(color, target); } finally { profileEnd?.(token); }
+  }
+
+  function renderPixelColorCore(layerKey, x, y, mix) {
     const layerState = frameLayerStates?.[layerKey] || getLayerState(layerKey);
     if (!layerState) return [0, 0, 0];
     const visibility = frameLayerVisibility?.[layerKey] ?? getLayerVisibility(layerState);
@@ -89,10 +108,15 @@ export function createFrameComposer(deps) {
     return [base[0] * gain, base[1] * gain, base[2] * gain];
   }
 
+  function renderPixelColor(layerKey, x, y, mix) {
+    const token = profileStart?.(layerKey === "l2" ? "L2" : "L1");
+    try { return renderPixelColorCore(layerKey, x, y, mix); } finally { profileEnd?.(token); }
+  }
+
   // The CPU compositor already reuses scratch RGB buffers for FX and blend
   // stages. Keep layer sampling on the same allocation-free path; allocating
   // two short arrays per pixel otherwise dominates small LED frames.
-  function renderPixelColorInPlace(layerKey, x, y, mix, target) {
+  function renderPixelColorInPlaceCore(layerKey, x, y, mix, target) {
     const layerState = frameLayerStates?.[layerKey] || getLayerState(layerKey);
     if (!layerState) {
       target[0] = 0;
@@ -115,15 +139,36 @@ export function createFrameComposer(deps) {
     return target;
   }
 
-  function applySingleFx(color, fx, x, y, phaseOffset) {
+  function renderPixelColorInPlace(layerKey, x, y, mix, target) {
+    const token = profileStart?.(layerKey === "l2" ? "L2" : "L1");
+    try { return renderPixelColorInPlaceCore(layerKey, x, y, mix, target); } finally { profileEnd?.(token); }
+  }
+
+  function applySingleFxCore(color, fx, x, y, phaseOffset) {
     return applySingleFxRuntime(fxRuntimeDeps, color, fx, x, y, phaseOffset);
   }
 
-  function applySingleFxInPlace(color, fx, x, y, phaseOffset, target) {
+  function applySingleFx(color, fx, x, y, phaseOffset) {
+    const stage = Number(phaseOffset) >= 2 ? "Master FX" : Number(phaseOffset) === 1 ? "FX2" : "FX1";
+    const token = profileStart?.(stage);
+    try { return applySingleFxCore(color, fx, x, y, phaseOffset); } finally { profileEnd?.(token); }
+  }
+
+  function applySingleFxInPlaceCore(color, fx, x, y, phaseOffset, target) {
     return applySingleFxRuntimeInto(fxRuntimeDeps, color, fx, x, y, phaseOffset, target);
   }
 
-  function blend(a, b) {
+  function applySingleFxInPlace(color, fx, x, y, phaseOffset, target) {
+    const stage = Number(phaseOffset) >= 2 ? "Master FX" : Number(phaseOffset) === 1 ? "FX2" : "FX1";
+    const token = profileStart?.(stage);
+    try { return applySingleFxInPlaceCore(color, fx, x, y, phaseOffset, target); } finally { profileEnd?.(token); }
+  }
+
+  function prepareSingleFx(fx, phaseOffset = 0) {
+    return prepareSingleFxRuntime(fxRuntimeDeps, fx, phaseOffset);
+  }
+
+  function blendCore(a, b) {
     if (!frameBlend.initialized) beginFrame();
     const state = frameBlend.state;
     const transition = frameBlend.transition;
@@ -150,7 +195,12 @@ export function createFrameComposer(deps) {
     return transitioned;
   }
 
-  function blendInPlace(a, b, target) {
+  function blend(a, b) {
+    const token = profileStart?.("Blend");
+    try { return blendCore(a, b); } finally { profileEnd?.(token); }
+  }
+
+  function blendInPlaceCore(a, b, target) {
     if (!frameBlend.initialized) beginFrame();
     const state = frameBlend.state;
     const transition = frameBlend.transition;
@@ -173,6 +223,11 @@ export function createFrameComposer(deps) {
     return target;
   }
 
+  function blendInPlace(a, b, target) {
+    const token = profileStart?.("Blend");
+    try { return blendInPlaceCore(a, b, target); } finally { profileEnd?.(token); }
+  }
+
   function blendWithMode(a, b, mode) {
     blendRuntimeDeps.state = frameBlend.initialized ? frameBlend.state : getState();
     return blendWithModeRuntime(blendRuntimeDeps, a, b, mode);
@@ -185,6 +240,7 @@ export function createFrameComposer(deps) {
     renderPixelColorInPlace,
     applySingleFx,
     applySingleFxInPlace,
+    prepareSingleFx,
     beginFrame,
     blend,
     blendInPlace,

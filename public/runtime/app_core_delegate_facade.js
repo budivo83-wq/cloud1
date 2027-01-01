@@ -23,11 +23,11 @@ export function createAppCoreDelegateFacade(deps = {}) {
 
     adjustBpm: (delta) => call(deps.getBpmEngine, "adjustBpm", [delta]),
     tapBpm: () => call(deps.getBpmEngine, "tapBpm"),
-    resetBeat: () => call(deps.getBpmEngine, "resetBeat"),
-    syncBeatToNearestDownbeat: (groupBeats = 4) => result(deps.getBpmEngine, "syncBeatToNearestDownbeat", [groupBeats], 0),
+    resetBeat: (options = {}) => call(deps.getBpmEngine, "resetBeat", [options]),
+    syncBeatToNearestDownbeat: (groupBeats = 4, options = {}) => result(deps.getBpmEngine, "syncBeatToNearestDownbeat", [groupBeats, options], 0),
     ensureBeatClock: () => call(deps.getBpmEngine, "ensureBeatClock"),
     getBeatPosition: () => result(deps.getBpmEngine, "getBeatPosition", [], 0),
-    seekBeatPosition: (targetBeat = 0) => result(deps.getBpmEngine, "seekBeatPosition", [targetBeat], 0),
+    seekBeatPosition: (targetBeat = 0, options = {}) => result(deps.getBpmEngine, "seekBeatPosition", [targetBeat, options], 0),
 
     stepBlend: (direction) => call(deps.getLayerSwitching, "stepBlend", [direction]),
     startLayerTransition: (layer, previousModules, previousState, options) => call(deps.getLayerSwitching, "startLayerTransition", [layer, previousModules, previousState, options]),

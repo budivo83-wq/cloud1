@@ -1,16 +1,18 @@
 export function applySingleFxRuntime(deps, color, fx, x, y, phaseOffset) {
   const { clamp01, getBeatPosition } = deps;
-  if (!fx || !(fx.flash || fx.hold) || fx.mode === "none" || fx.amount <= 0) return color;
+  const prepared = fx?.__prepared === true ? fx : null;
+  if (!fx || (prepared && !prepared.active) || (!prepared && !(fx.flash || fx.hold)) || fx.mode === "none" || fx.amount <= 0) return color;
 
-  const beat = getBeatPosition();
-  const speed = 0.5 + fx.rate * 3;
-  const amount = clamp01(fx.amount * 1.35);
+  const beat = prepared ? prepared.beat : getBeatPosition();
+  const speed = prepared ? prepared.speed : 0.5 + fx.rate * 3;
+  const amount = prepared ? prepared.amount : clamp01(fx.amount * 1.35);
+  const frameFactor = prepared?.frameFactor;
   let factor = 1;
 
   if (fx.mode === "pulse") {
-    factor = 1 - amount * 0.55 + Math.max(0, Math.sin(beat * speed + phaseOffset)) * amount * 0.75;
+    factor = frameFactor ?? (1 - amount * 0.55 + Math.max(0, Math.sin(beat * speed + phaseOffset)) * amount * 0.75);
   } else if (fx.mode === "strobe") {
-    factor = Math.sin(beat * speed * 4) > 0.2 ? 1 : 1 - amount;
+    factor = frameFactor ?? (Math.sin(beat * speed * 4) > 0.2 ? 1 : 1 - amount);
   } else if (fx.mode === "shimmer") {
     const shimmer = Math.sin((x * 12.9898 + y * 78.233 + beat * speed * 8) * 0.35);
     factor = 1 - amount * 0.35 + Math.max(0, shimmer) * amount * 0.55;
@@ -18,28 +20,28 @@ export function applySingleFxRuntime(deps, color, fx, x, y, phaseOffset) {
     const sparkle = Math.sin(x * 39.17 + y * 17.41 + Math.floor(beat * speed * 12) * 3.91);
     factor = sparkle > 0.72 ? 1 + amount * 1.8 : 1 - amount * 0.18;
   } else if (fx.mode === "gate") {
-    factor = Math.floor(beat * speed * 2 + phaseOffset) % 2 === 0 ? 1 : 1 - amount;
+    factor = frameFactor ?? (Math.floor(beat * speed * 2 + phaseOffset) % 2 === 0 ? 1 : 1 - amount);
   } else if (fx.mode === "wave") {
     const wave = Math.sin(x * 0.55 + y * 0.3 - beat * speed * 2);
     factor = 1 - amount * 0.35 + (wave * 0.5 + 0.5) * amount * 0.85;
   } else if (fx.mode === "crush") {
-    const levels = Math.max(2, Math.round(16 - amount * 13));
+    const levels = prepared?.levels || Math.max(2, Math.round(16 - amount * 13));
     return [
       Math.round(color[0] / 255 * levels) / levels * 255,
       Math.round(color[1] / 255 * levels) / levels * 255,
       Math.round(color[2] / 255 * levels) / levels * 255
     ];
   } else if (fx.mode === "invert") {
-    const keep = 1 - amount;
+    const keep = prepared?.keep ?? (1 - amount);
     return [
       color[0] * keep + (255 - color[0]) * amount,
       color[1] * keep + (255 - color[1]) * amount,
       color[2] * keep + (255 - color[2]) * amount
     ];
   } else if (fx.mode === "strobeGate") {
-    factor = Math.floor(beat * speed * 6 + phaseOffset) % 3 === 0 ? 1 : 1 - amount;
+    factor = frameFactor ?? (Math.floor(beat * speed * 6 + phaseOffset) % 3 === 0 ? 1 : 1 - amount);
   } else if (fx.mode === "beatCut") {
-    factor = Math.floor(beat * speed + phaseOffset) % 2 === 0 ? 1 : 1 - amount;
+    factor = frameFactor ?? (Math.floor(beat * speed + phaseOffset) % 2 === 0 ? 1 : 1 - amount);
   } else if (fx.mode === "glitchMix") {
     const shift = Math.floor(Math.abs(Math.sin(beat * speed * 11 + x)) * 3);
     const keep = 1 - amount * 0.4;
@@ -62,22 +64,24 @@ export function applySingleFxRuntime(deps, color, fx, x, y, phaseOffset) {
 // can reuse it for every pixel in the frame.
 export function applySingleFxRuntimeInto(deps, color, fx, x, y, phaseOffset, target) {
   const { clamp01, getBeatPosition } = deps;
-  if (!fx || !(fx.flash || fx.hold) || fx.mode === "none" || fx.amount <= 0) {
+  const prepared = fx?.__prepared === true ? fx : null;
+  if (!fx || (prepared && !prepared.active) || (!prepared && !(fx.flash || fx.hold)) || fx.mode === "none" || fx.amount <= 0) {
     target[0] = color[0];
     target[1] = color[1];
     target[2] = color[2];
     return target;
   }
 
-  const beat = getBeatPosition();
-  const speed = 0.5 + fx.rate * 3;
-  const amount = clamp01(fx.amount * 1.35);
+  const beat = prepared ? prepared.beat : getBeatPosition();
+  const speed = prepared ? prepared.speed : 0.5 + fx.rate * 3;
+  const amount = prepared ? prepared.amount : clamp01(fx.amount * 1.35);
+  const frameFactor = prepared?.frameFactor;
   let factor = 1;
 
   if (fx.mode === "pulse") {
-    factor = 1 - amount * 0.55 + Math.max(0, Math.sin(beat * speed + phaseOffset)) * amount * 0.75;
+    factor = frameFactor ?? (1 - amount * 0.55 + Math.max(0, Math.sin(beat * speed + phaseOffset)) * amount * 0.75);
   } else if (fx.mode === "strobe") {
-    factor = Math.sin(beat * speed * 4) > 0.2 ? 1 : 1 - amount;
+    factor = frameFactor ?? (Math.sin(beat * speed * 4) > 0.2 ? 1 : 1 - amount);
   } else if (fx.mode === "shimmer") {
     const shimmer = Math.sin((x * 12.9898 + y * 78.233 + beat * speed * 8) * 0.35);
     factor = 1 - amount * 0.35 + Math.max(0, shimmer) * amount * 0.55;
@@ -85,26 +89,26 @@ export function applySingleFxRuntimeInto(deps, color, fx, x, y, phaseOffset, tar
     const sparkle = Math.sin(x * 39.17 + y * 17.41 + Math.floor(beat * speed * 12) * 3.91);
     factor = sparkle > 0.72 ? 1 + amount * 1.8 : 1 - amount * 0.18;
   } else if (fx.mode === "gate") {
-    factor = Math.floor(beat * speed * 2 + phaseOffset) % 2 === 0 ? 1 : 1 - amount;
+    factor = frameFactor ?? (Math.floor(beat * speed * 2 + phaseOffset) % 2 === 0 ? 1 : 1 - amount);
   } else if (fx.mode === "wave") {
     const wave = Math.sin(x * 0.55 + y * 0.3 - beat * speed * 2);
     factor = 1 - amount * 0.35 + (wave * 0.5 + 0.5) * amount * 0.85;
   } else if (fx.mode === "crush") {
-    const levels = Math.max(2, Math.round(16 - amount * 13));
+    const levels = prepared?.levels || Math.max(2, Math.round(16 - amount * 13));
     target[0] = Math.round(color[0] / 255 * levels) / levels * 255;
     target[1] = Math.round(color[1] / 255 * levels) / levels * 255;
     target[2] = Math.round(color[2] / 255 * levels) / levels * 255;
     return target;
   } else if (fx.mode === "invert") {
-    const keep = 1 - amount;
+    const keep = prepared?.keep ?? (1 - amount);
     target[0] = color[0] * keep + (255 - color[0]) * amount;
     target[1] = color[1] * keep + (255 - color[1]) * amount;
     target[2] = color[2] * keep + (255 - color[2]) * amount;
     return target;
   } else if (fx.mode === "strobeGate") {
-    factor = Math.floor(beat * speed * 6 + phaseOffset) % 3 === 0 ? 1 : 1 - amount;
+    factor = frameFactor ?? (Math.floor(beat * speed * 6 + phaseOffset) % 3 === 0 ? 1 : 1 - amount);
   } else if (fx.mode === "beatCut") {
-    factor = Math.floor(beat * speed + phaseOffset) % 2 === 0 ? 1 : 1 - amount;
+    factor = frameFactor ?? (Math.floor(beat * speed + phaseOffset) % 2 === 0 ? 1 : 1 - amount);
   } else if (fx.mode === "glitchMix") {
     const shift = Math.floor(Math.abs(Math.sin(beat * speed * 11 + x)) * 3);
     const keep = 1 - amount * 0.4;
@@ -119,6 +123,42 @@ export function applySingleFxRuntimeInto(deps, color, fx, x, y, phaseOffset, tar
   target[1] = color[1] * factor;
   target[2] = color[2] * factor;
   return target;
+}
+
+// Compute frame-invariant FX inputs once per composed frame. The returned
+// object is read-only by convention and can safely be reused for all pixels
+// in that frame without mutating the user's stored state.
+export function prepareSingleFxRuntime(deps, fx, phaseOffset = 0) {
+  const { clamp01, getBeatPosition } = deps;
+  if (!fx) return { __prepared: true, active: false, mode: "none", amount: 0, phaseOffset };
+  const active = Boolean((fx.flash || fx.hold) && fx.mode !== "none" && Number(fx.amount) > 0);
+  if (!active) return { ...fx, __prepared: true, active: false, amount: 0, phaseOffset };
+  const prepared = {
+    ...fx,
+    __prepared: true,
+    active: true,
+    beat: getBeatPosition(),
+    speed: 0.5 + Number(fx.rate || 0) * 3,
+    amount: clamp01(Number(fx.amount || 0) * 1.35),
+    phaseOffset
+  };
+  if (prepared.mode === "pulse") {
+    prepared.frameFactor = 1 - prepared.amount * 0.55
+      + Math.max(0, Math.sin(prepared.beat * prepared.speed + phaseOffset)) * prepared.amount * 0.75;
+  } else if (prepared.mode === "strobe") {
+    prepared.frameFactor = Math.sin(prepared.beat * prepared.speed * 4) > 0.2 ? 1 : 1 - prepared.amount;
+  } else if (prepared.mode === "gate") {
+    prepared.frameFactor = Math.floor(prepared.beat * prepared.speed * 2 + phaseOffset) % 2 === 0 ? 1 : 1 - prepared.amount;
+  } else if (prepared.mode === "strobeGate") {
+    prepared.frameFactor = Math.floor(prepared.beat * prepared.speed * 6 + phaseOffset) % 3 === 0 ? 1 : 1 - prepared.amount;
+  } else if (prepared.mode === "beatCut") {
+    prepared.frameFactor = Math.floor(prepared.beat * prepared.speed + phaseOffset) % 2 === 0 ? 1 : 1 - prepared.amount;
+  } else if (prepared.mode === "crush") {
+    prepared.levels = Math.max(2, Math.round(16 - prepared.amount * 13));
+  } else if (prepared.mode === "invert") {
+    prepared.keep = 1 - prepared.amount;
+  }
+  return prepared;
 }
 
 export function blendWithModeRuntime(deps, a, b, mode) {

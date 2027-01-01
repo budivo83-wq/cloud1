@@ -27,7 +27,6 @@
     body.settings-page .settings-card-output-routing,
     body.settings-page .settings-card-wireless,
     body.settings-page .output-map-card,
-    body.settings-page .settings-card-password { display:none !important; }
     /* STEP37EA: do not hide runtime controls by fragile nth-of-type indexes.
        STEP37DZ added MAIN PREVIEW FPS as field #5 and the old cleanup CSS hid it.
        Hide only the explicitly marked advanced controls. */
@@ -58,7 +57,6 @@
     body.settings-page .settings-card-wireless,
     body.settings-page .settings-card-blx,
     body.settings-page .output-map-card,
-    body.settings-page .settings-card-password { display:none !important; }
     body.settings-page .settings-card-serial,
     body.settings-page .settings-card-artnet { border-color: rgba(34,255,224,.48); box-shadow: 0 0 28px rgba(34,255,224,.10); }
     body.settings-page .operator-hidden-test { display:none !important; }
@@ -98,7 +96,6 @@
     body.settings-page .settings-card-wireless,
     body.settings-page .settings-card-blx,
     body.settings-page .output-map-card,
-    body.settings-page .settings-card-password,
     body.settings-page .shader-test-show-box,
     body.settings-page .step22al-repair-panel,
     body.settings-page .artnet-stage-box,
@@ -149,7 +146,6 @@
       <nav class="workspace-tabs" aria-label="Workspace">
         <button class="nav" type="button" onclick="sessionStorage.setItem('led-main-return-fast','1');location.href='index.html'">PERFORMANCE</button>
         <button class="nav" type="button" onclick="location.href='animations.html'">GALLERY</button>
-        <button class="nav" type="button" onclick="location.href='generator.html'">GENERATOR</button>
         <button class="nav" type="button" onclick="location.href='mapping.html'">MAPPING</button>
         <button class="nav active" type="button" onclick="location.href='settings.html'">SETTINGS</button>
       </nav>
@@ -181,7 +177,6 @@
     <section id="centerMenuStrip" class="center-menu-strip" aria-label="Main menu">
       <button id="menuSettingsBtn" data-href="settings.html" type="button">SETTINGS</button>
     <button id="menuAnimationsBtn" data-href="animations.html" type="button">GALLERY</button>
-        <button data-href="generator.html" type="button">GENERATOR</button>
         <button id="menuMappingBtn" data-href="mapping.html" type="button">MAPPING V2</button>
       <button id="menuShortsBtn" data-href="shorts.html" type="button">SHORTS</button>
       <button id="menuFullscreenBtn" type="button">FULLSCREEN OFF</button>
@@ -586,17 +581,17 @@ SERIAL: waiting</pre>
 
           <div class="settings-row">
             <label class="field">
-              <span>TARGET IP</span>
-              <input id="targetIp" type="text" value="192.168.1.50" list="artnetTargetSuggestions" />
-              <datalist id="artnetTargetSuggestions"><option value="127.0.0.1">LOCALHOST · software na tomto PC</option></datalist>
-              <small>Pro software na tomto PC zvol 127.0.0.1. Příjem nastav na stejný UDP port a universe.</small>
-            </label>
-
-            <label class="field">
-              <span>NETWORK CARD / BIND IP</span>
+              <span>1 · NETWORK CARD / ADAPTER</span>
               <select id="networkAdapter">
                 <option value="">AUTO - not recommended</option>
               </select>
+            </label>
+
+            <label class="field">
+              <span>2 · TARGET IP — VŽDY PŘEPSAT PO VÝBĚRU ADAPTERU</span>
+              <input id="targetIp" type="text" value="192.168.1.50" list="artnetTargetSuggestions" />
+              <datalist id="artnetTargetSuggestions"><option value="127.0.0.1">LOCALHOST · software na tomto PC</option></datalist>
+              <small>Nejdřív vyber adapter. Cílová IP je výchozí cíl; existující IP adresy v Mappingu a Multi-Out routách se při návratu do Settings zachovají.</small>
             </label>
 
             <label class="field">
@@ -613,6 +608,7 @@ SERIAL: waiting</pre>
               </select>
             </label>
           </div>
+          <div id="artnetNetworkMemory" class="settings-clean-note">LAST USED · adapter — · target —</div>
 
           <div class="settings-row">
             <label class="field">
@@ -629,6 +625,15 @@ SERIAL: waiting</pre>
             <label class="field">
               <span>PIXELS / UNIVERSE</span>
               <input id="pixelsPerUniverse" type="number" min="1" max="170" step="1" value="170" />
+            </label>
+            <label class="field">
+              <span>ARTNET SYNC</span>
+              <select id="artSyncMode">
+                <option value="off">OFF</option>
+                <option value="every-frame">ON · EVERY FRAME</option>
+                <option value="every-n">EVERY N FRAMES</option>
+              </select>
+              <small>ArtSync synchronizuje zobrazení paketů v LED přijímačích.</small>
             </label>
           </div>
 
@@ -711,14 +716,6 @@ SERIAL: waiting</pre>
                   <option value="split-half">SPLIT HALF</option>
                 </select>
               </label>
-              <label class="field">
-                <span>ARTSYNC</span>
-                <select id="artSyncMode">
-                  <option value="off">OFF</option>
-                  <option value="every-frame">EVERY FRAME</option>
-                  <option value="every-n">EVERY N</option>
-                </select>
-              </label>
             </div>
             <div class="settings-row operator-advanced-inline">
               <label class="field">
@@ -778,31 +775,6 @@ SERIAL: waiting</pre>
         <!-- STEP22GG: wireless experimental panel removed from operator UI. -->
 
         <!-- STEP22GG: raw settings JSON panel removed from operator UI. -->
-
-        <section class="settings-card settings-card-password full-width-card">
-          <h2>PASSWORD</h2>
-
-          <form id="passwordForm" class="auth-form settings-auth-form">
-            <label class="field">
-              <span>OLD</span>
-              <input id="oldPassword" type="password" autocomplete="current-password" />
-            </label>
-
-            <label class="field">
-              <span>NEW</span>
-              <input id="newPassword" type="password" autocomplete="new-password" />
-            </label>
-
-            <label class="field">
-              <span>AGAIN</span>
-              <input id="repeatPassword" type="password" autocomplete="new-password" />
-            </label>
-
-            <button type="submit">SAVE PASSWORD</button>
-
-            <p id="passwordMessage" class="auth-message"></p>
-          </form>
-        </section>
 
       </section>
     </main>

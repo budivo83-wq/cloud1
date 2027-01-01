@@ -444,11 +444,175 @@
 }
 .palette-placeholder h3 { margin: 0 0 10px; color: white; font-size: 22px; }
 
+.palette-gallery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  background: rgba(0,0,0,.2);
+}
+.palette-gallery-toolbar strong,
+.palette-gallery-toolbar span { display: block; }
+.palette-gallery-toolbar strong { color: rgba(255,255,255,.94); font-size: 14px; }
+.palette-gallery-toolbar span { color: rgba(255,255,255,.56); font-size: 12px; margin-top: 3px; }
+.palette-assignment-status {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0,255,210,.08);
+  color: #8dffe8;
+  font-size: 12px;
+  font-weight: 800;
+}
+.palette-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.palette-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 15px;
+  background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(0,0,0,.2));
+  box-shadow: 0 10px 24px rgba(0,0,0,.16);
+}
+.palette-card.is-selected { border-color: rgba(123,255,228,.72); box-shadow: 0 0 0 2px rgba(123,255,228,.12), 0 12px 28px rgba(0,0,0,.22); }
+.palette-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.palette-card-title { color: rgba(255,255,255,.94); font-weight: 900; font-size: 14px; }
+.palette-card-index { color: rgba(255,255,255,.42); font: 11px ui-monospace, monospace; }
+.palette-swatch {
+  width: 100%;
+  height: 44px;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 5px 16px rgba(0,0,0,.2);
+  cursor: pointer;
+}
+.palette-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 23px; margin-top: 8px; color: rgba(255,255,255,.55); font-size: 11px; }
+.palette-card-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+.palette-layer-badge { padding: 3px 6px; border-radius: 6px; background: rgba(0,255,210,.12); color: #8dffe8; font-weight: 800; }
+.palette-layer-badge.is-muted { background: rgba(255,255,255,.06); color: rgba(255,255,255,.42); }
+.palette-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+.palette-card-actions button { min-width: 0; border: 1px solid rgba(255,255,255,.14); border-radius: 9px; padding: 7px 6px; background: rgba(0,0,0,.22); color: rgba(255,255,255,.78); cursor: pointer; font-size: 11px; font-weight: 800; }
+.palette-card-actions button:hover,
+.palette-card-actions button.is-active { border-color: rgba(123,255,228,.62); background: rgba(0,255,210,.12); color: #9dffed; }
+
 .shadertoy-placeholder {
   min-height: 180px;
   display: grid;
   place-items: center;
   text-align: center;
+}
+
+/* STEP 13BU-SHELL: embedded ShaderToy workbench in the Gallery workspace. */
+.shadertoy-panel.studio-view.is-active {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.shadertoy-panel-head,
+.shadertoy-head-actions,
+.shadertoy-toolbar,
+.shadertoy-preview-head,
+.shadertoy-preview-info,
+.shadertoy-source-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shadertoy-panel-head { flex: 0 0 auto; }
+.shadertoy-head-actions { justify-content: flex-end; flex-wrap: wrap; }
+.shadertoy-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+  gap: 12px;
+  overflow: hidden;
+}
+.shadertoy-source-pane,
+.shadertoy-preview-pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(0,255,255,.14);
+  border-radius: 18px;
+  background: rgba(0,0,0,.2);
+  overflow: hidden;
+}
+.shadertoy-source-pane { background: linear-gradient(180deg, rgba(0,255,255,.045), rgba(0,0,0,.22)); }
+.shadertoy-toolbar { flex-wrap: wrap; flex: 0 0 auto; }
+.shadertoy-toolbar .assign-btn,
+.shadertoy-toolbar .mini-toggle { flex: 0 0 auto; }
+.shadertoy-code-label {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.shadertoy-code-label > span { flex: 0 0 auto; color: rgba(255,255,255,.65); }
+#shadertoyCode {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 220px;
+  resize: none;
+  box-sizing: border-box;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.13);
+  background: rgba(0,0,0,.48);
+  color: rgba(255,255,255,.92);
+  padding: 12px;
+  outline: none;
+  font: 12px/1.48 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+#shadertoyCode:focus { border-color: rgba(0,255,255,.55); box-shadow: 0 0 0 2px rgba(0,255,255,.1); }
+.shadertoy-source-footer,
+.shadertoy-preview-info { justify-content: space-between; color: rgba(255,255,255,.58); font-size: 11px; flex-wrap: wrap; }
+.shadertoy-error-panel {
+  flex: 0 0 auto;
+  max-height: 86px;
+  overflow: auto;
+  padding: 9px 10px;
+  border: 1px solid rgba(255,90,120,.35);
+  border-radius: 12px;
+  background: rgba(120,0,35,.18);
+  color: #ffb4c0;
+  white-space: pre-wrap;
+  cursor: pointer;
+  font-size: 12px;
+}
+.shadertoy-error-panel[hidden] { display: none; }
+.shadertoy-preview-head { justify-content: space-between; flex: 0 0 auto; }
+.shadertoy-preview-head div { display: grid; gap: 3px; }
+.shadertoy-preview-head small { color: rgba(255,255,255,.55); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
+.shadertoy-preview-head strong { font-size: 15px; }
+#shadertoyPreviewCanvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 180px;
+  display: block;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 16px;
+  background: radial-gradient(circle at 30% 20%, rgba(255,0,180,.32), transparent 42%), linear-gradient(135deg, #040814, #190520);
+  cursor: crosshair;
+}
+.shadertoy-preview-pane .library-note { margin-top: auto; }
+@media (max-width: 1180px) {
+  .shadertoy-workspace { grid-template-columns: 1fr; overflow: auto; }
+  .shadertoy-source-pane { min-height: 520px; }
+  .shadertoy-preview-pane { min-height: 360px; }
+  #shadertoyCode { min-height: 330px; }
 }
 .palette-feature-grid {
   display: grid;
@@ -473,6 +637,8 @@
   .selector-row { grid-template-columns: 1fr; }
   .selector-index { text-align: left; }
   .palette-feature-grid { grid-template-columns: 1fr; }
+  .palette-gallery-toolbar { align-items: stretch; flex-direction: column; }
+  .palette-assignment-status { text-align: center; }
 }
 
 /* STEP 7L: library navigation + selector grid */

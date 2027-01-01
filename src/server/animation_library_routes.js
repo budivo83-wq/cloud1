@@ -2,8 +2,37 @@ import fs from "fs";
 import path from "path";
 import { LOCAL_MODULE_MANIFEST } from "./local_module_manifest.js";
 import { freezeUniqueList } from "./live_output_common.js";
+import { curatedLayerForShaderFile, isCuratedShaderFile } from "./curated_shader_catalog.js";
 
 const VALID_LAYERS = new Set(["l1", "l2"]);
+const DEFAULT_SHADER_PARAMS = Object.freeze(["Scale", "Speed", "Shape", "Intensity"]);
+
+function isVisibleCatalogItem(item) {
+  if (String(item?.origin || "").toLowerCase() !== "builtin") return true;
+  return isCuratedShaderFile(item?.file);
+}
+
+function toPublicCatalogItem(item) {
+  if (!item || String(item.origin || "").toLowerCase() !== "builtin") return item;
+  const layer = curatedLayerForShaderFile(item.file);
+  if (!layer) return item;
+  return {
+    ...item,
+    enabledFor: [layer],
+    layerOrder: { ...(item.layerOrder || {}), [layer]: item.layerOrder?.[layer] }
+  };
+}
+
+function visibleCatalogItems(items) {
+  return (Array.isArray(items) ? items : []).filter(isVisibleCatalogItem).map(toPublicCatalogItem);
+}
+
+// Gallery is the management surface: every discovered builtin and user item
+// remains visible there. The curated filter is reserved for the fast selector
+// list so its default picker stays compact.
+function galleryCatalogItems(items) {
+  return Array.isArray(items) ? [...items] : [];
+}
 
 function toTitle(file) {
   return String(file || "")
@@ -159,7 +188,9 @@ function normalizeItem(item, index = 0) {
   const enabledFor = hasEnabledFor ? uniqueLayers(item?.enabledFor) : ["l1", "l2"];
   const tags = normalizeTags(item?.tags);
   const order = Number.isFinite(Number(item?.order)) ? Number(item.order) : index;
-  const params = Array.isArray(item?.params) ? item.params.map((param) => String(param || "").trim()).filter(Boolean).slice(0, 8) : [];
+  const params = Array.isArray(item?.params)
+    ? item.params.map((param) => String(param || "").trim()).filter(Boolean).slice(0, 8)
+    : (String(item?.origin || "builtin").toLowerCase() === "builtin" && /^shader_/.test(file) ? [...DEFAULT_SHADER_PARAMS] : []);
   return {
     id,
     name: String(item?.name || toTitle(file || id)).trim(),
@@ -360,13 +391,14 @@ export function registerAnimationLibraryRoutes(app, { publicDir, libraryFile } =
 
   app.get("/api/animations/library", (req, res) => {
     const library = readLibrary({ publicDir, libraryFile: resolvedFile });
-    res.json({ ok: true, ...library });
+    const items = galleryCatalogItems(library.items);
+    res.json({ ok: true, ...library, items: sortItems(items) });
   });
 
   app.get("/api/animations/list", (req, res) => {
     const layer = String(req.query.layer || "").toLowerCase();
     const library = readLibrary({ publicDir, libraryFile: resolvedFile });
-    const activeItems = library.items.filter((item) => !item.archived);
+    const activeItems = galleryCatalogItems(library.items).filter((item) => !item.archived);
     const items = layer
       ? sortItemsForLayer(activeItems.filter((item) => item.enabledFor.map((x) => String(x).toLowerCase()).includes(layer)), layer)
       : sortItems(activeItems);
@@ -535,12 +567,14 @@ export function registerAnimationLibraryRoutes(app, { publicDir, libraryFile } =
 `, "utf8");
     fs.renameSync(`${targetFile}.tmp`, targetFile);
 
+    const sourceLayer = sourceItem.origin === "builtin" ? curatedLayerForShaderFile(sourceItem.file) : null;
     const copy = normalizeItem({
       ...sourceItem,
       id: `gallery:${slug}`,
       name: baseName,
       file,
       source: `user_anims/${file}`,
+      enabledFor: sourceLayer ? [sourceLayer] : sourceItem.enabledFor,
       origin: "gallery",
       readonly: false,
       order: library.items.length,
@@ -559,7 +593,7 @@ export function registerAnimationLibraryRoutes(app, { publicDir, libraryFile } =
     const layer = String(req.query?.layer || "all").toLowerCase();
     const limit = Math.max(1, Math.min(200, Number(req.query?.limit || 80)));
     const library = readLibrary({ publicDir, libraryFile: resolvedFile });
-    const items = library.items
+    const items = visibleCatalogItems(library.items)
       .filter((item) => !item.archived)
       .filter((item) => layer === "all" || item.enabledFor.includes(layer))
       .map((item) => ({

@@ -53,7 +53,8 @@ export function connectSocketRuntime(deps) {
     saveLocalState,
     setApplyingRemoteState,
     syncRemoteUi = true,
-    persistRemoteState = true
+    persistRemoteState = true,
+    onAudioAnalysis = null
   } = deps;
 
   const protocol = locationRef.protocol === "https:" ? "wss" : "ws";
@@ -63,6 +64,10 @@ export function connectSocketRuntime(deps) {
   socket.addEventListener("message", async (event) => {
     try {
       const message = JSON.parse(event.data);
+      if (message?.type === "audio-analysis") {
+        try { onAudioAnalysis?.(message.payload); } catch (error) { console.warn("Bad remote audio snapshot", error); }
+        return;
+      }
       const isCommand = message?.type === "command";
       const command = isCommand && isPlainObject(message.command) ? message.command : null;
       const commandPatch = isPlainObject(command?.patch) ? command.patch : (isPlainObject(message.patch) ? message.patch : null);
@@ -71,15 +76,15 @@ export function connectSocketRuntime(deps) {
       const incomingState = message.state || (commandPatch ? mergeSyncPatch(state, commandPatch) : null);
       if (isCommand && command && typeof window !== "undefined") {
         try {
-          window.dispatchEvent(new CustomEvent("budilight:command", {
-            detail: {
-              kind: String(command.kind || "command"),
-              payload: isPlainObject(command.payload) ? command.payload : {},
-              patch: commandPatch || null,
-              persist: command?.persist !== false && message.persist !== false,
-              reason: String(command.reason || message.reason || command.kind || "command")
-            }
-          }));
+          const commandDetail = {
+            kind: String(command.kind || "command"),
+            payload: isPlainObject(command.payload) ? command.payload : {},
+            patch: commandPatch || null,
+            persist: command?.persist !== false && message.persist !== false,
+            reason: String(command.reason || message.reason || command.kind || "command")
+          };
+          if (commandDetail.kind === "mapping-state") window.__budilightPendingMappingState = commandDetail;
+          window.dispatchEvent(new CustomEvent("budilight:command", { detail: commandDetail }));
         } catch {}
       }
       if (!incomingState) return;

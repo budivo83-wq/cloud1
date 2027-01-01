@@ -231,6 +231,48 @@ export function initPerfPadsToggleRuntime({ controls, storageKey, storage = loca
   const toggle = controls?.perfPadsToggle;
   if (!panel || !toggle) return;
   const header = panel.querySelector("h3");
+  const padGrid = panel.querySelector(".performance-pads");
+  const arrangeToggle = panel.querySelector("#perfPadsArrange");
+  const padOrderStorageKey = `${storageKey || "led-engine-perf-pads"}-order-v1`;
+  const padButtons = () => Array.from(padGrid?.querySelectorAll("button") || []);
+
+  const applySavedPadOrder = () => {
+    if (!padGrid) return;
+    let saved = [];
+    try { saved = JSON.parse(storage.getItem(padOrderStorageKey) || "[]"); } catch { saved = []; }
+    if (!Array.isArray(saved) || !saved.length) return;
+    const buttons = new Map(padButtons().map((button) => [button.id, button]));
+    saved.forEach((id) => {
+      const button = buttons.get(String(id));
+      if (button) padGrid.append(button);
+    });
+  };
+
+  const savePadOrder = () => {
+    try { storage.setItem(padOrderStorageKey, JSON.stringify(padButtons().map((button) => button.id))); } catch {}
+  };
+
+  applySavedPadOrder();
+  let arranging = false;
+  let pointerDrag = null;
+
+  const movePad = (source, target, event) => {
+    if (!source || !target || source === target || !padGrid.contains(target)) return false;
+    const rect = target.getBoundingClientRect();
+    const sameRow = Math.abs((event?.clientY || rect.top) - (rect.top + rect.height / 2)) < rect.height * 0.7;
+    const insertAfter = (event?.clientY || rect.top) > rect.top + rect.height / 2
+      || (sameRow && (event?.clientX || rect.left) > rect.left + rect.width / 2);
+    padGrid.insertBefore(source, insertAfter ? target.nextSibling : target);
+    return true;
+  };
+
+  const setArranging = (active) => {
+    arranging = active === true;
+    panel.classList.toggle("is-arranging", arranging);
+    arrangeToggle?.setAttribute("aria-pressed", arranging ? "true" : "false");
+    if (arrangeToggle) arrangeToggle.textContent = arranging ? "HOTOVO" : "PŘESKLÁDAT";
+    padButtons().forEach((button) => { button.tabIndex = arranging ? 0 : 0; });
+  };
 
   let collapsed = false;
   try {
@@ -257,6 +299,57 @@ export function initPerfPadsToggleRuntime({ controls, storageKey, storage = loca
     }
   };
 
+  arrangeToggle?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (collapsed) {
+      collapsed = false;
+      apply();
+      try { storage.setItem(storageKey, "0"); } catch {}
+    }
+    setArranging(!arranging);
+  });
+
+  // Pointer reordering is used for mouse, touch and pen alike. It is isolated
+  // behind the explicit arrange mode so a normal pad press can never become a
+  // drag gesture or accidentally trigger a pad action.
+  padGrid?.addEventListener("pointerdown", (event) => {
+    if (!arranging) return;
+    const button = event.target.closest?.("button");
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    pointerDrag = {
+      button,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      active: false
+    };
+    try { button.setPointerCapture?.(event.pointerId); } catch {}
+  }, true);
+
+  padGrid?.addEventListener("pointermove", (event) => {
+    if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+    event.preventDefault();
+    const distance = Math.hypot(event.clientX - pointerDrag.startX, event.clientY - pointerDrag.startY);
+    if (!pointerDrag.active && distance < 8) return;
+    pointerDrag.active = true;
+    pointerDrag.button.classList.add("is-dragging");
+    const underPointer = document.elementFromPoint(event.clientX, event.clientY)?.closest?.("button");
+    if (underPointer && movePad(pointerDrag.button, underPointer, event)) savePadOrder();
+  }, { passive: false });
+
+  const finishPointerDrag = (event) => {
+    if (!pointerDrag || (event?.pointerId != null && event.pointerId !== pointerDrag.pointerId)) return;
+    if (pointerDrag.active) savePadOrder();
+    pointerDrag.button.classList.remove("is-dragging");
+    try { pointerDrag.button.releasePointerCapture?.(pointerDrag.pointerId); } catch {}
+    pointerDrag = null;
+  };
+  padGrid?.addEventListener("pointerup", finishPointerDrag);
+  padGrid?.addEventListener("pointercancel", finishPointerDrag);
+
   if (toggle.dataset.perfPadsCollapseBound !== "1") {
     toggle.dataset.perfPadsCollapseBound = "1";
     toggle.addEventListener("click", onToggle);
@@ -264,10 +357,11 @@ export function initPerfPadsToggleRuntime({ controls, storageKey, storage = loca
   if (header && header.dataset.perfPadsHeaderCollapseBound !== "1") {
     header.dataset.perfPadsHeaderCollapseBound = "1";
     header.addEventListener("click", (event) => {
-      if (event.target === toggle) return;
+      if (event.target === toggle || event.target === arrangeToggle) return;
       onToggle(event);
     });
   }
 
   apply();
+  setArranging(false);
 }

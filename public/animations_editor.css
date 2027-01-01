@@ -331,7 +331,10 @@ body.editor-mode .editor-head-actions {
 body.editor-mode .editor-workspace,
 body.editor-mode .editor-workspace-mainlike {
   flex: 1 1 auto !important;
-  display: block !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 10px minmax(280px, 360px) !important;
+  grid-template-areas: "form split preview" !important;
+  gap: 12px !important;
   width: 100% !important;
   min-width: 0 !important;
   min-height: 0 !important;
@@ -340,6 +343,7 @@ body.editor-mode .editor-workspace-mainlike {
 }
 
 body.editor-mode .editor-main-form {
+  grid-area: form !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
   grid-template-rows: auto auto auto minmax(0, 1fr) auto minmax(82px, auto) !important;
@@ -350,6 +354,25 @@ body.editor-mode .editor-main-form {
   min-height: 0 !important;
   max-width: none !important;
   overflow: hidden !important;
+}
+
+body.editor-mode .editor-resize-handle {
+  grid-area: split !important;
+  display: block !important;
+  width: 10px !important;
+  min-width: 10px !important;
+  height: 100% !important;
+}
+
+body.editor-mode .editor-preview-pane {
+  grid-area: preview !important;
+  display: grid !important;
+  align-content: start !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: auto !important;
 }
 
 body.editor-mode .editor-toolbar,
@@ -513,6 +536,26 @@ body.editor-mode .preview-controls input[type="range"] {
   body.editor-mode .anim-inspector,
   body.editor-mode .editor-workspace,
   body.editor-mode .editor-main-form {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body.editor-mode .editor-workspace,
+  body.editor-mode .editor-workspace-mainlike {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "form"
+      "preview" !important;
+    gap: 12px !important;
+  }
+
+  body.editor-mode .editor-resize-handle {
+    display: none !important;
+  }
+
+  body.editor-mode .editor-preview-pane {
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;

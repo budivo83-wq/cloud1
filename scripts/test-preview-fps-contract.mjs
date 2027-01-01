@@ -26,23 +26,23 @@ function reject(pattern, note) {
 expect(/const capFps = livePreviewFpsCap\(60\);/, "visible preview should use the Settings main preview FPS");
 expect(/const shaderLedFrame = documentRef\?\.body\?\.dataset\?\.shaderPreviewSize === "led";/, "shader LED frame mode should be explicit");
 expect(/const shaderCap = shaderLedFrame \? \(1000 \/ Math\.max\(1, previewFrameMs\)\) : 120;/, "shader LED frame should follow the main preview FPS");
-expect(/const gpuScene = !shaderLedFrame && now >= getForceCpuPreviewUntil\(\) \? createGpuScene\(\) : null;/, "shader LED frame should bypass the full-resolution shader scene");
+expect(/const gpuScene = !shaderLedFrame && now >= getForceCpuPreviewUntil\(\) \? createPreviewGpuScene\(\) : null;/, "shader LED frame should bypass the full-resolution shader scene");
 reject(/const shaderCapDuringOutput = outputPriorityPreviewActive\(\) \? 15 : 120;/, "legacy shader output cap must be removed");
 expect(/const shellRawPreviewFps = readStoredLayerPreviewFps\(outputPriorityPreviewActive\(\) \? 8 : 60\);/, "raw layer preview should use the Settings 60 FPS default");
 expect(/const previewMode = String\(getPreviewMode\?\.\(\) \|\| ""\)\.toLowerCase\(\);/, "preview cadence should inspect the active mode");
 expect(/if \(previewMode === "shader"\)/, "shader preview should not inherit the low live-output monitor cap");
 expect(/const shaderFps = Number\(getShaderPreviewFps\?\.\(\) \|\| 60\);/, "shader cadence should use the configured shader FPS");
-expect(/setRenderTime\(getBeatPosition\(\)\);/, "shader draws should refresh animation time independently of the CPU monitor frame");
+expect(/setRenderTime\(getVisualTime\(\)\);/, "shader draws should refresh animation time independently of the CPU monitor frame");
 expect(/Math\.min\(60, Math\.round\(stored\)\)/, "main Performance preview should allow the configured 60 FPS");
 expect(/const safeFps = Math\.max\(1, Math\.min\(60, Math\.round\(Number\.isFinite\(fps\) \? fps : 4\)\)\);/, "shell canvas monitor should allow the configured 60 FPS");
 expect(/group: 'render-preview', liveFactor: 1, hiddenFactor: 4/, "visible preview timer must not be slowed during live output");
 expect(/windowRef\.dispatchEvent\(new CustomEvent\("led-preview-frame"/, "topbar should receive local preview frame telemetry");
 expect(/windowRef\.requestAnimationFrame\(waitForPaint\)/, "visible preview should follow the browser paint clock");
 expect(/windowRef\.__ledPreviewProjectionActive === true/, "detached preview should escape occluded-window RAF throttling without per-frame key allocation");
-if (!/return detachedVisible \|\| !shellViewOnly \|\| shellViewActivity\.active !== false;/.test(source)
-  && !/function isShellViewActive\(\)[\s\S]{0,520}return true;/.test(source)) {
-  failures.push("detached preview should remain an active render consumer after shell navigation");
-}
+expect(/function isShellViewActive\(\)[\s\S]{0,520}return !shellViewOnly \|\| shellViewActivity\.active !== false;/,
+  "hidden shell preview must stop full-rate rendering after navigation");
+reject(/function isShellViewActive\(\)[\s\S]{0,520}return true;/,
+  "shell preview must not remain unconditionally active after navigation");
 expect(/markNow - lastPreviewConsumerMarkAt < 250/,
   "preview consumer diagnostics should not allocate at frame cadence");
 expect(/getAuthoritativeFramePacket\(\{ trackConsumer: false \}\)/,
@@ -84,7 +84,7 @@ if (!/directPixelProjection[\s\S]{0,180}renderCellSize = directPixelProjection \
   failures.push("direct Pixel Big should keep its backing canvas at matrix resolution");
 }
 expect(/budilight-preview-fps-changed/, "preview settings changes should invalidate the runtime cache");
-expect(/if \(!shaderDrawn\) drawShaderPreview\(frame, null\);/, "DUAL preview should upload a CPU fallback only when the GPU shader draw is unavailable");
+expect(/if \(!shaderDrawn\) onGpuDrawFailed\?\.\("dual-shader-preview"\);/, "DUAL preview should keep the last GPU frame when the next shader draw is unavailable");
 expect(/new windowRef\.BroadcastChannel\("budilight-settings"\)/, "preview settings should sync across shell iframes");
 if (!/PREVIEW_DEFAULTS_60_MIGRATION_KEY = 'led-preview-defaults-60-v2'/.test(appSource)
   || !/settings\.previewFps = 60/.test(appSource)) {
@@ -112,20 +112,27 @@ if (!/function scheduleNextDraw\(now = performance\.now\(\), force = false\)/.te
   failures.push("startup and visibility refreshes should forward the forced preview restart");
 }
 const noop = () => {};
-for (const saved of ['stage', 'pixel', 'shader', 'debug', 'invalid', undefined]) {
-  const state = {};
-  const firstDraw = new Error('first preview drawn');
-  await assert.rejects(runStartupSequence({
-    state, startupStep: noop, initShaderInspectorToggle: noop, initPreviewCollapseToggle: noop,
-    restoreLocalState() { state.previewMode = saved; state.shaderPreviewMode = 'led'; },
-    setPreferLocalStateOnBoot: noop, restoreTransitionSettings: noop, ensureBeatClock: noop,
-    syncControls: noop, resizePreviewCanvas: noop,
-    renderPipeline: { draw() {
-      assert.equal(state.previewMode, saved === 'invalid' || saved === undefined ? 'pixel' : saved);
-      assert.equal(state.shaderPreviewMode, 'led');
-      throw firstDraw;
-    } }
-  }), error => error === firstDraw);
+const previousLocation = globalThis.location;
+globalThis.location = { search: '?stateSource=local' };
+try {
+  for (const saved of ['stage', 'pixel', 'shader', 'debug', 'dual', 'invalid', undefined]) {
+    const state = {};
+    const firstDraw = new Error('first preview drawn');
+    await assert.rejects(runStartupSequence({
+      state, startupStep: noop, initShaderInspectorToggle: noop, initPreviewCollapseToggle: noop,
+      restoreLocalState() { state.previewMode = saved; state.shaderPreviewMode = 'led'; },
+      setPreferLocalStateOnBoot: noop, restoreTransitionSettings: noop, ensureBeatClock: noop,
+      syncControls: noop, resizePreviewCanvas: noop,
+      renderPipeline: { draw() {
+        assert.equal(state.previewMode, saved === 'invalid' || saved === undefined ? 'pixel' : saved);
+        assert.equal(state.shaderPreviewMode, 'led');
+        throw firstDraw;
+      } }
+    }), error => error === firstDraw);
+  }
+} finally {
+  if (previousLocation === undefined) delete globalThis.location;
+  else globalThis.location = previousLocation;
 }
 if (!/scheduleNextDraw\(activeAt, true\);/.test(source)) {
   failures.push("activating the Performance shell view should force an immediate preview draw");

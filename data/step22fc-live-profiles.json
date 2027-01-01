@@ -31,7 +31,7 @@
         "adaptiveFloorFps": "10",
         "blackoutAfterHold": "off",
         "maxPendingBatchMs": "350",
-        "visualPattern": "visible-chase",
+        "visualPattern": "master-framebus",
         "longRunMinutes": "5"
       }
     }

@@ -56,6 +56,45 @@ export function createSchedulerDebugState() {
     delayMs: 0,
     skipped: 0,
     renderMs: 0,
+    outputRenderMs: 0,
+    outputRenderer: "--",
+    outputPhases: {
+      buildMs: 0,
+      enqueueMs: 0,
+      lastAt: 0
+    },
+    // Synchronous GPU output readback is a likely frame-budget bottleneck.
+    // Keep rolling counters here so diagnostics can distinguish WebGL draw,
+    // readPixels and the complete output render without adding allocations to
+    // the render loop.
+    gpuOutput: {
+      calls: 0,
+      drawMsSum: 0,
+      drawMsMax: 0,
+      readPixelsMsSum: 0,
+      readPixelsMsMax: 0,
+      packMsSum: 0,
+      packMsMax: 0,
+      readbackMsSum: 0,
+      readbackMsMax: 0,
+      totalMsSum: 0,
+      totalMsMax: 0,
+      lastDrawMs: 0,
+      lastReadPixelsMs: 0,
+      lastPackMs: 0,
+      lastReadbackMs: 0,
+      lastTotalMs: 0,
+      lastAt: 0,
+      lastRenderer: "--"
+    },
+    gpuFallbackStats: {
+      calls: 0,
+      lastReason: "--",
+      lastAt: 0,
+      cpuCalls: 0,
+      lastCpuReason: "--",
+      lastCpuAt: 0
+    },
     warmupQueue: 0,
     shaderWarmupQueue: 0,
     shaderWarmupHits: 0,

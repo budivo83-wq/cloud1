@@ -17,6 +17,7 @@ function harness(channelMode = 'working', storageThrows = false) {
       if (channelMode === 'throwing') throw new Error('closed channel');
       messages.push({ ...payload, tick: now });
     } },
+    sendAudioSync: () => {},
     localStorage: { setItem(key, value) {
       if (storageThrows) throw new Error('storage unavailable');
       assert.equal(key, 'leddj.audioAnalysis.bpm.v1');

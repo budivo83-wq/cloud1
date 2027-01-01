@@ -56,7 +56,11 @@ assert.match(paint, /const x = i \* waveformXScale/, 'waveform paint must use ca
 assert.doesNotMatch(paint, /i \/ \(timeData\.length - 1\) \* width/, 'waveform paint must not divide per sample');
 assert.match(source, /function ensureBandRanges\(\)/, 'frequency band ranges must be cached');
 assert.match(paint, /ensureBandRanges\(\)/, 'paint must refresh band range cache when FFT changes');
-assert.match(source, /bandEnergy\(bandRanges\.sub\)/, 'band energy must use cached ranges');
+assert.match(source, /function computeSpectrumFrameMetrics\(\)/, 'spectrum metrics must use one reusable combined pass');
+assert.match(paint, /const spectrumMetrics = computeSpectrumFrameMetrics\(\)/, 'paint must consume the combined spectrum pass');
+assert.match(paint, /const sub = spectrumMetrics\.sub/, 'band energy must come from combined spectrum metrics');
+assert.doesNotMatch(paint, /bandEnergy\(bandRanges\./, 'paint must not rescan each band separately');
+assert.doesNotMatch(paint, /bandFlux\(bandRanges\./, 'paint must not rescan flux bands separately');
 assert.match(source, /function updateEventTimeline\(kick, snare, clap, tom, hihat, drop\)/, 'event timeline must accept scalar event values');
 assert.match(paint, /updateEventTimeline\(kick, snare, clap, tom, hihat, drop\)/, 'paint must publish clap to event timeline');
 assert.match(source, /lastAudioBpmSnapshotAt = -Infinity/, 'BPM storage heartbeat must be tracked separately');

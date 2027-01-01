@@ -7,7 +7,6 @@ import { registerOutputRouterRoutes22F } from "./output_router_routes_22f.js";
 import { registerArtNetSchedulerRoutes22P } from "./artnet_scheduler_routes_22p.js";
 import { registerMultiTransportRoutes22U } from "./multi_transport_routes_22u.js";
 import { registerMetaRoutes } from "./meta_routes.js";
-import { registerAuthRoutes } from "./auth_routes.js";
 import { registerAnimationLibraryRoutes } from "./animation_library_routes.js";
 import { registerHardwareStatsRoutes } from "./hardware_stats_routes.js";
 import { registerRuntimeProfileRoutes } from "./runtime_profile_routes.js";
@@ -38,7 +37,6 @@ export function registerMainRoutes(app, deps) {
     publicDir,
     animationLibraryFile,
     assetFolderAliases,
-    authController,
     canUseDebugApi,
     shutdownController,
     shutdown,
@@ -90,7 +88,6 @@ export function registerMainRoutes(app, deps) {
   });
   registerMetaRoutes(app, { publicDir, assetFolderAliases });
   registerAnimationLibraryRoutes(app, { publicDir, libraryFile: animationLibraryFile });
-  registerAuthRoutes(app, { authController });
   registerOpsRoutes(app, {
     canUseDebugApi,
     shutdown,

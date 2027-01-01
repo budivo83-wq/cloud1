@@ -10,8 +10,9 @@ window.__leddjAudioAnalysisLoaded = true;
 const uiStyle = document.createElement('style');
 uiStyle.textContent = '.layout{align-items:start}.main{min-width:0}.inspector{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.panel h2{align-items:center;min-height:22px}.bpm{display:flex;align-items:baseline;gap:9px;min-height:42px}.bpm strong{font-size:31px;line-height:1}.bpm .muted{font-size:11px;font-weight:400}.analysis-diagnostics strong{color:var(--text);float:right;font-weight:500}.detector-profile select{width:100%}@media(max-width:980px){.inspector{position:static;max-height:none}}';
 document.head.append(uiStyle);
+uiStyle.textContent += 'input[type="range"]{min-height:26px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}';
 document.body.classList.add('audio-dense-dashboard');
-uiStyle.textContent += '.audio-dense-dashboard .app{padding:10px;max-width:1600px}.audio-dense-dashboard .layout{grid-template-columns:150px minmax(0,1fr) 220px;gap:9px;margin-top:9px}.audio-dense-dashboard .rail,.audio-dense-dashboard .inspector,.audio-dense-dashboard .panel{border-radius:9px}.audio-dense-dashboard .rail,.audio-dense-dashboard .inspector,.audio-dense-dashboard .panel{padding:9px}.audio-dense-dashboard .headline{margin-bottom:8px}.audio-dense-dashboard .headline h1{font-size:20px}.audio-dense-dashboard .grid{gap:8px}.audio-dense-dashboard .chart{height:96px!important}.audio-dense-dashboard .spectrum{height:58px!important;padding:6px;gap:2px}.audio-dense-dashboard .stats{gap:4px;margin-top:6px}.audio-dense-dashboard .stat{padding:5px}.audio-dense-dashboard .stat strong{font-size:15px}.audio-dense-dashboard .meter{height:48px;margin-top:6px}.audio-dense-dashboard .lane{margin:5px 0;gap:6px}.audio-dense-dashboard .lane label small{font-size:9px}.audio-dense-dashboard .track{height:14px}.audio-dense-dashboard .audio-analysis-column{gap:8px}.audio-dense-dashboard .cycle-controls{padding:8px!important;margin-top:8px!important}.audio-dense-dashboard .cycle-controls>p{display:none}.audio-dense-dashboard .cycle-controls h2{margin-bottom:5px}.audio-dense-dashboard .cycle-controls [style*="font-size:34px"]{font-size:25px!important}.audio-dense-dashboard .cycle-controls .progress{margin:5px 0}.audio-dense-dashboard .structureSummary{font-size:10px}.audio-dense-dashboard .inspector .control{margin:9px 0}.audio-dense-dashboard .inspector h3{margin:6px 0 8px}.audio-dense-dashboard .rail h3{margin:2px 0 7px}.audio-dense-dashboard .rail section{margin-top:12px;padding-top:9px}.audio-dense-dashboard .rail button{margin:3px 0;padding:6px 8px}.audio-dense-dashboard .generator-unused{display:none}@media(max-height:850px) and (min-width:981px){.audio-dense-dashboard .headline p{display:none}.audio-dense-dashboard .headline h1{font-size:17px}.audio-dense-dashboard .headline{margin-bottom:5px}.audio-dense-dashboard .panel h2{font-size:11px}.audio-dense-dashboard .cycle-controls .muted{font-size:9px}.audio-dense-dashboard .cycle-controls button,.audio-dense-dashboard .cycle-controls select{padding:5px 7px}.audio-dense-dashboard .control{margin:6px 0!important}}';
+uiStyle.textContent += '.audio-dense-dashboard .app{padding:10px;max-width:1600px}.audio-dense-dashboard .layout{grid-template-columns:150px minmax(0,1fr) 220px;gap:9px;margin-top:9px}.audio-dense-dashboard .rail,.audio-dense-dashboard .inspector,.audio-dense-dashboard .panel{border-radius:9px}.audio-dense-dashboard .rail,.audio-dense-dashboard .inspector,.audio-dense-dashboard .panel{padding:9px}.audio-dense-dashboard .headline{margin-bottom:8px}.audio-dense-dashboard .headline h1{font-size:20px}.audio-dense-dashboard .grid{gap:8px}.audio-dense-dashboard .chart{height:96px!important}.audio-dense-dashboard .spectrum{height:58px!important;padding:6px;gap:2px}.audio-dense-dashboard .stats{gap:4px;margin-top:6px}.audio-dense-dashboard .stat{padding:5px}.audio-dense-dashboard .stat strong{font-size:15px}.audio-dense-dashboard .meter{height:48px;margin-top:6px}.audio-dense-dashboard .lane{margin:5px 0;gap:6px}.audio-dense-dashboard .lane label small{font-size:9px}.audio-dense-dashboard .track{height:14px}.audio-dense-dashboard .audio-analysis-column{gap:8px}.audio-dense-dashboard .cycle-controls{padding:8px!important;margin-top:8px!important}.audio-dense-dashboard .cycle-controls>p{display:none}.audio-dense-dashboard .cycle-controls h2{margin-bottom:5px}.audio-dense-dashboard .cycle-controls [style*="font-size:34px"]{font-size:25px!important}.audio-dense-dashboard .cycle-controls .progress{margin:5px 0}.audio-dense-dashboard .structureSummary{font-size:10px}.audio-dense-dashboard .inspector .control{margin:9px 0}.audio-dense-dashboard .inspector h3{margin:6px 0 8px}.audio-dense-dashboard .rail h3{margin:2px 0 7px}.audio-dense-dashboard .rail section{margin-top:12px;padding-top:9px}.audio-dense-dashboard .rail button{margin:3px 0;padding:6px 8px}@media(max-height:850px) and (min-width:981px){.audio-dense-dashboard .headline p{display:none}.audio-dense-dashboard .headline h1{font-size:17px}.audio-dense-dashboard .headline{margin-bottom:5px}.audio-dense-dashboard .panel h2{font-size:11px}.audio-dense-dashboard .cycle-controls .muted{font-size:9px}.audio-dense-dashboard .cycle-controls button,.audio-dense-dashboard .cycle-controls select{padding:5px 7px}.audio-dense-dashboard .control{margin:6px 0!important}}';
 uiStyle.textContent += '.audio-workspace-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-left:8px}.audio-workspace-nav button{padding:6px 9px;font-size:10px;border-radius:7px}.audio-workspace-nav button.active{border-color:var(--cyan);color:var(--cyan);background:#193346}';
 uiStyle.textContent += 'body.audio-ui-hidden>*{visibility:hidden}body.audio-ui-hidden{background:#080e18}';
 
@@ -19,11 +20,10 @@ uiStyle.textContent += 'body.audio-ui-hidden>*{visibility:hidden}body.audio-ui-h
 // conditional menu made the popup and direct page look like different apps.
 const audioWindowMode = new URLSearchParams(location.search).get('audioWindow') === '1';
 const actions = document.querySelector('.actions');
-actions?.querySelector('button[onclick*="generator.html"]')?.remove();
 const mainNavigation = document.createElement('nav');
 mainNavigation.className = 'audio-workspace-nav';
 mainNavigation.setAttribute('aria-label', 'Workspace');
-mainNavigation.innerHTML = '<button type="button" data-main-view="index.html">Performance</button><button type="button" data-main-view="generator.html">Generator</button><button type="button" data-main-view="animations.html">Gallery</button><button type="button" data-main-view="mapping.html">Mapping</button><button type="button" data-main-view="settings.html">Settings</button><button type="button" data-main-view="audio-analysis.html" class="active">Audio Analysis</button>' + (audioWindowMode ? '<button type="button" data-close-audio>Hide audio</button>' : '');
+mainNavigation.innerHTML = '<button type="button" data-main-view="index.html">Performance</button><button type="button" data-main-view="animations.html">Gallery</button><button type="button" data-main-view="mapping.html">Mapping</button><button type="button" data-main-view="settings.html">Settings</button><button type="button" data-main-view="audio-analysis.html" class="active">Audio Analysis</button>' + (audioWindowMode ? '<button type="button" data-close-audio>Hide audio</button>' : '');
 actions?.append(mainNavigation);
 mainNavigation.querySelectorAll('[data-main-view]').forEach((button) => button.addEventListener('click', () => {
   const view = button.dataset.mainView;
@@ -44,6 +44,64 @@ window.addEventListener('message', (event) => {
 function isAudioUiVisible() {
   return !document.hidden && !document.body.classList.contains('audio-ui-hidden');
 }
+
+let audioClockNode = null;
+let audioClockActive = false;
+let lastAudioClockPaintAt = -Infinity;
+let audioClockModulePromise = null;
+
+async function startAudioClock() {
+  if (!audioContext?.audioWorklet || typeof AudioWorkletNode !== 'function' || !inputFilterNode || !silentOutputNode) return false;
+  try {
+    audioClockModulePromise ||= audioContext.audioWorklet.addModule(new URL('./runtime/audio_analysis_worklet.js', import.meta.url).href);
+    await audioClockModulePromise;
+    const node = new AudioWorkletNode(audioContext, 'led-dj-audio-analysis-clock', {
+      numberOfInputs: 1,
+      numberOfOutputs: 1,
+      outputChannelCount: [1]
+    });
+    node.port.onmessage = (event) => {
+      if (!audioClockActive || !analyser || audioContext?.state === 'closed') return;
+      const now = performance.now();
+      if (now - lastAudioClockPaintAt < 24) return;
+      lastAudioClockPaintAt = now;
+      try { paint(now); } catch (error) { console.warn('[audio-analysis] audio clock tick failed', error); }
+    };
+    inputFilterNode.connect(node);
+    node.connect(silentOutputNode);
+    audioClockNode = node;
+    audioClockActive = true;
+    return true;
+  } catch (error) {
+    audioClockActive = false;
+    audioClockModulePromise = null;
+    audioClockNode = null;
+    console.warn('[audio-analysis] AudioWorklet clock unavailable; using timer fallback', error);
+    return false;
+  }
+}
+
+function stopAudioClock() {
+  audioClockActive = false;
+  lastAudioClockPaintAt = -Infinity;
+  audioClockModulePromise = null;
+  try { audioClockNode?.port.close?.(); } catch {}
+  try { audioClockNode?.disconnect?.(); } catch {}
+  audioClockNode = null;
+}
+
+async function resumeAudioContextIfNeeded() {
+  if (!analyser || !audioContext || audioContext.state === 'closed') return;
+  if (audioContext.state !== 'running') {
+    try { await audioContext.resume(); } catch (error) { console.warn('[audio-analysis] audio context resume failed', error); }
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!analyser) return;
+  void resumeAudioContextIfNeeded();
+  if (!audioClockActive && audioContext?.state !== 'closed') analysisScheduler.start();
+});
 
 const bpmNode = $('bpm');
 if (bpmNode) bpmNode.innerHTML = '<strong data-bpm-number>—</strong><span class="muted" data-bpm-label>BPM · waiting</span>';
@@ -126,18 +184,63 @@ diagnosticsPanel.append(recordingControls);
 const qualityControl = document.createElement('label');
 qualityControl.className = 'muted';
 qualityControl.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px';
-qualityControl.innerHTML = 'Analysis quality <select id="analysisQuality"><option value="2048">Low latency · 2048</option><option value="4096" selected>Balanced · 4096</option><option value="8192">Detail · 8192</option></select>';
+qualityControl.innerHTML = 'Analysis quality <select id="analysisQuality"><option value="auto" selected>Auto · 2048/4096</option><option value="2048">Low latency · 2048</option><option value="4096">Balanced · 4096</option><option value="8192">Detail · 8192</option></select>';
 diagnosticsPanel.append(qualityControl);
 const analysisQualityNode = qualityControl.querySelector('#analysisQuality');
 let analysisFftSize = 4096;
-analysisQualityNode.addEventListener('change', () => {
-  analysisFftSize = Number(analysisQualityNode.value) || 4096;
-  if (!analyser) return;
-  analyser.fftSize = analysisFftSize;
+let analysisQualityMode = 'auto';
+let analysisCostEma = 0;
+let analysisCostSamples = 0;
+let analysisCostHighFrames = 0;
+let analysisCostLowFrames = 0;
+let analysisLastFftChangeAt = -Infinity;
+let spectrumWarmupFrames = 1;
+
+function applyAnalysisFftSize(nextSize, reason = 'manual') {
+  const allowed = new Set([2048, 4096, 8192]);
+  const next = allowed.has(Number(nextSize)) ? Number(nextSize) : 4096;
+  const changed = analysisFftSize !== next || (analyser && analyser.fftSize !== next);
+  analysisFftSize = next;
+  if (!changed || !analyser) return false;
+  analyser.fftSize = next;
   timeData = new Float32Array(analyser.fftSize);
   frequencyData = new Uint8Array(analyser.frequencyBinCount);
   previousSpectrum = new Float32Array(analyser.frequencyBinCount);
+  spectralWhiteningBaseline = null;
+  whitenedSpectrum = null;
+  spectrumWarmupFrames = 1;
+  bandRangeSampleRate = 0;
+  bandRangeLength = 0;
   rebuildSpectrumBinIndexes();
+  analysisLastFftChangeAt = performance.now();
+  analysisCostHighFrames = 0;
+  analysisCostLowFrames = 0;
+  qualityControl.title = `FFT ${next} · ${reason}`;
+  return true;
+}
+
+function updateAdaptiveAnalysisQuality(now, analysisCost) {
+  const cost = Number(analysisCost);
+  if (!Number.isFinite(cost) || cost < 0) return;
+  analysisCostSamples += 1;
+  analysisCostEma = analysisCostSamples === 1 ? cost : smooth(analysisCostEma, cost, 0.08);
+  if (analysisQualityMode !== 'auto' || !analyser) return;
+  if (now - analysisLastFftChangeAt < 5000) return;
+  if (analysisFftSize >= 4096) {
+    analysisCostHighFrames = analysisCostEma > 7.5 ? analysisCostHighFrames + 1 : 0;
+    analysisCostLowFrames = 0;
+    if (analysisCostHighFrames >= 45) applyAnalysisFftSize(2048, 'auto-load-shed');
+  } else {
+    analysisCostLowFrames = analysisCostEma < 3.2 ? analysisCostLowFrames + 1 : 0;
+    analysisCostHighFrames = 0;
+    if (analysisCostLowFrames >= 150) applyAnalysisFftSize(4096, 'auto-detail');
+  }
+}
+
+analysisQualityNode.addEventListener('change', () => {
+  const selected = analysisQualityNode.value;
+  analysisQualityMode = selected === 'auto' ? 'auto' : 'manual';
+  applyAnalysisFftSize(selected === 'auto' ? (analysisFftSize === 8192 ? 4096 : analysisFftSize) : selected, 'user');
 });
 const calibrationStoragePrefix = 'leddj.audioCalibration.v1:';
 function calibrationStorageKey() {
@@ -328,7 +431,7 @@ const audioProfile = {
   release: 180,
   strobeSafe: true,
   mappings: {
-    energy: 'Generator energy',
+    energy: 'Master intensity',
     motion: 'Layer motion',
     brightness: 'Palette brightness',
     pulse: 'Beat pulse',
@@ -354,7 +457,7 @@ profileSelect?.parentElement?.append(replayButton, replayInput);
 const mappingPanel = document.createElement('section');
 mappingPanel.className = 'panel';
 mappingPanel.style.marginTop = '12px';
-mappingPanel.innerHTML = '<h2>Mapping editor <span>analysis → Generator</span></h2><div class="mapping-grid"></div><p class="muted">Změny mapování platí ihned. Do generátoru se přenášejí při zapnutém Audio mapping preview. Save profile uloží nastavení pro příští spuštění.</p>';
+mappingPanel.innerHTML = '<h2>Mapping editor <span>analysis → output</span></h2><div class="mapping-grid"></div><p class="muted">Změny mapování platí ihned do vrstev a výstupu. Save profile uloží nastavení pro příští spuštění.</p>';
 document.querySelector('.main')?.append(mappingPanel);
 const mappingGrid = mappingPanel.querySelector('.mapping-grid');
 // Audio analysis is intended to drive the visual preview when this page is
@@ -364,9 +467,41 @@ let audioBridgeEnabled = true;
 let audioBridgeMaxOutput = 0.85;
 let testPulseUntil = 0;
 const audioBridgeChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('leddj-audio-analysis-v1') : null;
+let audioSyncSocket = null;
+let audioSyncReconnectTimer = 0;
+function connectAudioSyncSocket() {
+  if (typeof WebSocket !== 'function' || audioSyncSocket
+    && (audioSyncSocket.readyState === WebSocket.OPEN || audioSyncSocket.readyState === WebSocket.CONNECTING)) return;
+  try {
+    const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+    const socket = new WebSocket(`${protocol}://${location.host}`);
+    audioSyncSocket = socket;
+    socket.addEventListener('close', () => {
+      if (audioSyncSocket !== socket) return;
+      audioSyncSocket = null;
+      if (!audioSyncReconnectTimer) {
+        audioSyncReconnectTimer = window.setTimeout(() => {
+          audioSyncReconnectTimer = 0;
+          connectAudioSyncSocket();
+        }, 1200);
+      }
+    });
+    socket.addEventListener('error', () => { try { socket.close(); } catch {} });
+  } catch {
+    audioSyncSocket = null;
+  }
+}
+function sendAudioSync(payload) {
+  if (!audioSyncSocket || audioSyncSocket.readyState !== WebSocket.OPEN) {
+    connectAudioSyncSocket();
+    return;
+  }
+  try { audioSyncSocket.send(JSON.stringify({ type: 'audio-analysis', payload })); } catch {}
+}
+connectAudioSyncSocket();
 const bridgePanel = document.createElement('div');
 bridgePanel.style.cssText = 'margin-top:12px;padding-top:10px;border-top:1px solid var(--line)';
-bridgePanel.innerHTML = '<label class="check"><input type="checkbox" id="audioBridgeEnabled"> Audio mapping preview</label><div class="control"><div><span>Preview output limiter</span><output id="audioBridgeMaxOutputValue">85%</output></div><input id="audioBridgeMaxOutput" type="range" min="10" max="100" value="85"></div><button id="audioBridgeTest">Test mapping pulse</button><p class="muted">Posílá mapované hodnoty do Generatoru. LED výstup zůstává pod jeho vlastní kontrolou.</p>';
+bridgePanel.innerHTML = '<label class="check"><input type="checkbox" id="audioBridgeEnabled"> Audio mapping preview</label><div class="control"><div><span>Preview output limiter</span><output id="audioBridgeMaxOutputValue">85%</output></div><input id="audioBridgeMaxOutput" type="range" min="10" max="100" value="85"></div><button id="audioBridgeTest">Test mapping pulse</button><p class="muted">Posílá mapované hodnoty do Performance preview.</p>';
 mappingPanel.append(bridgePanel);
 const audioBridgeToggle = bridgePanel.querySelector('#audioBridgeEnabled');
 audioBridgeToggle.checked = audioBridgeEnabled;
@@ -457,7 +592,7 @@ document.querySelectorAll('.rail > button').forEach((button) => {
   if (!target) return;
   button.addEventListener('click', () => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 });
-const mappingTargets = ['None', 'Generator energy', 'Layer motion', 'Palette brightness', 'Beat pulse', 'Flash intensity', 'Scene transition', 'Master intensity'];
+const mappingTargets = ['None', 'Layer motion', 'Palette brightness', 'Beat pulse', 'Flash intensity', 'Scene transition', 'Master intensity'];
 const mappingSettings = {};
 const mappingCurves = ['linear', 'smoothstep', 'exponential', 'pulse'];
 Object.keys(audioProfile.mappings).forEach((signal) => {
@@ -483,10 +618,10 @@ const mappingPresetNode = mappingPresetBar.querySelector('#mappingPreset');
 mappingPresetNode.append(new Option('Vlastní mapování', 'custom'));
 mappingPresetNode.querySelector('[value="custom"]').disabled = true;
 const mappingPresets = {
-  beat: { energy: 'Generator energy', motion: 'Layer motion', brightness: 'Palette brightness', pulse: 'Beat pulse', kick: 'Flash intensity', drop: 'Scene transition' },
-  ambient: { energy: 'Generator energy', motion: 'Layer motion', brightness: 'Palette brightness', pulse: 'None', kick: 'None', drop: 'None' },
+  beat: { energy: 'Master intensity', motion: 'Layer motion', brightness: 'Palette brightness', pulse: 'Beat pulse', kick: 'Flash intensity', drop: 'Scene transition' },
+  ambient: { energy: 'Master intensity', motion: 'Layer motion', brightness: 'Palette brightness', pulse: 'None', kick: 'None', drop: 'None' },
   wall: { energy: 'Master intensity', motion: 'Layer motion', brightness: 'Palette brightness', pulse: 'Beat pulse', kick: 'Flash intensity', drop: 'Scene transition' },
-  minimal: { energy: 'Generator energy', motion: 'None', brightness: 'Palette brightness', pulse: 'None', kick: 'None', drop: 'None' }
+  minimal: { energy: 'Master intensity', motion: 'None', brightness: 'Palette brightness', pulse: 'None', kick: 'None', drop: 'None' }
 };
 function syncMappingControls() {
   mappingPanel.querySelectorAll('[data-mapping-signal]').forEach((select) => {
@@ -621,20 +756,30 @@ let previousSpectrum = null;
 let previousTransientSpectrum = null;
 let spectralWhiteningBaseline = null;
 let whitenedSpectrum = null;
+const spectrumFrameMetrics = {
+  sub: 0, low: 0, lowMid: 0, mid: 0, highMid: 0, high: 0,
+  subFlux: 0, lowMidFlux: 0, highMidFlux: 0, flux: 0, centroid: 0,
+  whitenedSub: 0, whitenedHighMid: 0, zeroCrossingRate: 0
+};
 const analysisScheduler = createAudioAnalysisScheduler({
   tick: paint,
   intervalMs: 1000 / 30,
-  onError(error) {
-    console.warn('[audio-analysis] analysis tick failed', error);
-    stopAudioAnalysis().then(() => {
-      status.textContent = 'AUDIO ERROR · RESTART MICROPHONE';
-      startButton.title = String(error?.message || error);
-    }).catch(cleanupError => console.warn('[audio-analysis] cleanup failed', cleanupError));
+  onError(error, info = {}) {
+    const consecutive = Number(info.consecutiveErrors || 1);
+    console.warn('[audio-analysis] analysis tick recovered', error);
+    status.textContent = consecutive >= 8 ? 'AUDIO ERROR · RECOVERING' : 'MICROPHONE · RECOVERING';
+    startButton.title = String(error?.message || error);
+    if (consecutive >= 8) {
+      stopAudioAnalysis().then(() => {
+        status.textContent = 'AUDIO ERROR · RESTART MICROPHONE';
+      }).catch(cleanupError => console.warn('[audio-analysis] cleanup failed', cleanupError));
+    }
   }
 });
 let audioStartBusy = false;
 let lastBeatAt = 0;
 let beatPeriodMs = 0;
+let tempoLockedBpm = 0;
 let beatTimes = [];
 let tempoConfidence = 0;
 let phraseBeat = 0;
@@ -654,6 +799,7 @@ let lastEnergy = 0;
 let quietSince = 0;
 let breakdownActive = false;
 let downbeatConfidence = 0;
+let beatTrackerConfidence = 0;
 let lowFluxFloor = 0.002;
 let midFluxFloor = 0.002;
 let highFluxFloor = 0.002;
@@ -681,6 +827,13 @@ let tempoAuto = true;
 let manualBpm = 120;
 const tapTempoTimes = [];
 let beatPhaseOffsetMs = 0;
+const TEMPO_MIN_BPM = 50;
+const TEMPO_MAX_BPM = 220;
+let tempoLockState = 'SEARCHING';
+let tempoStableCount = 0;
+let tempoRelockCount = 0;
+let tempoLastGoodAt = 0;
+let tempoPhaseErrorMs = 0;
 const tempoCandidateHistory = [];
 const tempoEnvelopeHistory = [];
 const tempoEnvelopeTimeHistory = [];
@@ -696,6 +849,11 @@ let phraseBoundaryConfidence = 0;
 const previousBandEnergy = { sub: 0, lowMid: 0, mid: 0, highMid: 0 };
 const onsetHistory = [];
 const displaySignals = { kick: 0, snare: 0, clap: 0, tom: 0, hihat: 0, vocal: 0, drop: 0 };
+
+function getAuthoritativeTempoPeriodMs() {
+  if (tempoLockedBpm > 0) return 60000 / tempoLockedBpm;
+  return tempoLockState === 'LOCKED' && beatPeriodMs > 0 ? beatPeriodMs : 0;
+}
 
 const beat128Panel = document.createElement('section');
 beat128Panel.className = 'cycle-controls';
@@ -732,8 +890,29 @@ tempoControls.innerHTML = '<label class="check" style="margin:0"><input id="temp
 beat128Panel.append(tempoControls);
 const tempoAutoNode = tempoControls.querySelector('#tempoAuto');
 const manualBpmNode = tempoControls.querySelector('#manualBpm');
-tempoAutoNode.addEventListener('change', () => { tempoAuto = tempoAutoNode.checked; if (!tempoAuto) beatPeriodMs = 60000 / manualBpm; });
-manualBpmNode.addEventListener('change', () => { manualBpm = Math.max(40, Math.min(240, Number(manualBpmNode.value) || 120)); if (!tempoAuto) beatPeriodMs = 60000 / manualBpm; });
+tempoAutoNode.addEventListener('change', () => {
+  tempoAuto = tempoAutoNode.checked;
+  if (!tempoAuto) {
+    beatPeriodMs = 60000 / manualBpm;
+    tempoLockedBpm = manualBpm;
+    tempoConfidence = 1;
+    tempoLockState = 'LOCKED';
+    tempoStableCount = 3;
+  } else {
+    tempoLockState = 'SEARCHING';
+    tempoStableCount = 0;
+    tempoRelockCount = 0;
+  }
+});
+manualBpmNode.addEventListener('change', () => {
+  manualBpm = Math.max(TEMPO_MIN_BPM, Math.min(TEMPO_MAX_BPM, Number(manualBpmNode.value) || 120));
+  if (!tempoAuto) {
+    beatPeriodMs = 60000 / manualBpm;
+    tempoLockedBpm = manualBpm;
+    tempoConfidence = 1;
+    tempoLockState = 'LOCKED';
+  }
+});
 tempoControls.querySelector('#tapTempo').addEventListener('click', () => {
   const now = performance.now();
   tapTempoTimes.push(now);
@@ -741,12 +920,15 @@ tempoControls.querySelector('#tapTempo').addEventListener('click', () => {
   if (tapTempoTimes.length >= 2) {
     const intervals = tapTempoTimes.slice(1).map((time, index) => time - tapTempoTimes[index]);
     const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
-    manualBpm = Math.max(40, Math.min(240, 60000 / average));
+    manualBpm = Math.max(TEMPO_MIN_BPM, Math.min(TEMPO_MAX_BPM, 60000 / average));
     manualBpmNode.value = manualBpm.toFixed(1);
     tempoAuto = false;
     tempoAutoNode.checked = false;
     beatPeriodMs = 60000 / manualBpm;
+    tempoLockedBpm = manualBpm;
     tempoConfidence = 1;
+    tempoLockState = 'LOCKED';
+    tempoStableCount = 3;
   }
 });
 const phaseControls = document.createElement('div');
@@ -916,8 +1098,15 @@ function setBeatOne(now = performance.now(), confidence = 1, reason = 'manual') 
   cycleBeat = 1;
   beatInBar = 1;
   bar32 = 1;
+  phraseBeat = 0;
+  phraseLockCandidateBars = 0;
+  phraseLockConfirmed = false;
+  phraseBoundaryConfidence = 0;
   lastBeatAt = now;
   downbeatConfidence = confidence;
+  tempoLockState = reason === 'manual' ? 'LOCKED' : tempoLockState;
+  if (reason === 'manual') tempoStableCount = Math.max(3, tempoStableCount);
+  tempoPhaseErrorMs = 0;
   breakdownActive = false;
   $('cycleState').textContent = reason === 'drop' ? 'RE-ANCHORED AFTER DROP' : 'LOCKED · BEAT 1';
   renderBeat128({ beat: cycleBeat, bar: bar32, beatInBar, confidence: downbeatConfidence });
@@ -927,28 +1116,32 @@ function advanceBeat(now, confidence = 0.5, updateTempo = true, downbeat = false
   if (downbeat || cycleBeat === 0) { setBeatOne(now, confidence, downbeat ? 'drop' : 'auto'); return; }
   if (updateTempo && tempoAuto && lastBeatAt > 0) {
     const interval = now - lastBeatAt;
-    if (interval > 300 && interval < 1500) {
+    if (interval > 250 && interval < 1800) {
       beatTimes.push(interval);
       if (beatTimes.length > 8) beatTimes.shift();
-      const normalizedInterval = interval < 350 ? interval * 2 : (interval > 900 ? interval / 2 : interval);
-      const candidateBpm = Math.round(60000 / normalizedInterval * 10) / 10;
-      tempoCandidateHistory.push(candidateBpm);
-      if (tempoCandidateHistory.length > 20) tempoCandidateHistory.shift();
-      const candidateCounts = new Map();
-      tempoCandidateHistory.forEach((candidate) => {
-        const rounded = Math.round(candidate);
-        candidateCounts.set(rounded, (candidateCounts.get(rounded) || 0) + 1);
-      });
-      const candidates = [...candidateCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([bpm]) => `${bpm} BPM`);
-      if (isAudioUiVisible()) tempoCandidatesSummary.textContent = `Tempo candidates · ${candidates.join(' · ') || 'waiting'}`;
-      const sorted = [...beatTimes, normalizedInterval].filter((value) => value >= 350 && value <= 900).sort((a, b) => a - b);
-      const median = sorted[Math.floor(sorted.length / 2)];
-      const deviations = sorted.map((value) => Math.abs(value - median)).sort((a, b) => a - b);
-      const mad = deviations[Math.floor(deviations.length / 2)] || 0;
-       const consistent = !beatPeriodMs || Math.abs(normalizedInterval - beatPeriodMs) < beatPeriodMs * 0.12;
-      if (consistent) {
-         beatPeriodMs = smooth(beatPeriodMs || median, median, 0.06);
-        tempoConfidence = smooth(tempoConfidence, clamp01(1 - mad / Math.max(1, median * 0.22)), 0.2);
+      const normalizedInterval = normalizeTempoInterval(interval);
+      if (normalizedInterval) {
+        const candidateBpm = Math.round(60000 / normalizedInterval * 10) / 10;
+        tempoCandidateHistory.push(candidateBpm);
+        if (tempoCandidateHistory.length > 20) tempoCandidateHistory.shift();
+        const candidateCounts = new Map();
+        tempoCandidateHistory.forEach((candidate) => {
+          const rounded = Math.round(candidate);
+          candidateCounts.set(rounded, (candidateCounts.get(rounded) || 0) + 1);
+        });
+        const candidates = [...candidateCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([bpm]) => `${bpm} BPM`);
+        if (isAudioUiVisible()) tempoCandidatesSummary.textContent = `Tempo candidates · ${candidates.join(' · ') || 'waiting'}`;
+        const normalizedIntervals = beatTimes.map(normalizeTempoInterval).filter(Boolean);
+        normalizedIntervals.push(normalizedInterval);
+        const sorted = normalizedIntervals.sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)];
+        const deviations = sorted.map((value) => Math.abs(value - median)).sort((a, b) => a - b);
+        const mad = deviations[Math.floor(deviations.length / 2)] || 0;
+        const consistent = !beatPeriodMs || Math.abs(normalizedInterval - beatPeriodMs) < beatPeriodMs * 0.12;
+        if (consistent) {
+          beatPeriodMs = smooth(beatPeriodMs || median, median, 0.06);
+          tempoConfidence = smooth(tempoConfidence, clamp01(1 - mad / Math.max(1, median * 0.22)), 0.2);
+        }
       }
     }
   }
@@ -956,6 +1149,7 @@ function advanceBeat(now, confidence = 0.5, updateTempo = true, downbeat = false
   cycleBeat = cycleBeat >= cycleLength ? 1 : cycleBeat + 1;
   beatInBar = beatInBar >= 4 ? 1 : beatInBar + 1;
   if (beatInBar === 1) bar32 = bar32 >= cycleLength / 4 ? 1 : bar32 + 1;
+  phraseBeat = (cycleBeat - 1) % 16;
   downbeatConfidence = smooth(downbeatConfidence, confidence, 0.25);
   renderBeat128({ beat: cycleBeat, bar: bar32, beatInBar, confidence: downbeatConfidence });
 }
@@ -1065,44 +1259,84 @@ function ensureBandRanges() {
   bandRanges.vocal = makeRange(300, 3000, 1);
 }
 
-function bandEnergy(range) {
-  const low = range[0];
-  const high = range[1];
-  let sum = 0;
-  for (let i = low; i <= high; i += 1) sum += frequencyData[i] / 255;
-  return sum / Math.max(1, high - low + 1);
-}
-
-function bandFlux(range) {
-  const low = range[0];
-  const high = range[1];
-  let flux = 0;
-  for (let i = low; i <= high; i += 1) flux += Math.max(0, frequencyData[i] / 255 - (previousSpectrum?.[i] || 0));
-  return flux / Math.max(1, high - low + 1);
-}
-
-function updateSpectralWhitening() {
-  if (!frequencyData) return;
+// Keep the realtime FFT path allocation-free and avoid reading the same
+// analyser buffer in separate full-spectrum passes. This combines whitening,
+// centroid, positive spectral flux and all six energy bands. The previous
+// spectrum is updated only after its delta has been consumed.
+function computeSpectrumFrameMetrics() {
+  if (!frequencyData || !previousSpectrum) return spectrumFrameMetrics;
   if (!spectralWhiteningBaseline || spectralWhiteningBaseline.length !== frequencyData.length) {
     spectralWhiteningBaseline = new Float32Array(frequencyData.length);
     whitenedSpectrum = new Float32Array(frequencyData.length);
   }
-  for (let i = 1; i < frequencyData.length; i += 1) {
+  let subSum = 0;
+  let lowSum = 0;
+  let lowMidSum = 0;
+  let midSum = 0;
+  let highMidSum = 0;
+  let highSum = 0;
+  let subFlux = 0;
+  let lowMidFlux = 0;
+  let highMidFlux = 0;
+  let whitenedSubSum = 0;
+  let whitenedHighMidSum = 0;
+  let totalFlux = 0;
+  let weighted = 0;
+  let total = 0;
+  const subRange = bandRanges.sub;
+  const lowRange = bandRanges.low;
+  const lowMidRange = bandRanges.lowMid;
+  const midRange = bandRanges.mid;
+  const highMidRange = bandRanges.highMid;
+  const highRange = bandRanges.high;
+  const subFluxRange = bandRanges.subFlux;
+  const lowMidFluxRange = bandRanges.lowMidFlux;
+  const highMidFluxRange = bandRanges.highMidFlux;
+  const warmup = spectrumWarmupFrames > 0;
+  for (let i = 0; i < frequencyData.length; i += 1) {
     const current = frequencyData[i] / 255;
-    const previous = spectralWhiteningBaseline[i];
-    const baseline = previous > 0 ? smooth(previous, current, current < previous ? 0.08 : 0.012) : current;
-    spectralWhiteningBaseline[i] = baseline;
-    whitenedSpectrum[i] = clamp01((current - baseline) / Math.max(0.035, baseline) * 0.7);
-  }
-}
+    const previous = warmup ? current : (previousSpectrum[i] || 0);
+    const positiveFlux = Math.max(0, current - previous);
+    totalFlux += positiveFlux;
+    const frequency = spectrumFrequencyScale?.[i] ?? (i / Math.max(1, frequencyData.length) * (audioContext.sampleRate / 2));
+    weighted += frequency * current;
+    total += current;
 
-function whitenedBandEnergy(range) {
-  if (!whitenedSpectrum) return 0;
-  const low = range[0];
-  const high = Math.min(range[1], whitenedSpectrum.length - 1);
-  let sum = 0;
-  for (let i = low; i <= high; i += 1) sum += whitenedSpectrum[i];
-  return sum / Math.max(1, high - low + 1);
+    const baselinePrevious = spectralWhiteningBaseline[i];
+    const baseline = baselinePrevious > 0 ? smooth(baselinePrevious, current, current < baselinePrevious ? 0.08 : 0.012) : current;
+    spectralWhiteningBaseline[i] = baseline;
+    const whitened = clamp01((current - baseline) / Math.max(0.035, baseline) * 0.7);
+    whitenedSpectrum[i] = whitened;
+
+    if (i >= subRange[0] && i <= subRange[1]) subSum += current;
+    if (i >= lowRange[0] && i <= lowRange[1]) lowSum += current;
+    if (i >= lowMidRange[0] && i <= lowMidRange[1]) lowMidSum += current;
+    if (i >= midRange[0] && i <= midRange[1]) midSum += current;
+    if (i >= highMidRange[0] && i <= highMidRange[1]) highMidSum += current;
+    if (i >= highRange[0] && i <= highRange[1]) highSum += current;
+    if (i >= subFluxRange[0] && i <= subFluxRange[1]) subFlux += positiveFlux;
+    if (i >= lowMidFluxRange[0] && i <= lowMidFluxRange[1]) lowMidFlux += positiveFlux;
+    if (i >= highMidFluxRange[0] && i <= highMidFluxRange[1]) highMidFlux += positiveFlux;
+    if (i >= subRange[0] && i <= subRange[1]) whitenedSubSum += whitened;
+    if (i >= highMidRange[0] && i <= highMidRange[1]) whitenedHighMidSum += whitened;
+    previousSpectrum[i] = current;
+  }
+  if (spectrumWarmupFrames > 0) spectrumWarmupFrames -= 1;
+  const average = (sum, range) => sum / Math.max(1, range[1] - range[0] + 1);
+  spectrumFrameMetrics.sub = average(subSum, subRange);
+  spectrumFrameMetrics.low = average(lowSum, lowRange);
+  spectrumFrameMetrics.lowMid = average(lowMidSum, lowMidRange);
+  spectrumFrameMetrics.mid = average(midSum, midRange);
+  spectrumFrameMetrics.highMid = average(highMidSum, highMidRange);
+  spectrumFrameMetrics.high = average(highSum, highRange);
+  spectrumFrameMetrics.subFlux = average(subFlux, subFluxRange);
+  spectrumFrameMetrics.lowMidFlux = average(lowMidFlux, lowMidFluxRange);
+  spectrumFrameMetrics.highMidFlux = average(highMidFlux, highMidFluxRange);
+  spectrumFrameMetrics.whitenedSub = average(whitenedSubSum, subRange);
+  spectrumFrameMetrics.whitenedHighMid = average(whitenedHighMidSum, highMidRange);
+  spectrumFrameMetrics.flux = clamp01(totalFlux / Math.max(1, frequencyData.length) * 8);
+  spectrumFrameMetrics.centroid = total > 0 ? weighted / total : 0;
+  return spectrumFrameMetrics;
 }
 
 function bandFlatness(range) {
@@ -1121,23 +1355,6 @@ function bandFlatness(range) {
   return Math.exp(logSum / count) / (arithmeticSum / count);
 }
 
-function spectralFeatures() {
-  let weighted = 0;
-  let total = 0;
-  for (let i = 1; i < frequencyData.length; i += 1) {
-    const magnitude = frequencyData[i] / 255;
-    const frequency = spectrumFrequencyScale?.[i] ?? (i / frequencyData.length * (audioContext.sampleRate / 2));
-    weighted += frequency * magnitude;
-    total += magnitude;
-  }
-  let crossings = 0;
-  for (let i = 1; i < timeData.length; i += 1) if ((timeData[i - 1] < 0) !== (timeData[i] < 0)) crossings += 1;
-  return {
-    centroid: total > 0 ? weighted / total : 0,
-    zeroCrossingRate: crossings / Math.max(1, timeData.length - 1)
-  };
-}
-
 function updateAutocorrelationTempo(now, onset) {
   tempoEnvelopeHistory.push(clamp01(onset));
   tempoEnvelopeTimeHistory.push(now);
@@ -1145,43 +1362,122 @@ function updateAutocorrelationTempo(now, onset) {
   if (tempoEnvelopeTimeHistory.length > 240) tempoEnvelopeTimeHistory.shift();
   if (!tempoAuto || tempoEnvelopeHistory.length < 60 || now - lastAutocorrelationAt < 500) return;
   lastAutocorrelationAt = now;
+  const markTempoMiss = () => {
+    autocorrelationConfidence = smooth(autocorrelationConfidence, 0, 0.08);
+    tempoConfidence = smooth(tempoConfidence, autocorrelationConfidence, 0.12);
+    if (tempoLastGoodAt > 0 && now - tempoLastGoodAt > 1800) {
+      tempoLockState = 'LOST';
+      tempoStableCount = 0;
+      tempoRelockCount = 0;
+    }
+  };
   let bestLag = 0;
   let bestScore = 0;
   const lagScores = [];
   const lagPeriods = [];
-  const minLag = 10;
-  const maxLag = Math.min(36, Math.floor(tempoEnvelopeHistory.length / 3));
-  for (let lag = minLag; lag <= maxLag; lag += 1) {
-    let score = 0;
-    let energy = 0;
-    let timeDelta = 0;
-    let timeCount = 0;
-    for (let i = lag; i < tempoEnvelopeHistory.length; i += 1) {
-      const current = tempoEnvelopeHistory[i];
-      const delayed = tempoEnvelopeHistory[i - lag];
-      score += current * delayed;
-      energy += current * current;
-      const delta = tempoEnvelopeTimeHistory[i] - tempoEnvelopeTimeHistory[i - lag];
-      if (Number.isFinite(delta) && delta > 0) { timeDelta += delta; timeCount += 1; }
-    }
-    const normalizedScore = energy > 0.001 ? score / energy : 0;
-    lagScores[lag] = normalizedScore;
-    lagPeriods[lag] = timeCount ? timeDelta / timeCount : 0;
-    if (normalizedScore > bestScore) { bestScore = normalizedScore; bestLag = lag; }
+  const sampleDeltas = [];
+  // Use the recent scheduler cadence. Including the first few startup frames
+  // can bias the tempo for several seconds when the browser timer warms up.
+  const recentTimeStart = Math.max(1, tempoEnvelopeTimeHistory.length - 72);
+  for (let index = recentTimeStart; index < tempoEnvelopeTimeHistory.length; index += 1) {
+    const delta = tempoEnvelopeTimeHistory[index] - tempoEnvelopeTimeHistory[index - 1];
+    if (Number.isFinite(delta) && delta > 0) sampleDeltas.push(delta);
   }
-  if (!bestLag || bestScore < 0.12) return;
+  const sortedDeltas = sampleDeltas.sort((a, b) => a - b);
+  const sampleMs = sortedDeltas[Math.floor(sortedDeltas.length / 2)] || (1000 / 30);
+  const minPeriodMs = 60000 / TEMPO_MAX_BPM;
+  const maxPeriodMs = 60000 / TEMPO_MIN_BPM;
+  const minLag = Math.max(6, Math.floor(minPeriodMs / sampleMs * 0.84));
+  const maxLag = Math.min(60, Math.floor(tempoEnvelopeHistory.length / 3), Math.ceil(maxPeriodMs / sampleMs * 1.12));
+  if (maxLag <= minLag + 2) { markTempoMiss(); return; }
+
+  // Use centered, two-sided normalized correlation. The old score divided only
+  // by the current-window energy, which favored short repeating high-frequency
+  // transients and made the selected lag depend on input level.
+  let envelopeMean = 0;
+  for (const value of tempoEnvelopeHistory) envelopeMean += value;
+  envelopeMean /= Math.max(1, tempoEnvelopeHistory.length);
+  const correlationAt = (lag) => {
+    let cross = 0;
+    let leftEnergy = 0;
+    let rightEnergy = 0;
+    const timeDeltas = [];
+    for (let i = lag; i < tempoEnvelopeHistory.length; i += 1) {
+      const current = tempoEnvelopeHistory[i] - envelopeMean;
+      const delayed = tempoEnvelopeHistory[i - lag] - envelopeMean;
+      cross += current * delayed;
+      leftEnergy += current * current;
+      rightEnergy += delayed * delayed;
+      const delta = tempoEnvelopeTimeHistory[i] - tempoEnvelopeTimeHistory[i - lag];
+      if (Number.isFinite(delta) && delta > 0) timeDeltas.push(delta);
+    }
+    const denominator = Math.sqrt(leftEnergy * rightEnergy);
+    timeDeltas.sort((a, b) => a - b);
+    return {
+      score: denominator > 0.000001 ? Math.max(0, cross / denominator) : 0,
+      period: timeDeltas.length ? timeDeltas[Math.floor(timeDeltas.length / 2)] : 0
+    };
+  };
+  for (let lag = minLag; lag <= maxLag; lag += 1) {
+    const result = correlationAt(lag);
+    lagScores[lag] = result.score;
+    lagPeriods[lag] = result.period;
+    if (result.score > bestScore) { bestScore = result.score; bestLag = lag; }
+  }
+  if (!bestLag || bestScore < 0.12) { markTempoMiss(); return; }
   const strongestScore = bestScore;
   const strongTempoLags = [];
   for (let lag = minLag + 1; lag < maxLag; lag += 1) {
     const score = lagScores[lag];
     const bpm = lagPeriods[lag] ? 60000 / lagPeriods[lag] : 0;
-    if (score >= strongestScore * 0.88 && score >= lagScores[lag - 1] && score >= lagScores[lag + 1] && bpm >= 120 && bpm <= 190) {
+    if (score >= strongestScore * 0.88 && score >= lagScores[lag - 1] && score >= lagScores[lag + 1] && bpm >= TEMPO_MIN_BPM && bpm <= TEMPO_MAX_BPM) {
       strongTempoLags.push(lag);
     }
   }
   if (strongTempoLags.length) {
-    bestLag = Math.min(...strongTempoLags);
+    // Do not anchor candidate selection to the current BPM. If the detector
+    // locked to double/half time once, that rule made recovery nearly
+    // impossible. Score the actual correlation first and only use the current
+    // tempo as a tie-breaker for genuinely equal peaks.
+    const currentBpmForChoice = beatPeriodMs ? 60000 / beatPeriodMs : 0;
+    strongTempoLags.sort((a, b) => {
+      const scoreDelta = lagScores[b] - lagScores[a];
+      if (Math.abs(scoreDelta) > Math.max(0.015, strongestScore * 0.025)) return scoreDelta;
+      if (currentBpmForChoice) {
+        const aBpm = 60000 / Math.max(1, lagPeriods[a]);
+        const bBpm = 60000 / Math.max(1, lagPeriods[b]);
+        return Math.abs(aBpm - currentBpmForChoice) - Math.abs(bBpm - currentBpmForChoice);
+      }
+      return scoreDelta;
+    });
+    bestLag = strongTempoLags[0];
     bestScore = lagScores[bestLag];
+  }
+  // Autocorrelation has an unavoidable octave ambiguity: a kick on every
+  // second musical beat can make half-time look stronger than the DJ tempo.
+  // Resolve only the octave, never an arbitrary tempo, and only when the
+  // competing peak is actually present in the measured correlation.
+  const nearbyTempoLag = (targetLag) => {
+    const candidates = [Math.floor(targetLag), Math.ceil(targetLag)]
+      .filter((lag, index, list) => lag >= minLag && lag <= maxLag && list.indexOf(lag) === index);
+    return candidates.reduce((best, lag) => lagScores[lag] > (best ? lagScores[best] : 0) ? lag : best, 0);
+  };
+  const selectedBpm = lagPeriods[bestLag] ? 60000 / lagPeriods[bestLag] : 0;
+  const currentBpmForOctave = beatPeriodMs ? 60000 / beatPeriodMs : 0;
+  const promoteOctave = (targetLag, targetBpm) => {
+    const lag = nearbyTempoLag(targetLag);
+    if (!lag || !lagPeriods[lag] || targetBpm < TEMPO_MIN_BPM || targetBpm > TEMPO_MAX_BPM) return false;
+    const competingScore = lagScores[lag] || 0;
+    const closeToCurrent = currentBpmForOctave > 0 && Math.abs(targetBpm - currentBpmForOctave) / currentBpmForOctave < 0.08;
+    if (!closeToCurrent && competingScore < Math.max(0.42, bestScore * 0.62)) return false;
+    bestLag = lag;
+    bestScore = competingScore;
+    return true;
+  };
+  if (selectedBpm > 0 && selectedBpm < 90) {
+    promoteOctave(bestLag / 2, selectedBpm * 2);
+  } else if (selectedBpm > 180) {
+    promoteOctave(bestLag * 2, selectedBpm / 2);
   }
   const leftScore = lagScores[bestLag - 1] ?? bestScore;
   const rightScore = lagScores[bestLag + 1] ?? bestScore;
@@ -1193,19 +1489,58 @@ function updateAutocorrelationTempo(now, onset) {
   const rightPeriod = lagPeriods[bestLag + 1] || lagPeriods[bestLag];
   const candidatePeriod = Math.max(1, (lagPeriods[bestLag] || 0) + interpolation * (rightPeriod - leftPeriod) * 0.5);
   const candidateBpm = 60000 / candidatePeriod;
-  if (candidateBpm < 55 || candidateBpm > 190) return;
+  if (candidateBpm < TEMPO_MIN_BPM || candidateBpm > TEMPO_MAX_BPM) { markTempoMiss(); return; }
   tempoCandidateHistory.push(candidateBpm);
   if (tempoCandidateHistory.length > 20) tempoCandidateHistory.shift();
-  const recentCandidates = tempoCandidateHistory.slice(-7).sort((a, b) => a - b);
+  const recentCandidateWindow = tempoCandidateHistory.slice(-7);
+  const recentCandidates = recentCandidateWindow.slice().sort((a, b) => a - b);
   const stableBpm = recentCandidates[Math.floor(recentCandidates.length / 2)] || candidateBpm;
   const stablePeriod = 60000 / stableBpm;
   const currentBpm = beatPeriodMs ? 60000 / beatPeriodMs : 0;
   const deviation = currentBpm ? Math.abs(stableBpm - currentBpm) / currentBpm : 0;
-  const agreeingCandidates = tempoCandidateHistory.filter((value) => Math.abs(value - stableBpm) / stableBpm < 0.08).length;
+  const agreeingCandidates = recentCandidateWindow.filter((value) => Math.abs(value - stableBpm) / stableBpm < 0.06).length;
+  const candidateSpread = recentCandidates.length > 1
+    ? (recentCandidates.at(-1) - recentCandidates[0]) / Math.max(1, stableBpm)
+    : 1;
   const stableEnough = !beatPeriodMs || deviation < 0.06 || (agreeingCandidates >= 5 && bestScore > 0.32);
-  if (stableEnough) beatPeriodMs = smooth(beatPeriodMs || stablePeriod, stablePeriod, 0.035);
+  const coherentTempoChange = currentBpm > 0
+    && deviation > 0.1
+    && recentCandidateWindow.length >= 5
+    && agreeingCandidates >= 5
+    && candidateSpread < 0.06
+    && bestScore > 0.32;
   autocorrelationConfidence = smooth(autocorrelationConfidence, clamp01((bestScore - 0.12) * 1.8), 0.2);
   tempoConfidence = smooth(tempoConfidence, autocorrelationConfidence, 0.16);
+  if (coherentTempoChange) {
+    // A confirmed new cluster is a tempo change, not a gradual correction of
+    // the old clock. Wait for three independent autocorrelation passes, then
+    // switch the entire clock together so Performance and Analyze cannot
+    // spend several seconds on different BPM values.
+    tempoRelockCount += 1;
+    tempoStableCount = 0;
+    tempoLockState = 'RELOCKING';
+    if (tempoRelockCount >= 3) {
+      beatPeriodMs = stablePeriod;
+      tempoLockedBpm = Math.round(stableBpm * 10) / 10;
+      tempoLastGoodAt = now;
+      tempoStableCount = 3;
+      tempoRelockCount = 0;
+      tempoLockState = 'LOCKED';
+    }
+  } else if (stableEnough) {
+    tempoRelockCount = 0;
+    beatPeriodMs = smooth(beatPeriodMs || stablePeriod, stablePeriod, beatPeriodMs ? 0.035 : 0.18);
+    tempoLastGoodAt = now;
+    tempoStableCount += 1;
+    tempoLockState = tempoStableCount >= 3 && tempoConfidence >= 0.42 ? 'LOCKED' : 'CANDIDATE';
+    if (tempoLockState === 'LOCKED' && beatPeriodMs > 0) {
+      tempoLockedBpm = Math.round(60000 / beatPeriodMs * 10) / 10;
+    }
+  } else {
+    tempoRelockCount = 0;
+    tempoStableCount = Math.max(0, tempoStableCount - 1);
+    tempoLockState = tempoStableCount > 0 ? 'RELOCKING' : 'CANDIDATE';
+  }
 }
 
 function updateValue(name, value) {
@@ -1298,7 +1633,10 @@ function publishAnalysisState(now, values) {
     beatInBar,
     phraseBeat,
     cycleLength,
+    tempoLockState,
+    tempoPhaseErrorMs,
     tempoConfidence,
+    beatConfidence: beatTrackerConfidence,
     autocorrelationConfidence,
     phraseLockConfidence,
     phraseLockConfirmed,
@@ -1373,6 +1711,17 @@ function publishAudioBridge(now, mapped, force = false, analysis = {}, signals =
     beatPhase: clamp01(signals.beatPhase),
     barPhase: clamp01(signals.barPhase),
     downbeat: clamp01(signals.downbeat),
+    // These are first-class router sources. Do not rely on the reactive-state
+    // fallback to kick/zero: Beat pulse and Onset have different timing and
+    // must remain independently mappable from the Audio Router UI.
+    beatPulse: clamp01(signals.beatPulse),
+    onset,
+    // Keep tempo sources in the same values payload as every other Audio
+    // Router source. The top-level fields remain for backwards compatibility,
+    // but legacy/embedded consumers can now route BPM and confidence without
+    // special-case metadata handling.
+    bpm: Number.isFinite(bpm) ? bpm : 0,
+    confidence: clamp01(bpmConfidence),
     kick,
     snare: clamp01(signals.snare),
     clap: clamp01(signals.clap),
@@ -1381,16 +1730,17 @@ function publishAudioBridge(now, mapped, force = false, analysis = {}, signals =
     vocal: clamp01(signals.vocal),
     drop: clamp01(signals.drop)
   };
-  const payload = { type: 'audio-analysis-bridge', version: 1, enabled: audioBridgeEnabled, at: Date.now(), mappingPreset, bpm, bpmConfidence, values: audioBridgeEnabled ? { ...mapped, ...canonical } : {} };
+  const payload = { type: 'audio-analysis-bridge', version: 1, enabled: audioBridgeEnabled, at: Date.now(), mappingPreset, bpm, bpmConfidence, tempoLockState, values: audioBridgeEnabled ? { ...mapped, ...canonical } : {} };
   try { window.opener?.postMessage(payload, '*'); } catch {}
   try { if (window.parent && window.parent !== window) window.parent.postMessage(payload, '*'); } catch {}
   try { audioBridgeChannel?.postMessage(payload); } catch {}
+  sendAudioSync(payload);
   if (force || stateChanged || now - lastAudioBridgeSnapshotAt >= 560) {
     lastAudioBridgeSnapshotAt = now;
     try { localStorage.setItem('leddj.audioAnalysis.bridge.v1', JSON.stringify(payload)); } catch {}
   }
 }
-function publishAudioBpm(now, bpm, confidence) {
+function publishAudioBpm(now, bpm, confidence, lockState = 'SEARCHING') {
   if (!Number.isFinite(Number(bpm)) || Number(bpm) < 40 || Number(bpm) > 220) return;
   if (now - lastAudioBpmAt < 200) return;
   lastAudioBpmAt = now;
@@ -1399,9 +1749,11 @@ function publishAudioBpm(now, bpm, confidence) {
     version: 1,
     bpm: Number(bpm),
     bpmConfidence: Number(confidence) || 0,
+    tempoLockState: lockState,
     at: Date.now()
   };
   try { audioBridgeChannel?.postMessage(payload); } catch {}
+  sendAudioSync(payload);
   if (now - lastAudioBpmSnapshotAt >= 560) {
     lastAudioBpmSnapshotAt = now;
     try { localStorage.setItem('leddj.audioAnalysis.bpm.v1', JSON.stringify(payload)); } catch {}
@@ -1461,7 +1813,7 @@ function recordAnalysisSample(now, values) {
     });
   } else if (now >= analysisRecordingUntil) {
     analysisRecordingUntil = 0;
-    recordAnalysisButton.textContent = `Recorded ${analysisRecording.length} samples`;
+    if (isAudioUiVisible()) recordAnalysisButton.textContent = `Recorded ${analysisRecording.length} samples`;
   }
 }
 
@@ -1549,9 +1901,11 @@ function validateReferenceMarkers(samples, markers) {
 
 function normalizeTempoInterval(intervalMs) {
   let normalized = intervalMs;
-  while (normalized < 320) normalized *= 2;
-  while (normalized > 750) normalized /= 2;
-  return normalized >= 320 && normalized <= 750 ? normalized : 0;
+  const minPeriod = 60000 / TEMPO_MAX_BPM;
+  const maxPeriod = 60000 / TEMPO_MIN_BPM;
+  while (normalized < minPeriod) normalized *= 2;
+  while (normalized > maxPeriod) normalized /= 2;
+  return normalized >= minPeriod && normalized <= maxPeriod ? normalized : 0;
 }
 
 function updateEventTempo(now, beatCandidate, kick, snare) {
@@ -1598,13 +1952,31 @@ function registerBeat(now, confidence, downbeat = false) {
     phraseLockCandidateBars = 0;
     phraseLockConfirmed = false;
   }
-  advanceBeat(now, confidence, false, downbeat);
-  phraseBeat = (phraseBeat + 1) % 16;
-  if (isAudioUiVisible()) $('beatState').textContent = 'LOCKED';
+  // Keep the beat on the predicted tempo grid once it is locked. Applying a
+  // full reset to every transient lets a noisy kick/snare slowly pull the
+  // visual phase away from the real tempo.
+  let beatAt = now;
+  const authoritativePeriodMs = getAuthoritativeTempoPeriodMs();
+  if (!downbeat && authoritativePeriodMs > 0 && lastBeatAt > 0) {
+    const elapsed = now - lastBeatAt;
+    const steps = Math.max(1, Math.round(elapsed / authoritativePeriodMs));
+    const predicted = lastBeatAt + steps * authoritativePeriodMs;
+    const error = now - predicted;
+    if (Math.abs(error) <= authoritativePeriodMs * 0.32) {
+      tempoPhaseErrorMs = error;
+      beatAt = predicted + Math.max(-authoritativePeriodMs * 0.12, Math.min(authoritativePeriodMs * 0.12, error * 0.18));
+    } else {
+      tempoLockState = 'RELOCKING';
+      tempoPhaseErrorMs = error;
+    }
+  }
+  advanceBeat(beatAt, confidence, false, downbeat);
+  if (isAudioUiVisible()) $('beatState').textContent = tempoLockState === 'LOCKED' ? 'LOCKED' : tempoLockState;
 }
 
 async function stopAudioAnalysis() {
   analysisScheduler.stop();
+  stopAudioClock();
   stream?.getTracks().forEach((track) => track.stop());
   stream = null;
   sourceNode?.disconnect();
@@ -1626,13 +1998,26 @@ async function stopAudioAnalysis() {
   transientFrequencyData = null;
   previousSpectrum = null;
   previousTransientSpectrum = null;
+  spectrumWarmupFrames = 1;
   spectralWhiteningBaseline = null;
   whitenedSpectrum = null;
   beatPeriodMs = 0;
+  tempoLockedBpm = 0;
+  analysisCostEma = 0;
+  analysisCostSamples = 0;
+  analysisCostHighFrames = 0;
+  analysisCostLowFrames = 0;
+  analysisLastFftChangeAt = -Infinity;
   beatTimes = [];
   tempoEventTimes.length = 0;
   tempoEventLocked = false;
   tempoConfidence = 0;
+  tempoLockState = 'SEARCHING';
+  tempoStableCount = 0;
+  tempoRelockCount = 0;
+  beatTrackerConfidence = 0;
+  tempoLastGoodAt = 0;
+  tempoPhaseErrorMs = 0;
   energyHistory.length = 0;
   eventHistoryValues.length = 0;
   eventHistoryColors.length = 0;
@@ -1717,37 +2102,42 @@ function paint(now) {
   analyser.getFloatTimeDomainData(timeData);
   analyser.getByteFrequencyData(frequencyData);
   transientAnalyser?.getByteFrequencyData(transientFrequencyData);
-  updateSpectralWhitening();
   ensureBandRanges();
+  const spectrumMetrics = computeSpectrumFrameMetrics();
 
   let sum = 0;
   let peak = 0;
+  let zeroCrossings = 0;
   for (let i = 0; i < timeData.length; i += 1) {
     const value = timeData[i];
     sum += value * value;
     peak = Math.max(peak, Math.abs(value));
+    if (i > 0 && ((timeData[i - 1] < 0) !== (value < 0))) zeroCrossings += 1;
   }
-  renderAudioWaveform();
+  spectrumMetrics.zeroCrossingRate = zeroCrossings / Math.max(1, timeData.length - 1);
+  if (isAudioUiVisible()) renderAudioWaveform();
 
   const rms = Math.sqrt(sum / timeData.length) || 1e-6;
   const rmsDb = Math.max(-60, 20 * Math.log10(rms));
   lastRmsDb = rmsDb;
   if (calibratingUntil > now) {
     adaptiveFloor = smooth(adaptiveFloor, rms, 0.08);
-    $('analyzerStatus').textContent = 'CALIBRATING · KEEP QUIET';
+    if (isAudioUiVisible()) $('analyzerStatus').textContent = 'CALIBRATING · KEEP QUIET';
   } else if (calibratingUntil > 0) {
     calibratingUntil = 0;
     saveInputCalibration();
-    status.textContent = replayFile ? 'REPLAY · LIVE' : 'MICROPHONE · LIVE';
-    $('analyzerStatus').textContent = 'CALIBRATED · 30 FPS';
+    if (isAudioUiVisible()) {
+      status.textContent = replayFile ? 'REPLAY · LIVE' : 'MICROPHONE · LIVE';
+      $('analyzerStatus').textContent = 'CALIBRATED · 30 FPS';
+    }
   }
-  const sub = bandEnergy(bandRanges.sub);
-  const low = bandEnergy(bandRanges.low);
-  const lowMid = bandEnergy(bandRanges.lowMid);
-  const mid = bandEnergy(bandRanges.mid);
-  const highMid = bandEnergy(bandRanges.highMid);
-  const high = bandEnergy(bandRanges.high);
-  const features = spectralFeatures();
+  const sub = spectrumMetrics.sub;
+  const low = spectrumMetrics.low;
+  const lowMid = spectrumMetrics.lowMid;
+  const mid = spectrumMetrics.mid;
+  const highMid = spectrumMetrics.highMid;
+  const high = spectrumMetrics.high;
+  const features = spectrumMetrics;
   const vocalFlatness = bandFlatness(bandRanges.vocal);
   const vocalHarmonicity = harmonicityFromFlatness(vocalFlatness);
   const subAttack = clamp01((sub - previousBandEnergy.sub) * 9);
@@ -1771,9 +2161,9 @@ function paint(now) {
   bandFrameFloors.highMid = highMidEnergyFloor;
   bandFrameFloors.high = highMidEnergyFloor;
   updateBandUi(bandFrameValues, bandFrameFloors);
-  const subFlux = bandFlux(bandRanges.subFlux);
-  const lowMidFlux = bandFlux(bandRanges.lowMidFlux);
-  const highMidFlux = bandFlux(bandRanges.highMidFlux);
+  const subFlux = spectrumMetrics.subFlux;
+  const lowMidFlux = spectrumMetrics.lowMidFlux;
+  const highMidFlux = spectrumMetrics.highMidFlux;
   const gate = Number(paintControls.gate?.value) || -54;
   const audible = rmsDb > gate;
   if (calibratingUntil > now) {
@@ -1789,13 +2179,7 @@ function paint(now) {
     midEnergyFloor = smooth(midEnergyFloor, mid, 0.012);
     highMidEnergyFloor = smooth(highMidEnergyFloor, highMid, 0.012);
   }
-  let flux = 0;
-  for (let i = 0; i < frequencyData.length; i += 1) {
-    const current = frequencyData[i] / 255;
-    flux += Math.max(0, current - (previousSpectrum?.[i] || 0));
-    previousSpectrum[i] = current;
-  }
-  flux = clamp01(flux / Math.max(1, frequencyData.length) * 8);
+  let flux = spectrumMetrics.flux;
   let fastFlux = 0;
   for (let i = 0; i < transientFrequencyData.length; i += 1) {
     const current = transientFrequencyData[i] / 255;
@@ -1830,12 +2214,11 @@ function paint(now) {
   const relativeMid = clamp01((mid / midBaseline - 1) / 2.2);
   const relativeHighMid = clamp01((highMid / highMidBaseline - 1) / 2.2);
   const relativeHigh = clamp01((high / highBaseline - 1) / 2.2);
-  const whitenedSub = whitenedBandEnergy(bandRanges.sub);
-  const whitenedHighMid = whitenedBandEnergy(bandRanges.highMid);
+  const whitenedSub = spectrumMetrics.whitenedSub;
+  const whitenedHighMid = spectrumMetrics.whitenedHighMid;
   if (paintControls.adaptive?.checked) adaptiveFloor = smooth(adaptiveFloor, audible ? Math.min(adaptiveFloor, rms) : rms, 0.015);
   const noiseAdjusted = clamp01((rms - adaptiveFloor * 1.35) * 9);
   const onset = clamp01((flux - 0.02) * 16) * (0.35 + sensitivity * 0.65) * (audible ? 1 : 0);
-  updateAutocorrelationTempo(now, onset);
   let recentOnsetMax = 0;
   const recentOnsetStart = Math.max(0, onsetHistory.length - 3);
   for (let index = recentOnsetStart; index < onsetHistory.length; index += 1) {
@@ -1855,6 +2238,11 @@ function paint(now) {
   const snareEvidence = clamp01(relativeHighMid * 0.3 + whitenedHighMid * 0.18 + snareHighDominance * 0.22 + snareNoisiness * 0.2 + highMidAttack * 0.1);
   const tomEvidence = clamp01(relativeLowMid * 0.62 + (1 - kickLowDominance) * 0.2 + lowMidAttack * 0.18);
   const hihatEvidence = clamp01(clamp01(relativeHigh * 1.4) * 0.45 + snareNoisiness * 0.3 + highMidAttack * 0.25);
+  // Tempo must follow the beat-bearing low-frequency envelope, not the full
+  // spectral flux. Hi-hats and snare subdivisions can be very strong in the
+  // full-band flux and otherwise make the detector lock to double-time.
+  const tempoOnset = clamp01(onset * 0.48 + kickEvidence * 0.42 + subAttack * 0.1);
+  updateAutocorrelationTempo(now, tempoOnset);
   const rawKick = now >= kickCooldownUntil ? clamp01(kickTransient * 0.58 + subAttack * 0.2 + kickTone * onset * 0.48) * (0.55 + kickEvidence * 0.45) * peakGate : 0;
   const rawSnare = now >= snareCooldownUntil ? clamp01(snareTransient * 0.56 + highMidAttack * 0.18 + snareTone * onset * 0.42) * (0.55 + snareEvidence * 0.45) * peakGate : 0;
   const rawClap = clamp01(highMidAttack * 0.48 + snareNoisiness * 0.28 + relativeHighMid * onset * 0.24 - rawKick * 0.1) * (0.55 + snareEvidence * 0.45) * peakGate;
@@ -1921,17 +2309,33 @@ function paint(now) {
   const downbeatScore = clamp01(kick * 0.52 + subAttack * 0.18 + onset * 0.16 + clamp01(risingEnergy * 3) * 0.14);
   const likelyDownbeat = downbeatScore > 0.5 && (barBoundaryCandidate || breakdownActive);
   const autoReanchor = paintControls.autoReanchor?.checked !== false;
-  const beatCandidate = clamp01(Math.max(kick * 1.05, snare * 0.8, onset * 0.45));
+  const beatCandidate = clamp01(Math.max(kick * 1.05, snare * 0.8, subAttack * 0.85, onset * 0.55));
+  const beatEvidence = clamp01(Math.max(kick, snare * 0.8, subAttack * 0.85, onset * 0.55));
+  const tempoReliability = tempoLockState === 'LOCKED' ? 1
+    : tempoLockState === 'RELOCKING' ? 0.55
+      : tempoLockState === 'CANDIDATE' ? 0.35 : 0.15;
+  beatTrackerConfidence = clamp01(
+    clamp01(tempoConfidence * 1.15) * tempoReliability * 0.72
+    + clamp01(autocorrelationConfidence) * 0.2
+    + beatEvidence * 0.08
+  );
   updateEventTempo(now, beatCandidate, kick, snare);
-  if (beatCandidate > 0.5) {
+  if (beatCandidate > 0.42) {
     const downbeat = autoReanchor && likelyDownbeat && (breakdownActive || cycleBeat === 0);
     if (downbeat) downbeatConfidence = clamp01(0.45 + downbeatScore * 0.55 + autocorrelationConfidence * 0.2);
     registerBeat(now, beatCandidate, downbeat);
-  } else if (beatPeriodMs && cycleBeat > 0 && now - lastBeatAt > beatPeriodMs * 0.92) {
+  } else if (cycleBeat === 0 && tempoLockState === 'LOCKED' && tempoConfidence >= 0.42) {
+    // A quiet start can lock the tempo before a kick event is visible. Seed
+    // the grid once so phrase/cycle tracking can run instead of staying on
+    // “waiting for first beat” forever.
+    setBeatOne(now, Math.max(0.45, beatTrackerConfidence), 'auto');
+  } else if (getAuthoritativeTempoPeriodMs() && cycleBeat > 0 && now - lastBeatAt > getAuthoritativeTempoPeriodMs() * 0.92) {
     advanceBeat(now, Math.max(0.35, downbeatConfidence * 0.75), false, false);
   }
-  const beatPhase = beatPeriodMs > 0 && lastBeatAt > 0
-    ? clamp01((now - lastBeatAt) / beatPeriodMs)
+  const authoritativePeriodMs = getAuthoritativeTempoPeriodMs();
+  phraseLockConfidence = clamp01(tempoConfidence * 0.58 + downbeatConfidence * 0.42);
+  const beatPhase = authoritativePeriodMs > 0 && lastBeatAt > 0
+    ? clamp01((now - lastBeatAt) / authoritativePeriodMs)
     : 0;
   signalState.beatPhase = beatPhase;
   signalState.barPhase = clamp01(((Math.max(1, beatInBar) - 1) + beatPhase) / 4);
@@ -1941,8 +2345,10 @@ function paint(now) {
   lastEnergy = smooth(lastEnergy, energy, 0.25);
   if (breakdownActive && likelyDownbeat && autoReanchor) { breakdownActive = false; if (paintControls.cycleState) paintControls.cycleState.textContent = 'RE-ANCHORED AFTER DROP'; }
 
-  const bpm = beatPeriodMs ? Math.round(60000 / beatPeriodMs * 10) / 10 : 0;
-  publishAudioBpm(now, bpm, tempoConfidence);
+  const measuredBpm = beatPeriodMs ? Math.round(60000 / beatPeriodMs * 10) / 10 : 0;
+  // Candidates and relocking are diagnostic only. Keep every consumer on the last locked tempo.
+  const bpm = tempoLockState === 'LOCKED' ? measuredBpm : tempoLockedBpm;
+  publishAudioBpm(now, bpm, tempoConfidence, tempoLockState);
   applyMappings(now, {
     ...signalState,
     sub,
@@ -1954,7 +2360,9 @@ function paint(now) {
     beatPulse: beatCandidate
   }, { bpm, tempoConfidence });
   const analysisConfidence = clamp01((onset * 0.45) + (kick * 0.2) + (snare * 0.2) + (audible ? 0.15 : 0));
-  updateDiagnostics(now, rmsDb, analysisConfidence, performance.now() - analysisStartedAt);
+  const analysisCost = performance.now() - analysisStartedAt;
+  updateAdaptiveAnalysisQuality(now, analysisCost);
+  updateDiagnostics(now, rmsDb, beatTrackerConfidence, analysisCost);
   recordAnalysisSample(now, { bpm, kick, snare, clap, tom, hihat, drop, rawKick, rawSnare, rawClap, rawTom, rawHihat });
   publishAnalysisState(now, { bpm, kick, snare, clap, tom, hihat, vocal, drop, confidence: analysisConfidence, eventConfidence });
   renderAudioMeters(now, rmsDb, peak, bpm, onset, kick, snare, clap, tom, hihat, vocal, drop);
@@ -1962,6 +2370,7 @@ function paint(now) {
 
 function renderAudioMeters(now, rmsDb, peak, bpm, onset, kick, snare, clap, tom, hihat, vocal, drop) {
   if (!isAudioUiVisible()) return;
+  const authoritativePeriodMs = getAuthoritativeTempoPeriodMs();
   if (paintControls.rms) paintControls.rms.textContent = rmsDb.toFixed(1);
   if (paintControls.peak) paintControls.peak.textContent = Math.max(-60, 20 * Math.log10(peak || 1e-6)).toFixed(1);
   if (paintControls.lufs) paintControls.lufs.textContent = Math.max(-60, rmsDb - 5).toFixed(1);
@@ -1969,10 +2378,10 @@ function renderAudioMeters(now, rmsDb, peak, bpm, onset, kick, snare, clap, tom,
   updateValue('energy', signalState.energy); updateValue('motion', signalState.motion); updateValue('brightness', signalState.brightness); updateValue('pulse', signalState.pulse);
   updateStableEventValue('kick', kick); updateStableEventValue('snare', snare); updateStableEventValue('clap', clap); updateStableEventValue('tom', tom); updateStableEventValue('hihat', hihat); updateStableEventValue('vocal', vocal); updateStableEventValue('drop', drop);
   if (bpmNumberNode) bpmNumberNode.textContent = bpm ? String(bpm) : '—';
-  if (bpmLabelNode) bpmLabelNode.textContent = bpm ? `BPM · LOCKED ${Math.round(tempoConfidence * 100)}%` : 'BPM · waiting';
-  if (paintControls.beatConfidence) paintControls.beatConfidence.textContent = `${Math.round(clamp01(onset + 0.35) * 100)}%`;
+  if (bpmLabelNode) bpmLabelNode.textContent = bpm ? `BPM · ${tempoLockState} ${Math.round(tempoConfidence * 100)}%` : `BPM · ${tempoLockState.toLowerCase()}`;
+  if (paintControls.beatConfidence) paintControls.beatConfidence.textContent = `${Math.round(beatTrackerConfidence * 100)}%`;
   if (paintControls.phrase) paintControls.phrase.textContent = `${Math.floor(phraseBeat / 4) + 1}/4`;
-  if (paintControls.beatProgress) paintControls.beatProgress.style.width = `${beatPeriodMs ? Math.round(((now - lastBeatAt) % beatPeriodMs) / beatPeriodMs * 100) : 0}%`;
+  if (paintControls.beatProgress) paintControls.beatProgress.style.width = `${authoritativePeriodMs ? Math.round(((now - lastBeatAt) % authoritativePeriodMs) / authoritativePeriodMs * 100) : 0}%`;
   for (let index = 0; index < spectrumBars.length; index += 1) {
     const bar = spectrumBars[index];
     bar.style.height = `${Math.max(3, frequencyData[spectrumBinIndexes[index]] / 255 * 100)}%`;
@@ -2046,6 +2455,7 @@ startButton.addEventListener('click', async () => {
     transientFrequencyData = new Uint8Array(transientAnalyser.frequencyBinCount);
     previousSpectrum = new Float32Array(analyser.frequencyBinCount);
     previousTransientSpectrum = new Float32Array(transientAnalyser.frequencyBinCount);
+    spectrumWarmupFrames = 1;
     rebuildSpectrumBinIndexes();
     sourceNode = replayElement ? audioContext.createMediaElementSource(replayElement) : audioContext.createMediaStreamSource(stream);
     inputGainNode = audioContext.createGain();
@@ -2067,7 +2477,11 @@ startButton.addEventListener('click', async () => {
     startButton.disabled = false;
     inputSelect.disabled = false;
     await refreshAudioInputs();
-    if (analyser && audioContext?.state !== 'closed') analysisScheduler.start();
+    if (analyser && audioContext?.state !== 'closed') {
+      const audioClockStarted = await startAudioClock();
+      if (audioClockStarted) analysisScheduler.stop();
+      else analysisScheduler.start();
+    }
   } catch (error) {
     const reason = error?.name || error?.message || 'unknown error';
     status.textContent = `MICROPHONE ERROR · ${reason}`;

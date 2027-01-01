@@ -51,7 +51,13 @@ export function createAppStartupFlow({
   }
 
   async function preloadEverythingForStartup() {
-    await shaderPreloadManagerRef()?.startupPreloadAll?.({ compile: true });
+    // Load the complete animation/palette catalog and compile every required
+    // render bank while the loading screen is still visible. No driver compile
+    // is allowed to escape into the first live frames or a transition.
+    await shaderPreloadManagerRef()?.startupPreloadAll?.({
+      compile: true,
+      compilePreviewShaders: true
+    });
   }
 
   async function preloadHeadlessWebglStartup() {
@@ -178,6 +184,7 @@ export function createStartupSequenceDeps({
   runStartupWarmupFlow,
   createGpuSceneCandidate,
   scheduleGpuWarmup,
+  warmupInitialGpuScene,
   preloadHeadlessWebglStartup,
   preloadShellViewStartup,
   preloadThumbnailCache,
@@ -186,6 +193,7 @@ export function createStartupSequenceDeps({
   warmupStoredShaderModules,
   preloadEverythingForStartup,
   scheduleFullGpuPrewarm,
+  isTransitionActive,
   runtimeProfile,
   startupFrameGuardRef,
   startupReadyAtRef,
@@ -240,6 +248,7 @@ export function createStartupSequenceDeps({
     runStartupWarmupFlow,
     createGpuSceneCandidate,
     scheduleGpuWarmup,
+    warmupInitialGpuScene,
     preloadHeadlessWebglStartup,
     preloadShellViewStartup,
     preloadThumbnailCache,
@@ -248,6 +257,7 @@ export function createStartupSequenceDeps({
     warmupStoredShaderModules,
     preloadEverythingForStartup,
     scheduleFullGpuPrewarm,
+    isTransitionActive,
     runtimeProfile,
     startupFrameGuardRef,
     startupReadyAtRef,

@@ -1,4 +1,4 @@
-import { centeredStripStart, sampleStripChannel } from "./strip_sampling.js";
+import { sampleStripPixel } from "./strip_sampling.js";
 const MAPPING_STORAGE_KEY = "led-engine-mapping-v2";
 
 function clamp(value, min, max, fallback = min) {
@@ -86,14 +86,11 @@ export function createStagePreviewRenderer({ canvas, storage = globalThis.localS
           stripCanvas.height = 1;
         }
         const image = stripCtx.createImageData(drawablePixels, 1);
-        const start = centeredStripStart(frameWidth, pixelCount);
         const reverse = String(physical.direction || "forward").toLowerCase() === "reverse";
         for (let pixel = 0; pixel < drawablePixels; pixel += 1) {
-          const sourceX = start + (reverse ? pixelCount - 1 - pixel : pixel);
           const targetOffset = pixel * 4;
-          for (let c = 0; c < 3; c++) {
-            image.data[targetOffset + c] = sampleStripChannel(frame, index * frameWidth * 3, frameWidth, sourceX, c);
-          }
+          const sample = sampleStripPixel(frame, index * frameWidth * 3, frameWidth, pixelCount, pixel, reverse ? "reverse" : "forward");
+          for (let c = 0; c < 3; c++) image.data[targetOffset + c] = sample[c];
           image.data[targetOffset + 3] = 255;
         }
         stripCtx.putImageData(image, 0, 0);

@@ -16,7 +16,6 @@ const STEP37BC_SERIAL_WS_OWNER = "serial-ws-safe-aa";
 
 export function attachWsController({
   wss,
-  isAuthenticated,
   getState,
   setState,
   saveState,
@@ -53,6 +52,7 @@ export function attachWsController({
   let volatileCommandPatchRelayCount37BR = 0;
   let persistentCommandPatchCount37BR = 0;
   let updatePatchCount37BR = 0;
+  let latestMappingCommand37BR = null;
   const MASTER_FRAME_WS_MAGIC = Buffer.from("MF22");
   const reusableMasterFrameLatest = {};
 
@@ -301,12 +301,8 @@ export function attachWsController({
   }
 
   wss.on("connection", (ws, req) => {
-    if (!isAuthenticated(req)) {
-      ws.close(1008, "unauthorized");
-      return;
-    }
-
     ws.send(serializeStateMessage("init", getState()));
+    if (latestMappingCommand37BR) ws.send(latestMappingCommand37BR);
 
     ws.on("message", (msg, isBinary) => {
       if (isBinary) {
@@ -319,6 +315,20 @@ export function attachWsController({
       try {
         data = JSON.parse(typeof msg === "string" ? msg : msg.toString("utf8"));
       } catch {
+        return;
+      }
+
+      // Audio Analysis is a volatile producer. Relay its latest snapshot to
+      // every other browser, but never merge it into the durable scene state.
+      // This lets one PC microphone drive the Performance view on a Pi without
+      // requiring a microphone or a separate local audio session there.
+      if (data?.type === "audio-analysis" && isPlainObject(data.payload)) {
+        const relayMessage = JSON.stringify({ type: "audio-analysis", payload: data.payload });
+        if (Buffer.byteLength(relayMessage, "utf8") <= 128 * 1024) {
+          wss.clients.forEach((client) => {
+            if (client !== ws && client.readyState === WebSocket.OPEN) client.send(relayMessage);
+          });
+        }
         return;
       }
 
@@ -340,6 +350,9 @@ export function attachWsController({
               reason: String(command.reason || data.reason || kind)
             }
           });
+          if (kind === "mapping-state" && isPlainObject(command.payload?.mapping)) {
+            if (Buffer.byteLength(relayMessage, "utf8") <= 512 * 1024) latestMappingCommand37BR = relayMessage;
+          }
           volatileCommandRelayCount37BR += 1;
           wss.clients.forEach((client) => {
             if (client !== ws && client.readyState === WebSocket.OPEN) client.send(relayMessage);

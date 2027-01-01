@@ -19,7 +19,7 @@ const context = vm.createContext({ document,
   tempoConfidence: 0.8, downbeatConfidence: 0.5, phraseLockConfidence: 0,
   clamp01: value => Math.max(0, Math.min(1, value))
 });
-vm.runInContext(section('function isAudioUiVisible()', 'const bpmNode'), context);
+vm.runInContext(section('function isAudioUiVisible()', 'let audioClockNode'), context);
 vm.runInContext(section('function renderAudioWaveform()', "startButton.addEventListener('pointerdown'"), context);
 vm.runInContext(section('function renderAudioMeters(', 'function renderAudioWaveform()'), context);
 vm.runInContext(section('function renderBeat128(', 'function updateStructure('), context);

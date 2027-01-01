@@ -41,6 +41,8 @@ const RUNNER_HEARTBEAT_TIMEOUT_MS = 4500;
 const RUNNER_FRAME_STALL_MS = 5000;
 const RUNNER_RELOAD_COOLDOWN_MS = 2500;
 const RUNNER_FIRST_FRAME_GRACE_MS = 9000;
+const MAX_CACHED_UI_FRAMES = 2;
+const UI_FRAME_EVICTION_DELAY_MS = 1800;
 const navigationScheduler = createShellNavigationScheduler({
   uiFrame,
   onNavigate({ current, nextView, startedAt }) {
@@ -93,6 +95,7 @@ let lastUiTelemetryRelayAt = 0;
 let navPerf = null;
 let navPerfHideTimer = 0;
 let navPerfRefreshTimer = 0;
+let uiFrameEvictionTimer = 0;
 let runnerWatchdogTimer = 0;
 let runnerFrameNonce = 0;
 let runnerReloadCount = 0;
@@ -234,6 +237,7 @@ function activateUiFrame(nextView, options = {}) {
   const previousFrame = activeUiFrame;
   activeUiFrame = frame;
   activeView = viewName;
+  frame.dataset.lastUsedAt = String(now);
   saveView(viewName);
 
   for (const [cachedView, cachedFrame] of uiFramesByView.entries()) {
@@ -252,6 +256,7 @@ function activateUiFrame(nextView, options = {}) {
     if (navPerf && !navPerf.uiReadyAt) navPerf.uiReadyAt = now;
     updateShellNavPerfPanel("CACHED");
     scheduleShellNavPerfHide();
+    scheduleUiFrameEviction();
     return frame;
   }
 
@@ -266,13 +271,44 @@ function activateUiFrame(nextView, options = {}) {
     updateShellNavPerfPanel("CACHED");
     scheduleShellNavPerfHide();
     maybeShowUi();
+    scheduleUiFrameEviction();
     return frame;
   }
 
   if (!frame.getAttribute("src")) {
     frame.src = withShellView(viewName);
   }
+  scheduleUiFrameEviction();
   return frame;
+}
+
+function scheduleUiFrameEviction() {
+  if (uiFrameEvictionTimer) clearManaged37CE(uiFrameEvictionTimer);
+  uiFrameEvictionTimer = managedTimeout37CE(
+    "ui-frame-eviction",
+    () => {
+      uiFrameEvictionTimer = 0;
+      evictInactiveUiFrames();
+    },
+    UI_FRAME_EVICTION_DELAY_MS,
+    { liveFactor: 2, hiddenFactor: 4, maxMs: 5000 }
+  );
+}
+
+function evictInactiveUiFrames() {
+  if (uiFramesByView.size <= MAX_CACHED_UI_FRAMES) return;
+  const protectedViews = new Set([activeView]);
+  if (uiFramesByView.has(DEFAULT_VIEW)) protectedViews.add(DEFAULT_VIEW);
+  const candidates = Array.from(uiFramesByView.entries())
+    .filter(([viewName]) => !protectedViews.has(viewName))
+    .sort(([, a], [, b]) => Number(a.dataset.lastUsedAt || 0) - Number(b.dataset.lastUsedAt || 0));
+
+  while (uiFramesByView.size > MAX_CACHED_UI_FRAMES && candidates.length) {
+    const [viewName, frame] = candidates.shift();
+    uiFramesByView.delete(viewName);
+    try { frame.remove(); } catch {}
+    recordBootEvent("ui", "iframe-evicted", viewName);
+  }
 }
 
 function getOrCreateUiFrame(viewName) {
@@ -291,6 +327,7 @@ function getOrCreateUiFrame(viewName) {
     uiFrameStack?.appendChild(frame);
   }
   frame.dataset.view = normalized;
+  frame.dataset.lastUsedAt = String(performance.now());
   frame.id = normalized === DEFAULT_VIEW ? "uiFrame" : `uiFrame-${normalized.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
   attachUiFrameLoadHandler(frame);
   uiFramesByView.set(normalized, frame);

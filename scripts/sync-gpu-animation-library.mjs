@@ -27,6 +27,13 @@ function shaderCacheKey(file) {
   return `gpu-${crypto.createHash("sha1").update(source).digest("hex").slice(0, 12)}`;
 }
 
+function authoredMeta(file) {
+  const source = fs.readFileSync(path.join(publicDir, "l1_anims", file), "utf8");
+  const name = /\bname:\s*["'`]([^"'`]+)["'`]/.exec(source)?.[1]?.trim();
+  const description = /\bdescription:\s*["'`]([^"'`]+)["'`]/.exec(source)?.[1]?.trim();
+  return { name, description };
+}
+
 function readExistingLibrary() {
   try {
     return JSON.parse(fs.readFileSync(dataFile, "utf8"));
@@ -36,6 +43,7 @@ function readExistingLibrary() {
 }
 
 function normalizeGpuItem(file, existing, order) {
+  const authored = authoredMeta(file);
   const baseTags = Array.isArray(existing?.tags) ? existing.tags : [];
   const tags = [...new Set(baseTags
     .map((tag) => String(tag).trim().toLowerCase())
@@ -44,15 +52,20 @@ function normalizeGpuItem(file, existing, order) {
   return {
     ...(existing || {}),
     id: existing?.id || `builtin:${file.replace(/\.js$/i, "")}`,
-    name: existing?.name || file.replace(/\.js$/i, "").replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()),
-    description: String(existing?.description || "").trim(),
+    name: existing?.name || authored.name || file.replace(/\.js$/i, "").replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()),
+    description: String(existing?.description || authored.description || "GPU audio-reactive shader animation.").trim(),
     file,
     source: `l1_anims/${file}`,
     kind: "module",
     origin: "builtin",
     enabledFor: ["l1", "l2"],
     tags,
-    params: Array.isArray(existing?.params) ? existing.params : [],
+    // The canonical module contract exposes four stable controls. Keeping the
+    // fallback here makes newly added gallery modules immediately editable even
+    // before an older catalog entry exists for them.
+    params: Array.isArray(existing?.params) && existing.params.length
+      ? existing.params
+      : ["Scale", "Speed", "Shape", "Intensity"],
     order,
     layerOrder: { l1: order, l2: order },
     readonly: true,

@@ -1,4 +1,5 @@
 import { getLocalModuleFiles } from "./local_module_manifest.js";
+import { curatedShaderFilesForLayer } from "../curated_shader_catalog.js";
 
 function isAnimFolder(folder) {
   return folder === "l1_anims" || folder === "l2_anims";
@@ -19,6 +20,15 @@ function createModuleList(files, sourceByFile = {}) {
   return list;
 }
 
+function restrictAnimationFiles(files, sourceByFile, folder) {
+  if (!isAnimFolder(folder)) return createModuleList(files, sourceByFile);
+  const allowed = new Set(curatedShaderFilesForLayer(layerForFolder(folder)));
+  const filtered = files.filter((file) => allowed.has(file));
+  const filteredSources = {};
+  filtered.forEach((file) => { filteredSources[file] = sourceByFile[file] || `${folder}/${file}`; });
+  return createModuleList(filtered, filteredSources);
+}
+
 function normalizeFileList(payload, folder) {
   if (Array.isArray(payload)) {
     const files = payload.map((file) => String(file || "").trim()).filter(Boolean);
@@ -26,7 +36,7 @@ function normalizeFileList(payload, folder) {
     files.forEach((file) => {
       sourceByFile[file] = `${folder}/${file}`;
     });
-    return createModuleList(files, sourceByFile);
+    return restrictAnimationFiles(files, sourceByFile, folder);
   }
   if (!payload?.ok || !Array.isArray(payload.items)) return createModuleList([]);
   const files = [];
@@ -37,20 +47,26 @@ function normalizeFileList(payload, folder) {
     files.push(file);
     sourceByFile[file] = String(item?.source || `${folder}/${file}`).trim();
   });
-  return createModuleList(files, sourceByFile);
+  return restrictAnimationFiles(files, sourceByFile, folder);
 }
 
 const LOCAL_DEFAULT_FILES = Object.freeze({
-  l1_anims: ["shader_nebula.js"],
-  l2_anims: ["shader_nebula.js"],
-  l1_palettes: ["rainbow.js"],
-  l2_palettes: ["rainbow.js"]
+  l1_anims: ["shader_prism_field.js"],
+  l2_anims: ["shader_prism_field.js"],
+  l1_palettes: ["aurora_voltage.js"],
+  l2_palettes: ["aurora_voltage.js"]
 });
 
 function fallbackFilesForFolder(folder) {
   const manifestFiles = getLocalModuleFiles(folder);
-  if (manifestFiles.length) return manifestFiles;
-  return Array.isArray(LOCAL_DEFAULT_FILES[folder]) ? [...LOCAL_DEFAULT_FILES[folder]] : [];
+  const fallback = manifestFiles.length
+    ? manifestFiles
+    : (Array.isArray(LOCAL_DEFAULT_FILES[folder]) ? [...LOCAL_DEFAULT_FILES[folder]] : []);
+  if (!isAnimFolder(folder)) return fallback;
+  const layer = layerForFolder(folder);
+  // The curated catalog is authoritative. This also keeps an offline/browser
+  // fallback at 10 shaders per layer when the generated manifest is stale.
+  return curatedShaderFilesForLayer(layer);
 }
 
 function fillSelectOptions(select, files, cleanModuleName) {

@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const auth = await readFile(new URL("../src/server/auth_middleware.js", import.meta.url), "utf8");
-assert.match(auth, /req\.path === "\/api\/health"/);
-assert.match(auth, /req\.path === "\/api\/device\/quit"/);
-assert.match(auth, /::ffff:127\.0\.0\.1/);
-console.log("Local control-plane contract passed (health + quit survive expired UI auth).");
+const server = await readFile(new URL("../server.js", import.meta.url), "utf8");
+assert.doesNotMatch(server, /createAuthGate|createAuthController|authController/);
+console.log("Local access contract passed (server has no login/session gate).");

@@ -12,7 +12,6 @@ const include = [
   "package.json",
   "package-lock.json",
   "server.js",
-  "auth.json",
   "engine-state.json",
   ".env.local",
   "public",

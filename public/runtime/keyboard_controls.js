@@ -1,3 +1,5 @@
+import { DEFAULT_SHORTCUT_MAPPINGS, SHORTCUT_IDS, SHORTCUT_ACTIVE_KEY, SHORTCUT_PRESETS_KEY } from "./shortcuts_registry.js";
+
 export function createKeyboardControls(deps) {
   const {
     state,
@@ -14,45 +16,15 @@ export function createKeyboardControls(deps) {
     syncCrossMouseControl
   } = deps;
 
-  const SHORTCUT_PRESETS_KEY = "leddj.shortcuts.presets.v13ap";
-  const SHORTCUT_ACTIVE_KEY = "leddj.shortcuts.active.v13ap";
-
-  const fallbackMappings = {
-    tapBpm: "Space",
-    perfPadSync: "",
-    perfPadBeatReset: "R",
-    perfPadHalfSpeed: "",
-    perfPadDoubleSpeed: "",
-    perfPadDrop: "",
-    perfPadBlackout: "B",
-    perfPadL1Fx: "1",
-    perfPadL2Fx: "2",
-    perfPadMasterFx1: "3",
-    perfPadMasterFx2: "4",
-    resetBeat: "R",
-    randomL1Anim: "+",
-    prevL1Anim: "A",
-    nextL1Anim: "S",
-    randomL2Anim: "E",
-    prevL2Anim: "D",
-    nextL2Anim: "F",
-    prevL1Palette: "Z",
-    nextL1Palette: "X",
-    prevL2Palette: "C",
-    nextL2Palette: "V",
-    crossfaderLeft: "ArrowLeft",
-    crossfaderRight: "ArrowRight",
-    fx1Flash: "1",
-    fx2Flash: "2",
-    masterFlash: "3"
-  };
+  const fallbackMappings = DEFAULT_SHORTCUT_MAPPINGS;
 
   function readShortcutPreset() {
     try {
       const store = JSON.parse(window.localStorage.getItem(SHORTCUT_PRESETS_KEY) || "{}");
       const activeName = window.localStorage.getItem(SHORTCUT_ACTIVE_KEY) || "Default live";
       const preset = store?.[activeName] || store?.["Default live"] || null;
-      return preset?.mappings && typeof preset.mappings === "object" ? preset.mappings : fallbackMappings;
+      if (!preset?.mappings || typeof preset.mappings !== "object") return fallbackMappings;
+      return Object.fromEntries([...SHORTCUT_IDS].map((id) => [id, String(preset.mappings[id] || "")]));
     } catch {
       return fallbackMappings;
     }
@@ -114,6 +86,12 @@ export function createKeyboardControls(deps) {
     else if (action === "nextL2Palette") stepFile?.("l2", "paletteFile", "l2Palettes", "l2_palettes", "palette", 1);
     else if (action === "crossfaderLeft") stepBlend?.(-1);
     else if (action === "crossfaderRight") stepBlend?.(1);
+    else if (action === "masterUp" || action === "masterDown") {
+      const direction = action === "masterUp" ? 1 : -1;
+      state.master = Math.max(0, Math.min(1, (Number(state.master) || 0) + direction * 0.05));
+      syncControls();
+      commitState();
+    }
     else if (action === "fx1Flash") setKeyboardFxFlash("fx1", event.code, true);
     else if (action === "fx2Flash") setKeyboardFxFlash("fx2", event.code, true);
     else if (action === "masterFlash") setKeyboardFxFlash("fxMaster", event.code, true);
@@ -121,6 +99,12 @@ export function createKeyboardControls(deps) {
     else if (action === "perfPadL2Fx") setKeyboardFxFlash("fx2", event.code, true);
     else if (action === "perfPadMasterFx1") setKeyboardFxFlash("fxMaster", event.code, true);
     else if (action === "perfPadMasterFx2") setKeyboardFxFlash("fxMaster2", event.code, true);
+    else if (action.startsWith("perfPad")) {
+      // The visible performance pads own their momentary press/release rules
+      // (blackout, BPM ratios and FX holds). Reuse that one action path for
+      // keyboard mappings instead of maintaining a second hidden implementation.
+      try { window.__budilightTriggerPadAction?.(action); } catch {}
+    }
   }
 
   function handleShortcutUp(event) {

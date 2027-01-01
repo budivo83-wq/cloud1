@@ -192,6 +192,8 @@ export function createTelemetryBus(options = {}) {
       frameId: Number(metric.outputFrameId || metric.latestFrameId || 0),
       source: String(metric.outputFrameSource || metric.frameBus?.lastSource || "--"),
       frameAgeMs: roundNumber(metric.outputFrameAgeMs || metric.frameBus?.lastFrameAgeMs || 0),
+      renderMs: roundNumber(metric.outputRenderMs || 0),
+      renderer: String(metric.outputRenderer || "--"),
       outputEnabled: Boolean(metric.outputEnabled),
       serialEnabled: Boolean(metric.serialEnabled),
       blockedReason: String(metric.outputBlockedReason || "--"),

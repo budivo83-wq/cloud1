@@ -4,12 +4,14 @@ import { readFileSync } from 'node:fs';
 const GROUPS = {
   core: [
     'check',
+    'check:script-targets',
     'check:gpu-gallery-sync',
     'check:layers',
     'audit:imports',
     'test:contracts',
     'test:shell-runner-output-contract',
     'test:artnet-settings-boundary',
+    'test:settings-mapping-preservation',
     'test:artnet-server-boundary',
     'test:artnet-live-source-policy',
     'test:serial-zero-copy-write',
@@ -20,9 +22,9 @@ const GROUPS = {
     'test:runtime-profile-matrix',
   ],
   frame: ['test:frame-contract', 'test:frame-authority-contract', 'test:output-pipeline-scheduler'],
-  audio: ['test:audio-suite', 'test:audio-performance-contract', 'test:audio-transport-contract'],
+  audio: ['test:audio-suite', 'test:audio-performance-contract', 'test:audio-transport-contract', 'test:audio-frame-cache'],
   startup: ['test:startup-prewarm-contract', 'test:preview-topmost', 'test:quit-contract'],
-  performance: ['test:render-backend-policy', 'test:gpu-hotpath-contract', 'test:cpu-hot-cache-contract', 'test:animation-library-health', 'test:generator-morph-equivalence', 'audit:gpu-readback', 'audit:gpu-shader-complexity', 'test:gpu-readback-stabilization-contract', 'test:gpu-readback-stabilizer', 'test:gpu-prewarm-readback-bridge', 'test:animation-webgl-edge-smoke', 'test:animation-webgl-transition-batch'],
+  performance: ['test:render-backend-policy', 'test:gpu-hotpath-contract', 'test:gpu-scene-audio', 'test:cpu-hot-cache-contract', 'test:animation-library-health', 'audit:gpu-readback', 'audit:gpu-shader-complexity', 'test:gpu-readback-stabilization-contract', 'test:gpu-readback-stabilizer', 'test:gpu-prewarm-readback-bridge', 'test:animation-webgl-edge-smoke', 'test:animation-webgl-transition-batch'],
   output: [
     'test:centered-strip',
     'test:preview-fps-contract',

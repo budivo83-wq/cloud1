@@ -132,7 +132,7 @@ const server = createServer(async (req,res) => {
   if(url.pathname==='/progress') { console.log('[audio-browser] '+url.searchParams.get('phase')); res.end(); return; }
   if(url.pathname==='/audio-analysis.html') { res.setHeader('Content-Type','text/html'); res.end(html); return; }
   if(url.pathname==='/audio_analysis.js') { res.setHeader('Content-Type','text/javascript'); res.end(tracedAudioSource); return; }
-  if(!['/audio_analysis.js','/runtime/audio_analysis_scheduler.js','/audio_analysis.css'].includes(url.pathname)) { res.writeHead(404); res.end(); return; }
+if(!['/audio_analysis.js','/runtime/audio_analysis_scheduler.js','/runtime/audio_bridge_peaks.js','/runtime/audio_analysis_worklet.js','/audio_analysis.css'].includes(url.pathname)) { res.writeHead(404); res.end(); return; }
   try { res.setHeader('Content-Type',url.pathname.endsWith('.css')?'text/css':'text/javascript'); res.end(readFileSync(new URL('.'+url.pathname,publicRoot))); }
   catch { res.writeHead(404); res.end(); }
 });

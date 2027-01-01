@@ -1,14 +1,14 @@
 {
   "version": 2,
   "schema": "animation-library-v2",
-  "updatedAt": "2026-12-04T12:48:47.532Z",
+  "updatedAt": "2026-12-31T06:06:13.662Z",
   "items": [
     {
-      "id": "builtin:shader_air_shards",
-      "name": "Shader Air Shards",
-      "description": "",
-      "file": "shader_air_shards.js",
-      "source": "l1_anims/shader_air_shards.js",
+      "id": "builtin:shader_ambient_moire_tide",
+      "name": "Shader Ambient Moire Tide",
+      "description": "Slow moire currents for intros, pads and atmospheric passages.",
+      "file": "shader_ambient_moire_tide.js",
+      "source": "l1_anims/shader_ambient_moire_tide.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -22,25 +22,40 @@
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 0,
       "layerOrder": {
         "l1": 0,
         "l2": 0
       },
-      "readonly": true,
-      "archived": false,
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
       "gallery": {
+        "savable": true,
+        "favoriteable": true,
         "thumbnail": "runtime",
-        "cacheKey": "gpu-b10fc6defff7"
-      }
+        "cacheKey": "gpu-24c15826e914",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
     },
     {
-      "id": "builtin:shader_aurora_field",
-      "name": "Aurora Cathedral",
-      "description": "Wide aurora curtains with a slow architectural drift.",
-      "file": "shader_aurora_field.js",
-      "source": "l1_anims/shader_aurora_field.js",
+      "id": "builtin:shader_ambient_tide",
+      "name": "Shader Ambient Tide",
+      "description": "Audio-blooming electric petals with treble sparks and kick-reactive core energy.",
+      "file": "shader_ambient_tide.js",
+      "source": "l1_anims/shader_ambient_tide.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -48,13 +63,21 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
+        "audio",
+        "reactive",
+        "melodic",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 1,
       "layerOrder": {
         "l1": 1,
@@ -71,18 +94,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-a2be710b6bd1"
+        "cacheKey": "gpu-bf3bb79ad999",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_bass_choir",
-      "name": "Bass Choir",
-      "description": "Layered resonant rings driven by low-frequency pressure.",
-      "file": "shader_bass_choir.js",
-      "source": "l1_anims/shader_bass_choir.js",
+      "id": "builtin:shader_aurora_blade_reactor",
+      "name": "Shader Aurora Blade Reactor",
+      "description": "Six-layer rotating blade reactor with treble corona, rings and onset flares.",
+      "file": "shader_aurora_blade_reactor.js",
+      "source": "l1_anims/shader_aurora_blade_reactor.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -90,14 +113,21 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "bass",
-        "builtin",
+        "audio",
+        "reactive",
+        "treble",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 2,
       "layerOrder": {
         "l1": 2,
@@ -114,18 +144,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-bd820a0e172b"
+        "cacheKey": "gpu-631991eeb3ef",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_bass_lattice",
-      "name": "Shader Bass Lattice",
-      "description": "",
-      "file": "shader_bass_lattice.js",
-      "source": "l1_anims/shader_bass_lattice.js",
+      "id": "builtin:shader_barcode_horizon",
+      "name": "Shader Barcode Horizon",
+      "description": "A scanning rhythmic horizon of shifting audio bars.",
+      "file": "shader_barcode_horizon.js",
+      "source": "l1_anims/shader_barcode_horizon.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -139,25 +169,40 @@
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 3,
       "layerOrder": {
         "l1": 3,
         "l2": 3
       },
-      "readonly": true,
-      "archived": false,
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
       "gallery": {
+        "savable": true,
+        "favoriteable": true,
         "thumbnail": "runtime",
-        "cacheKey": "gpu-811623a7e78f"
-      }
+        "cacheKey": "gpu-71dfbbf98a20",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
     },
     {
-      "id": "builtin:shader_bass_pressure",
-      "name": "Bass Pressure",
-      "description": "Low-end impact field with a heavy circular push.",
-      "file": "shader_bass_pressure.js",
-      "source": "l1_anims/shader_bass_pressure.js",
+      "id": "builtin:shader_bass_cathedral",
+      "name": "Shader Bass Cathedral",
+      "description": "Deep polar tunnel with beat-phase rings, spectral spokes and impact edges.",
+      "file": "shader_bass_cathedral.js",
+      "source": "l1_anims/shader_bass_cathedral.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -165,13 +210,21 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
+        "audio",
+        "reactive",
+        "beat",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 4,
       "layerOrder": {
         "l1": 4,
@@ -188,18 +241,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-a1f21c2c9af8"
+        "cacheKey": "gpu-8db36584fedf",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_beat_fractal",
-      "name": "Shader Beat Fractal",
-      "description": "",
-      "file": "shader_beat_fractal.js",
-      "source": "l1_anims/shader_beat_fractal.js",
+      "id": "builtin:shader_bass_prism_choir",
+      "name": "Shader Bass Prism Choir",
+      "description": "Low-frequency prisms singing through a geometric choir.",
+      "file": "shader_bass_prism_choir.js",
+      "source": "l1_anims/shader_bass_prism_choir.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -213,25 +266,40 @@
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 5,
       "layerOrder": {
         "l1": 5,
         "l2": 5
       },
-      "readonly": true,
-      "archived": false,
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
       "gallery": {
+        "savable": true,
+        "favoriteable": true,
         "thumbnail": "runtime",
-        "cacheKey": "gpu-a5022de8a175"
-      }
+        "cacheKey": "gpu-5d0a1ef51cf7",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
     },
     {
-      "id": "builtin:shader_bloom_pulse",
-      "name": "Bloom Pulse",
-      "description": "Soft rhythmic radial bloom.",
-      "file": "shader_bloom_pulse.js",
-      "source": "l1_anims/shader_bloom_pulse.js",
+      "id": "builtin:shader_bass_vortex",
+      "name": "Bass Vortex",
+      "description": "Deep rotating vortex with bass-driven shock rings.",
+      "file": "shader_bass_vortex.js",
+      "source": "l1_anims/shader_bass_vortex.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -239,14 +307,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "beat",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 6,
       "layerOrder": {
         "l1": 6,
@@ -263,18 +335,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-70d2a207d605"
+        "cacheKey": "gpu-eac369384aab",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_breakbeat_prism",
-      "name": "Breakbeat Prism",
-      "description": "Angular prism slices with syncopated strobe accents.",
-      "file": "shader_breakbeat_prism.js",
-      "source": "l1_anims/shader_breakbeat_prism.js",
+      "id": "builtin:shader_beatforge_megastructure",
+      "name": "Shader Beatforge Megastructure",
+      "description": "Perspective megastructure with bass towers, moving rails and beat-synced horizon shocks.",
+      "file": "shader_beatforge_megastructure.js",
+      "source": "l1_anims/shader_beatforge_megastructure.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -282,14 +354,22 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
+        "audio",
+        "reactive",
+        "bass",
         "beat",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 7,
       "layerOrder": {
         "l1": 7,
@@ -306,18 +386,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-5245d21ea9aa"
+        "cacheKey": "gpu-152a2ae52ad6",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_broken_beat_orbits",
-      "name": "Broken Beat Orbits",
-      "description": "Off-grid orbiting pulses with broken-beat accents.",
-      "file": "shader_broken_beat_orbits.js",
-      "source": "l1_anims/shader_broken_beat_orbits.js",
+      "id": "builtin:shader_drop_harmonics",
+      "name": "Shader Drop Harmonics",
+      "description": "Smooth spectral ribbon motion shaped by mids, treble and evolving audio energy.",
+      "file": "shader_drop_harmonics.js",
+      "source": "l1_anims/shader_drop_harmonics.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -325,15 +405,21 @@
         "l2"
       ],
       "tags": [
-        "shader",
-        "musical",
-        "beat",
         "builtin",
+        "shader",
         "gpu",
+        "audio",
+        "reactive",
+        "melodic",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 8,
       "layerOrder": {
         "l1": 8,
@@ -350,18 +436,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-c435a2238b91"
+        "cacheKey": "gpu-3d391fc97f52",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_caustics",
-      "name": "Caustics",
-      "description": "Liquid light caustic interference.",
-      "file": "shader_caustics.js",
-      "source": "l1_anims/shader_caustics.js",
+      "id": "builtin:shader_drop_ripple_atlas",
+      "name": "Shader Drop Ripple Atlas",
+      "description": "Concentric impact maps that expand through the full field.",
+      "file": "shader_drop_ripple_atlas.js",
+      "source": "l1_anims/shader_drop_ripple_atlas.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -369,13 +455,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 9,
       "layerOrder": {
         "l1": 9,
@@ -392,18 +483,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-4b9fa9b8004d"
+        "cacheKey": "gpu-7d6b1a815f00",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_circuit_pulse",
-      "name": "Circuit Pulse",
-      "description": "Large electronic grid with rhythmic pulses.",
-      "file": "shader_circuit_pulse.js",
-      "source": "l1_anims/shader_circuit_pulse.js",
+      "id": "builtin:shader_drop_sonic_fracture",
+      "name": "Shader Drop Sonic Fracture",
+      "description": "Impact-triggered radial shards for drops and transitions.",
+      "file": "shader_drop_sonic_fracture.js",
+      "source": "l1_anims/shader_drop_sonic_fracture.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -411,13 +502,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 10,
       "layerOrder": {
         "l1": 10,
@@ -434,18 +530,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-b5bbadb88a46"
+        "cacheKey": "gpu-e8d64faa1be3",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_cosmic_web",
-      "name": "Cosmic Web",
-      "description": "Star-linked web with drifting nodes and connective filaments.",
-      "file": "shader_cosmic_web.js",
-      "source": "l1_anims/shader_cosmic_web.js",
+      "id": "builtin:shader_echo_archipelago",
+      "name": "Shader Echo Archipelago",
+      "description": "Floating audio islands with cascading harmonic echoes.",
+      "file": "shader_echo_archipelago.js",
+      "source": "l1_anims/shader_echo_archipelago.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -453,13 +549,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 11,
       "layerOrder": {
         "l1": 11,
@@ -476,18 +577,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-b89f33ce3a45"
+        "cacheKey": "gpu-a73a61b6b815",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_crystal_lattice",
-      "name": "Crystal Lattice",
-      "description": "Facet network with luminous edges and crystalline shimmer.",
-      "file": "shader_crystal_lattice.js",
-      "source": "l1_anims/shader_crystal_lattice.js",
+      "id": "builtin:shader_electric_flower",
+      "name": "Electric Flower",
+      "description": "Radiant petal bloom with treble shimmer and beat-lit core.",
+      "file": "shader_electric_flower.js",
+      "source": "l1_anims/shader_electric_flower.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -495,41 +596,36 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 12,
       "layerOrder": {
         "l1": 12,
         "l2": 12
       },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-6e5b4e637933"
-      },
       "readonly": true,
-      "archived": false
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-6794d944691c"
+      }
     },
     {
-      "id": "builtin:shader_digital_rain",
-      "name": "Digital Rain",
-      "description": "High-energy procedural data rain.",
-      "file": "shader_digital_rain.js",
-      "source": "l1_anims/shader_digital_rain.js",
+      "id": "builtin:shader_flux_tapestry",
+      "name": "Shader Flux Tapestry",
+      "description": "Interwoven spectral threads reacting to brightness and flux.",
+      "file": "shader_flux_tapestry.js",
+      "source": "l1_anims/shader_flux_tapestry.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -537,13 +633,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 13,
       "layerOrder": {
         "l1": 13,
@@ -560,18 +661,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-41652e349cee"
+        "cacheKey": "gpu-ee6666909a71",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_dream_sequence",
-      "name": "Dream Sequence",
-      "description": "Slow dreamlike sequence of layered musical motifs.",
-      "file": "shader_dream_sequence.js",
-      "source": "l1_anims/shader_dream_sequence.js",
+      "id": "builtin:shader_fractal_wave",
+      "name": "Shader Fractal Wave",
+      "description": "Kick-driven luminous grid with concentric pulse energy for clear LED wall readability.",
+      "file": "shader_fractal_wave.js",
+      "source": "l1_anims/shader_fractal_wave.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -579,15 +680,21 @@
         "l2"
       ],
       "tags": [
-        "shader",
-        "musical",
-        "ambient",
         "builtin",
+        "shader",
         "gpu",
+        "audio",
+        "reactive",
+        "bass",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 14,
       "layerOrder": {
         "l1": 14,
@@ -604,18 +711,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-bd551f3edce1"
+        "cacheKey": "gpu-1e330f1db170",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_drop_mandala",
-      "name": "Shader Drop Mandala",
-      "description": "",
-      "file": "shader_drop_mandala.js",
-      "source": "l1_anims/shader_drop_mandala.js",
+      "id": "builtin:shader_glitch_polyrhythm",
+      "name": "Shader Glitch Polyrhythm",
+      "description": "Beat-resonant mirrored geometry with evolving sectors and a deep central bloom.",
+      "file": "shader_glitch_polyrhythm.js",
+      "source": "l1_anims/shader_glitch_polyrhythm.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -626,28 +733,46 @@
         "builtin",
         "shader",
         "gpu",
+        "audio",
+        "reactive",
+        "melodic",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 15,
       "layerOrder": {
         "l1": 15,
         "l2": 15
       },
-      "readonly": true,
-      "archived": false,
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
       "gallery": {
+        "savable": true,
+        "favoriteable": true,
         "thumbnail": "runtime",
-        "cacheKey": "gpu-84ea5efe7231"
-      }
+        "cacheKey": "gpu-dcdb8325ff82",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
     },
     {
-      "id": "builtin:shader_echo_cathedral",
-      "name": "Echo Cathedral",
-      "description": "Architectural arches and resonant light rays.",
-      "file": "shader_echo_cathedral.js",
-      "source": "l1_anims/shader_echo_cathedral.js",
+      "id": "builtin:shader_groove_radar",
+      "name": "Shader Groove Radar",
+      "description": "Rotating beat and bar sweep with mid and groove energy.",
+      "file": "shader_groove_radar.js",
+      "source": "l1_anims/shader_groove_radar.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -655,14 +780,22 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "ambient",
-        "builtin",
+        "audio",
+        "reactive",
+        "bass",
+        "impact",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 16,
       "layerOrder": {
         "l1": 16,
@@ -679,18 +812,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-37fd56b32fe1"
+        "cacheKey": "gpu-9e9dbf47a2ee",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_echo_chimes",
-      "name": "Echo Chimes",
-      "description": "Bell-like echoes crossing a slowly shifting room.",
-      "file": "shader_echo_chimes.js",
-      "source": "l1_anims/shader_echo_chimes.js",
+      "id": "builtin:shader_harmonic_mandala",
+      "name": "Shader Harmonic Mandala",
+      "description": "Layered harmonic petals and resonant rings for melodic sections.",
+      "file": "shader_harmonic_mandala.js",
+      "source": "l1_anims/shader_harmonic_mandala.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -698,15 +831,18 @@
         "l2"
       ],
       "tags": [
-        "shader",
-        "musical",
-        "ambient",
         "builtin",
+        "shader",
         "gpu",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 17,
       "layerOrder": {
         "l1": 17,
@@ -723,18 +859,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-fb6077a611da"
+        "cacheKey": "gpu-b1fa4c8a810d",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_electric_storm",
-      "name": "Electric Storm",
-      "description": "Branching electric storm filaments.",
-      "file": "shader_electric_storm.js",
-      "source": "l1_anims/shader_electric_storm.js",
+      "id": "builtin:shader_holographic_city",
+      "name": "Shader Holographic City",
+      "description": "Perspective hologram grid with reactive skyline, energy horizon and impact signals.",
+      "file": "shader_holographic_city.js",
+      "source": "l1_anims/shader_holographic_city.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -742,13 +878,22 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
+        "audio",
+        "reactive",
+        "treble",
+        "impact",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 18,
       "layerOrder": {
         "l1": 18,
@@ -765,18 +910,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-24e3634df501"
+        "cacheKey": "gpu-cc2e673f5eb2",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_euclidean_stars",
-      "name": "Euclidean Stars",
-      "description": "Orbital sparks distributed in evolving Euclidean rhythms.",
-      "file": "shader_euclidean_stars.js",
-      "source": "l1_anims/shader_euclidean_stars.js",
+      "id": "builtin:shader_hyperdrive_singularity",
+      "name": "Shader Hyperdrive Singularity",
+      "description": "Black-hole accretion reactor with spiral energy, bass gravity and impact jets.",
+      "file": "shader_hyperdrive_singularity.js",
+      "source": "l1_anims/shader_hyperdrive_singularity.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -784,14 +929,22 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
+        "audio",
+        "reactive",
+        "impact",
         "beat",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 19,
       "layerOrder": {
         "l1": 19,
@@ -808,18 +961,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-b167c27c4f56"
+        "cacheKey": "gpu-5d4cda9149c0",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_fractal_bloom",
-      "name": "Fractal Bloom",
-      "description": "Recursive fractal flower bloom.",
-      "file": "shader_fractal_bloom.js",
-      "source": "l1_anims/shader_fractal_bloom.js",
+      "id": "builtin:shader_chroma_kaleido_engine",
+      "name": "Shader Chroma Kaleido Engine",
+      "description": "Rotating kaleidoscopic sectors with beat-locked chroma bands.",
+      "file": "shader_chroma_kaleido_engine.js",
+      "source": "l1_anims/shader_chroma_kaleido_engine.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -827,13 +980,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 20,
       "layerOrder": {
         "l1": 20,
@@ -850,18 +1008,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-5f535fecdb2f"
+        "cacheKey": "gpu-b0a6469472c5",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_fractal_chorus",
-      "name": "Fractal Chorus",
-      "description": "Layered folded geometry that drifts like a harmonic chorus.",
-      "file": "shader_fractal_chorus.js",
-      "source": "l1_anims/shader_fractal_chorus.js",
+      "id": "builtin:shader_chromatic_tunnel",
+      "name": "Chromatic Tunnel",
+      "description": "Deep prismatic tunnel with beat rings and treble spokes.",
+      "file": "shader_chromatic_tunnel.js",
+      "source": "l1_anims/shader_chromatic_tunnel.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -869,42 +1027,36 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "fractal",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 21,
       "layerOrder": {
         "l1": 21,
         "l2": 21
       },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-18cad261a3aa"
-      },
       "readonly": true,
-      "archived": false
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-f6a1891bc5f4"
+      }
     },
     {
-      "id": "builtin:shader_fractal_tunnel",
-      "name": "Fractal Monolith",
-      "description": "Long tunnel folds and deep perspective rings.",
-      "file": "shader_fractal_tunnel.js",
-      "source": "l1_anims/shader_fractal_tunnel.js",
+      "id": "builtin:shader_kick_comet",
+      "name": "Shader Kick Comet",
+      "description": "Moving impact head and luminous trail for kick and onset accents.",
+      "file": "shader_kick_comet.js",
+      "source": "l1_anims/shader_kick_comet.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -912,13 +1064,22 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
+        "audio",
+        "reactive",
+        "flux",
+        "drop",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 22,
       "layerOrder": {
         "l1": 22,
@@ -935,18 +1096,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-cda25c6e53f6"
+        "cacheKey": "gpu-780271632e1c",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_glitch_sync",
-      "name": "Glitch Sync",
-      "description": "Synchronized scanline glitch field.",
-      "file": "shader_glitch_sync.js",
-      "source": "l1_anims/shader_glitch_sync.js",
+      "id": "builtin:shader_laser_bloom_engine",
+      "name": "Shader Laser Bloom Engine",
+      "description": "High-energy radial laser array with spectral spokes, lens bloom and onset spikes.",
+      "file": "shader_laser_bloom_engine.js",
+      "source": "l1_anims/shader_laser_bloom_engine.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -954,14 +1115,22 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "musical",
-        "builtin",
+        "audio",
+        "reactive",
+        "treble",
+        "impact",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 23,
       "layerOrder": {
         "l1": 23,
@@ -978,18 +1147,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-d52677736823"
+        "cacheKey": "gpu-48bf0560253f",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_glitch_weave",
-      "name": "Glitch Weave",
-      "description": "Scanline weave with controlled digital tearing.",
-      "file": "shader_glitch_weave.js",
-      "source": "l1_anims/shader_glitch_weave.js",
+      "id": "builtin:shader_liquid_ribbons",
+      "name": "Liquid Ribbons",
+      "description": "Fluid spectral ribbons that breathe with mid energy and phrase motion.",
+      "file": "shader_liquid_ribbons.js",
+      "source": "l1_anims/shader_liquid_ribbons.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -997,41 +1166,36 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 24,
       "layerOrder": {
         "l1": 24,
         "l2": 24
       },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-ad2b6299cc65"
-      },
       "readonly": true,
-      "archived": false
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-7599459be446"
+      }
     },
     {
-      "id": "builtin:shader_golden_arpeggio",
-      "name": "Golden Arpeggio",
-      "description": "Golden diagonal arpeggios with evolving syncopation.",
-      "file": "shader_golden_arpeggio.js",
-      "source": "l1_anims/shader_golden_arpeggio.js",
+      "id": "builtin:shader_lissajous_cascade",
+      "name": "Lissajous Cascade",
+      "description": "Layered melodic curves that cascade with the beat phase.",
+      "file": "shader_lissajous_cascade.js",
+      "source": "l1_anims/shader_lissajous_cascade.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1039,15 +1203,18 @@
         "l2"
       ],
       "tags": [
-        "shader",
-        "musical",
-        "beat",
         "builtin",
+        "shader",
         "gpu",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 25,
       "layerOrder": {
         "l1": 25,
@@ -1064,18 +1231,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-8739af224f28"
+        "cacheKey": "gpu-8d48c83b62b0",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_groove_wormhole",
-      "name": "Shader Groove Wormhole",
-      "description": "",
-      "file": "shader_groove_wormhole.js",
-      "source": "l1_anims/shader_groove_wormhole.js",
+      "id": "builtin:shader_melodic_constellation",
+      "name": "Shader Melodic Constellation",
+      "description": "Orbiting tonal points responding to mid, treble and onset.",
+      "file": "shader_melodic_constellation.js",
+      "source": "l1_anims/shader_melodic_constellation.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1089,25 +1256,40 @@
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 26,
       "layerOrder": {
         "l1": 26,
         "l2": 26
       },
-      "readonly": true,
-      "archived": false,
+      "prewarm": {
+        "priority": 40,
+        "mode": "idle-neighbor",
+        "samplePoints": 48,
+        "warmOnSelect": true,
+        "warmNeighbors": true
+      },
       "gallery": {
+        "savable": true,
+        "favoriteable": true,
         "thumbnail": "runtime",
-        "cacheKey": "gpu-dd8b6596db01"
-      }
+        "cacheKey": "gpu-7f733e067307",
+        "albumIds": []
+      },
+      "readonly": true,
+      "archived": false
     },
     {
-      "id": "builtin:shader_harmonic_radar",
-      "name": "Harmonic Radar",
-      "description": "Rotating harmonic radar with spectral echoes.",
-      "file": "shader_harmonic_radar.js",
-      "source": "l1_anims/shader_harmonic_radar.js",
+      "id": "builtin:shader_melodic_orbital_score",
+      "name": "Shader Melodic Orbital Score",
+      "description": "Orbiting note-like particles shaped by bar phase and mid energy.",
+      "file": "shader_melodic_orbital_score.js",
+      "source": "l1_anims/shader_melodic_orbital_score.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1115,14 +1297,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "musical",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 27,
       "layerOrder": {
         "l1": 27,
@@ -1139,18 +1325,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-d544cb8fb5a2"
+        "cacheKey": "gpu-b825caad5416",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_harmonic_spiral",
-      "name": "Harmonic Spiral",
-      "description": "Nested harmonic spiral with shifting overtones.",
-      "file": "shader_harmonic_spiral.js",
-      "source": "l1_anims/shader_harmonic_spiral.js",
+      "id": "builtin:shader_microtonal_spiral",
+      "name": "Shader Microtonal Spiral",
+      "description": "A fine spiral instrument tuned by phase and mid energy.",
+      "file": "shader_microtonal_spiral.js",
+      "source": "l1_anims/shader_microtonal_spiral.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1158,14 +1344,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "melodic",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 28,
       "layerOrder": {
         "l1": 28,
@@ -1182,18 +1372,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-ac64303e3bfa"
+        "cacheKey": "gpu-7745689ab9c8",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_harmonic_veil",
-      "name": "Harmonic Veil",
-      "description": "Transparent harmonic veils with counter-moving overtone bands.",
-      "file": "shader_harmonic_veil.js",
-      "source": "l1_anims/shader_harmonic_veil.js",
+      "id": "builtin:shader_nebula_rift",
+      "name": "Nebula Rift",
+      "description": "Layered cosmic mist with a bright audio-reactive singularity.",
+      "file": "shader_nebula_rift.js",
+      "source": "l1_anims/shader_nebula_rift.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1201,43 +1391,36 @@
         "l2"
       ],
       "tags": [
-        "shader",
-        "musical",
-        "ambient",
         "builtin",
+        "shader",
         "gpu",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 29,
       "layerOrder": {
         "l1": 29,
         "l2": 29
       },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-512abd66bde7"
-      },
       "readonly": true,
-      "archived": false
+      "archived": false,
+      "gallery": {
+        "thumbnail": "runtime",
+        "cacheKey": "gpu-843e4f989c92"
+      }
     },
     {
-      "id": "builtin:shader_helix_drive",
-      "name": "Helix Drive",
-      "description": "Rotating double-helix energy drive.",
-      "file": "shader_helix_drive.js",
-      "source": "l1_anims/shader_helix_drive.js",
+      "id": "builtin:shader_orbit_bloom",
+      "name": "Shader Orbit Bloom",
+      "description": "Groove-driven orbiting bloom.",
+      "file": "shader_orbit_bloom.js",
+      "source": "l1_anims/shader_orbit_bloom.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1245,13 +1428,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 30,
       "layerOrder": {
         "l1": 30,
@@ -1268,18 +1456,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-848cf5fccb3f"
+        "cacheKey": "gpu-2fa3f4e3e9d3",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_hologram_grid",
-      "name": "Hologram Grid",
-      "description": "Scanning holographic wireframe grid.",
-      "file": "shader_hologram_grid.js",
-      "source": "l1_anims/shader_hologram_grid.js",
+      "id": "builtin:shader_percussion_orchard",
+      "name": "Shader Percussion Orchard",
+      "description": "Moving impact nodes arranged as a rhythmic living field.",
+      "file": "shader_percussion_orchard.js",
+      "source": "l1_anims/shader_percussion_orchard.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1287,13 +1475,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 31,
       "layerOrder": {
         "l1": 31,
@@ -1310,18 +1503,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-b93d69957fc5"
+        "cacheKey": "gpu-833409399cf6",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_chord_rain",
-      "name": "Chord Rain",
-      "description": "Falling chord notes across the field.",
-      "file": "shader_chord_rain.js",
-      "source": "l1_anims/shader_chord_rain.js",
+      "id": "builtin:shader_phase_weave",
+      "name": "Shader Phase Weave",
+      "description": "Crossing phase threads that breathe with bars and energy.",
+      "file": "shader_phase_weave.js",
+      "source": "l1_anims/shader_phase_weave.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1329,15 +1522,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "musical",
-        "melodic",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 32,
       "layerOrder": {
         "l1": 32,
@@ -1354,18 +1550,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-3018051fc9a1"
+        "cacheKey": "gpu-8a983c5d6f65",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_chordal_bloom",
-      "name": "Chordal Bloom",
-      "description": "Three-note chord blooms that breathe in overlapping phrases.",
-      "file": "shader_chordal_bloom.js",
-      "source": "l1_anims/shader_chordal_bloom.js",
+      "id": "builtin:shader_prism_field",
+      "name": "Shader Prism Field",
+      "description": "Audio-reactive radial prism field.",
+      "file": "shader_prism_field.js",
+      "source": "l1_anims/shader_prism_field.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1373,15 +1569,18 @@
         "l2"
       ],
       "tags": [
-        "shader",
-        "musical",
-        "melodic",
         "builtin",
+        "shader",
         "gpu",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 33,
       "layerOrder": {
         "l1": 33,
@@ -1398,18 +1597,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-cae0589cecfc"
+        "cacheKey": "gpu-0253871dc66a",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_chroma_vortex",
-      "name": "Chroma Vortex",
-      "description": "Chromatic spiral vortex tunnel.",
-      "file": "shader_chroma_vortex.js",
-      "source": "l1_anims/shader_chroma_vortex.js",
+      "id": "builtin:shader_pulse_grid",
+      "name": "Shader Pulse Grid",
+      "description": "Beat-locked luminous grid with four manual and audio-reactive controls.",
+      "file": "shader_pulse_grid.js",
+      "source": "l1_anims/shader_pulse_grid.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1417,13 +1616,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 34,
       "layerOrder": {
         "l1": 34,
@@ -1440,18 +1644,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-56fc4a395960"
+        "cacheKey": "gpu-7ba25eaa594b",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_ion_bloom",
-      "name": "Ion Bloom",
-      "description": "Radial plasma bloom with electric nodes.",
-      "file": "shader_ion_bloom.js",
-      "source": "l1_anims/shader_ion_bloom.js",
+      "id": "builtin:shader_quantum_bloom",
+      "name": "Shader Quantum Bloom",
+      "description": "Nested audio-reactive shells with onset rays and bar-synchronized expansion.",
+      "file": "shader_quantum_bloom.js",
+      "source": "l1_anims/shader_quantum_bloom.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1459,13 +1663,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 35,
       "layerOrder": {
         "l1": 35,
@@ -1482,18 +1691,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-abde7976d0f9"
+        "cacheKey": "gpu-4c49766af16b",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_kaleidoscope",
-      "name": "Kaleidoscope",
-      "description": "Mirrored radial kaleidoscope facets.",
-      "file": "shader_kaleidoscope.js",
-      "source": "l1_anims/shader_kaleidoscope.js",
+      "id": "builtin:shader_quantum_shatterwave",
+      "name": "Shader Quantum Shatterwave",
+      "description": "Exploding shard lattice with nested radial waves, impact energy and crystalline breakup.",
+      "file": "shader_quantum_shatterwave.js",
+      "source": "l1_anims/shader_quantum_shatterwave.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1501,13 +1710,22 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
+        "audio",
+        "reactive",
+        "impact",
+        "beat",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 36,
       "layerOrder": {
         "l1": 36,
@@ -1524,18 +1742,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-831157f210ae"
+        "cacheKey": "gpu-d0df1d73ab8d",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_kick_comet",
-      "name": "Shader Kick Comet",
-      "description": "",
-      "file": "shader_kick_comet.js",
-      "source": "l1_anims/shader_kick_comet.js",
+      "id": "builtin:shader_resonant_kaleidoscope",
+      "name": "Resonant Kaleidoscope",
+      "description": "Symmetric mirrored rays and ring harmonics for melodic passages.",
+      "file": "shader_resonant_kaleidoscope.js",
+      "source": "l1_anims/shader_resonant_kaleidoscope.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1549,7 +1767,12 @@
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 37,
       "layerOrder": {
         "l1": 37,
@@ -1559,15 +1782,15 @@
       "archived": false,
       "gallery": {
         "thumbnail": "runtime",
-        "cacheKey": "gpu-64ace4d74ede"
+        "cacheKey": "gpu-6453ecc219cf"
       }
     },
     {
-      "id": "builtin:shader_kick_mandala",
-      "name": "Kick Mandala",
-      "description": "Kick-driven radial mandala with punch pulses.",
-      "file": "shader_kick_mandala.js",
-      "source": "l1_anims/shader_kick_mandala.js",
+      "id": "builtin:shader_rhythm_circuit_city",
+      "name": "Shader Rhythm Circuit City",
+      "description": "Perspective circuit skyline with beat-synchronised rails and towers.",
+      "file": "shader_rhythm_circuit_city.js",
+      "source": "l1_anims/shader_rhythm_circuit_city.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1575,15 +1798,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "musical",
-        "beat",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 38,
       "layerOrder": {
         "l1": 38,
@@ -1600,18 +1826,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-14bc018a120d"
+        "cacheKey": "gpu-a5b100fc4522",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_kick_vortex",
-      "name": "Kick Vortex",
-      "description": "Spinning impact rings with punchy radial motion.",
-      "file": "shader_kick_vortex.js",
-      "source": "l1_anims/shader_kick_vortex.js",
+      "id": "builtin:shader_rhythm_mosaic",
+      "name": "Shader Rhythm Mosaic",
+      "description": "Beat-pulsed tile field with evolving cells, borders and onset accents.",
+      "file": "shader_rhythm_mosaic.js",
+      "source": "l1_anims/shader_rhythm_mosaic.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1619,13 +1845,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 39,
       "layerOrder": {
         "l1": 39,
@@ -1642,18 +1873,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-f82e8ed95ca0"
+        "cacheKey": "gpu-db8a8f5483cd",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_laser_cells",
-      "name": "Laser Cells",
-      "description": "Grid pulses with sharp luminous lattice cells.",
-      "file": "shader_laser_cells.js",
-      "source": "l1_anims/shader_laser_cells.js",
+      "id": "builtin:shader_riftstorm",
+      "name": "Shader Riftstorm",
+      "description": "Turbulent multi-octave storm field with spectral cracks and drop shockwaves.",
+      "file": "shader_riftstorm.js",
+      "source": "l1_anims/shader_riftstorm.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1661,13 +1892,22 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
+        "audio",
+        "reactive",
+        "flux",
+        "drop",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 40,
       "layerOrder": {
         "l1": 40,
@@ -1684,18 +1924,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-763c8b39475a"
+        "cacheKey": "gpu-b1bc211fe3b4",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_liquid_chords",
-      "name": "Liquid Chords",
-      "description": "Interfering fluid waves shaped like moving chords.",
-      "file": "shader_liquid_chords.js",
-      "source": "l1_anims/shader_liquid_chords.js",
+      "id": "builtin:shader_spectral_helix",
+      "name": "Shader Spectral Helix",
+      "description": "Nested logarithmic helices driven by treble and spectral flux.",
+      "file": "shader_spectral_helix.js",
+      "source": "l1_anims/shader_spectral_helix.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1703,14 +1943,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "melodic",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 41,
       "layerOrder": {
         "l1": 41,
@@ -1727,18 +1971,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-0cee94559c0a"
+        "cacheKey": "gpu-d12eba8b3d83",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_liquid_chrome",
-      "name": "Liquid Chrome",
-      "description": "Reflective liquid flow with high-contrast sheen.",
-      "file": "shader_liquid_chrome.js",
-      "source": "l1_anims/shader_liquid_chrome.js",
+      "id": "builtin:shader_spectral_rain",
+      "name": "Shader Spectral Rain",
+      "description": "Layered falling frequency streams with flux-driven density and luminous tails.",
+      "file": "shader_spectral_rain.js",
+      "source": "l1_anims/shader_spectral_rain.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1746,13 +1990,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 42,
       "layerOrder": {
         "l1": 42,
@@ -1769,18 +2018,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-1efc99b5b425"
+        "cacheKey": "gpu-da1cf77658f5",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_liquid_metal",
-      "name": "Liquid Metal",
-      "description": "Molten metallic wave field.",
-      "file": "shader_liquid_metal.js",
-      "source": "l1_anims/shader_liquid_metal.js",
+      "id": "builtin:shader_stellar_gate",
+      "name": "Stellar Gate",
+      "description": "Onset and air-reactive stellar gate.",
+      "file": "shader_stellar_gate.js",
+      "source": "l1_anims/shader_stellar_gate.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1788,13 +2037,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 43,
       "layerOrder": {
         "l1": 43,
@@ -1811,18 +2065,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-0133fd5c8ce2"
+        "cacheKey": "gpu-5752688a6532",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_luminous_counterpoint",
-      "name": "Luminous Counterpoint",
-      "description": "Crossing melodic lines in luminous counterpoint.",
-      "file": "shader_luminous_counterpoint.js",
-      "source": "l1_anims/shader_luminous_counterpoint.js",
+      "id": "builtin:shader_subbass_waveforms",
+      "name": "Shader Subbass Waveforms",
+      "description": "Low-end wave bands breathing with bass and kick.",
+      "file": "shader_subbass_waveforms.js",
+      "source": "l1_anims/shader_subbass_waveforms.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1830,15 +2084,18 @@
         "l2"
       ],
       "tags": [
-        "shader",
-        "musical",
-        "melodic",
         "builtin",
+        "shader",
         "gpu",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 44,
       "layerOrder": {
         "l1": 44,
@@ -1855,18 +2112,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-86282e29dcdc"
+        "cacheKey": "gpu-84d3fbbd15d0",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_magnetic_field",
-      "name": "Magnetic Field",
-      "description": "Dual-field swirl lines with a heavy field curl.",
-      "file": "shader_magnetic_field.js",
-      "source": "l1_anims/shader_magnetic_field.js",
+      "id": "builtin:shader_syncopated_lattice",
+      "name": "Shader Syncopated Lattice",
+      "description": "Interlocking rhythm lattice with groove-sensitive phase gates.",
+      "file": "shader_syncopated_lattice.js",
+      "source": "l1_anims/shader_syncopated_lattice.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1874,13 +2131,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 45,
       "layerOrder": {
         "l1": 45,
@@ -1897,18 +2159,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-b76a7f7c8c06"
+        "cacheKey": "gpu-8bfc1ebf5d80",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_melodic_constellation",
-      "name": "Melodic Constellation",
-      "description": "Slow constellation phrases with drifting harmonic stars.",
-      "file": "shader_melodic_constellation.js",
-      "source": "l1_anims/shader_melodic_constellation.js",
+      "id": "builtin:shader_syncopated_prism",
+      "name": "Shader Syncopated Prism",
+      "description": "Angular bands locking to beat and syncopated kick pulses.",
+      "file": "shader_syncopated_prism.js",
+      "source": "l1_anims/shader_syncopated_prism.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1916,15 +2178,18 @@
         "l2"
       ],
       "tags": [
-        "shader",
-        "musical",
-        "melodic",
         "builtin",
+        "shader",
         "gpu",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 46,
       "layerOrder": {
         "l1": 46,
@@ -1941,18 +2206,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-3ab3cefd1258"
+        "cacheKey": "gpu-a2d8f731bbce",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_melodic_prism",
-      "name": "Melodic Prism",
-      "description": "Prismatic melodic rings and glow.",
-      "file": "shader_melodic_prism.js",
-      "source": "l1_anims/shader_melodic_prism.js",
+      "id": "builtin:shader_treble_cathedral",
+      "name": "Shader Treble Cathedral",
+      "description": "Bright harmonic arches and columns driven by treble and air.",
+      "file": "shader_treble_cathedral.js",
+      "source": "l1_anims/shader_treble_cathedral.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -1960,15 +2225,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "musical",
-        "melodic",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 47,
       "layerOrder": {
         "l1": 47,
@@ -1985,18 +2253,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-04ed5e073ef5"
+        "cacheKey": "gpu-fcef61904836",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_melodic_smoke",
-      "name": "Melodic Smoke",
-      "description": "Flowing noise filaments with slow melodic drift.",
-      "file": "shader_melodic_smoke.js",
-      "source": "l1_anims/shader_melodic_smoke.js",
+      "id": "builtin:shader_treble_prism_rain",
+      "name": "Treble Prism Rain",
+      "description": "Fast spectral columns and prismatic high-frequency shimmer.",
+      "file": "shader_treble_prism_rain.js",
+      "source": "l1_anims/shader_treble_prism_rain.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -2004,14 +2272,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "melodic",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 48,
       "layerOrder": {
         "l1": 48,
@@ -2028,18 +2300,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-da60a1eab449"
+        "cacheKey": "gpu-6c5d67e60a96",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_moire_rings",
-      "name": "Moire Rings",
-      "description": "Large scale interference rings with slow phase drift.",
-      "file": "shader_moire_rings.js",
-      "source": "l1_anims/shader_moire_rings.js",
+      "id": "builtin:shader_vocal_lattice",
+      "name": "Shader Vocal Lattice",
+      "description": "Interlocking harmonic lattice shaped by midrange and air.",
+      "file": "shader_vocal_lattice.js",
+      "source": "l1_anims/shader_vocal_lattice.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -2047,13 +2319,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 49,
       "layerOrder": {
         "l1": 49,
@@ -2070,18 +2347,18 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-19feb44e33f0"
+        "cacheKey": "gpu-a1db58f7d9c9",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false
     },
     {
-      "id": "builtin:shader_nebula",
-      "name": "Nebula Vault",
-      "description": "Dense cloud bloom with floating stellar grain.",
-      "file": "shader_nebula.js",
-      "source": "l1_anims/shader_nebula.js",
+      "id": "builtin:shader_vocal_topography",
+      "name": "Shader Vocal Topography",
+      "description": "Contour lines shaped by harmonic voice-like motion.",
+      "file": "shader_vocal_topography.js",
+      "source": "l1_anims/shader_vocal_topography.js",
       "kind": "module",
       "origin": "builtin",
       "enabledFor": [
@@ -2089,13 +2366,18 @@
         "l2"
       ],
       "tags": [
+        "builtin",
         "shader",
         "gpu",
-        "builtin",
         "l1",
         "l2"
       ],
-      "params": [],
+      "params": [
+        "Scale",
+        "Speed",
+        "Shape",
+        "Intensity"
+      ],
       "order": 50,
       "layerOrder": {
         "l1": 50,
@@ -2112,1203 +2394,8 @@
         "savable": true,
         "favoriteable": true,
         "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-5489d2eef1a2"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_neon_orbit",
-      "name": "Neon Orbit",
-      "description": "Glowing orbital laser rings.",
-      "file": "shader_neon_orbit.js",
-      "source": "l1_anims/shader_neon_orbit.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 51,
-      "layerOrder": {
-        "l1": 51,
-        "l2": 51
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-607ff5e85710"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_neon_tidal_field",
-      "name": "Shader Neon Tidal Field",
-      "description": "",
-      "file": "shader_neon_tidal_field.js",
-      "source": "l1_anims/shader_neon_tidal_field.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "builtin",
-        "shader",
-        "gpu",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 52,
-      "layerOrder": {
-        "l1": 52,
-        "l2": 52
-      },
-      "readonly": true,
-      "archived": false,
-      "gallery": {
-        "thumbnail": "runtime",
-        "cacheKey": "gpu-8d115697c296"
-      }
-    },
-    {
-      "id": "builtin:shader_offbeat_orbits",
-      "name": "Offbeat Orbits",
-      "description": "Off-grid orbiting pulses.",
-      "file": "shader_offbeat_orbits.js",
-      "source": "l1_anims/shader_offbeat_orbits.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "musical",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 53,
-      "layerOrder": {
-        "l1": 53,
-        "l2": 53
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-b5e88127230d"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_phase_ribbons",
-      "name": "Phase Ribbons",
-      "description": "Stacked ribbons that bend and phase across the frame.",
-      "file": "shader_phase_ribbons.js",
-      "source": "l1_anims/shader_phase_ribbons.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 54,
-      "layerOrder": {
-        "l1": 54,
-        "l2": 54
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-fd3bb569a36e"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_phase_tunnel",
-      "name": "Shader Phase Tunnel",
-      "description": "",
-      "file": "shader_phase_tunnel.js",
-      "source": "l1_anims/shader_phase_tunnel.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "builtin",
-        "shader",
-        "gpu",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 55,
-      "layerOrder": {
-        "l1": 55,
-        "l2": 55
-      },
-      "readonly": true,
-      "archived": false,
-      "gallery": {
-        "thumbnail": "runtime",
-        "cacheKey": "gpu-8d6abc408258"
-      }
-    },
-    {
-      "id": "builtin:shader_photon_tunnel",
-      "name": "Photon Tunnel",
-      "description": "High-speed photon tunnel streaks.",
-      "file": "shader_photon_tunnel.js",
-      "source": "l1_anims/shader_photon_tunnel.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 56,
-      "layerOrder": {
-        "l1": 56,
-        "l2": 56
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-852eb01241f9"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_plasma_iq",
-      "name": "Plasma IQ",
-      "description": "Iterated plasma field with animated escape.",
-      "file": "shader_plasma_iq.js",
-      "source": "l1_anims/shader_plasma_iq.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 57,
-      "layerOrder": {
-        "l1": 57,
-        "l2": 57
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-657bbb0126e3"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_polymeter_spiral",
-      "name": "Polymeter Spiral",
-      "description": "Spiral motion with interlocking meters.",
-      "file": "shader_polymeter_spiral.js",
-      "source": "l1_anims/shader_polymeter_spiral.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "musical",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 58,
-      "layerOrder": {
-        "l1": 58,
-        "l2": 58
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-7055bc43bcd1"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_polyrhythm_orbit",
-      "name": "Polyrhythm Orbit",
-      "description": "Interlocking orbital voices with evolving polyrhythmic motion.",
-      "file": "shader_polyrhythm_orbit.js",
-      "source": "l1_anims/shader_polyrhythm_orbit.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 59,
-      "layerOrder": {
-        "l1": 59,
-        "l2": 59
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-f58eeada7670"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_polyrhythm_ribbons",
-      "name": "Polyrhythm Ribbons",
-      "description": "Interlocking ribbons with nonrepeating polyrhythmic motion.",
-      "file": "shader_polyrhythm_ribbons.js",
-      "source": "l1_anims/shader_polyrhythm_ribbons.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "musical",
-        "beat",
-        "builtin",
-        "gpu",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 60,
-      "layerOrder": {
-        "l1": 60,
-        "l2": 60
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-31fd311872f6"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_pulse_rings",
-      "name": "Pulse Rings",
-      "description": "Expanding concentric bass pulses.",
-      "file": "shader_pulse_rings.js",
-      "source": "l1_anims/shader_pulse_rings.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 61,
-      "layerOrder": {
-        "l1": 61,
-        "l2": 61
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-d168de679569"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_rave_slicer",
-      "name": "Rave Slicer",
-      "description": "Angular cut planes and strobing diagonal slices.",
-      "file": "shader_rave_slicer.js",
-      "source": "l1_anims/shader_rave_slicer.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 62,
-      "layerOrder": {
-        "l1": 62,
-        "l2": 62
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-83cbbf2b6fb9"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_reaction_diffusion",
-      "name": "Reaction Diffusion",
-      "description": "Organic feedback-like reaction field.",
-      "file": "shader_reaction_diffusion.js",
-      "source": "l1_anims/shader_reaction_diffusion.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 63,
-      "layerOrder": {
-        "l1": 63,
-        "l2": 63
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-993488f0eeb7"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_resonant_mesh",
-      "name": "Resonant Mesh",
-      "description": "Interference mesh shaped by resonant tones.",
-      "file": "shader_resonant_mesh.js",
-      "source": "l1_anims/shader_resonant_mesh.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "musical",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 64,
-      "layerOrder": {
-        "l1": 64,
-        "l2": 64
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-c2034bd06d87"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_rhythm_matrix",
-      "name": "Rhythm Matrix",
-      "description": "Deterministic beat-synced light cells.",
-      "file": "shader_rhythm_matrix.js",
-      "source": "l1_anims/shader_rhythm_matrix.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 65,
-      "layerOrder": {
-        "l1": 65,
-        "l2": 65
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-91042e569df0"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_rhythm_ribbons",
-      "name": "Shader Rhythm Ribbons",
-      "description": "",
-      "file": "shader_rhythm_ribbons.js",
-      "source": "l1_anims/shader_rhythm_ribbons.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "builtin",
-        "shader",
-        "gpu",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 66,
-      "layerOrder": {
-        "l1": 66,
-        "l2": 66
-      },
-      "readonly": true,
-      "archived": false,
-      "gallery": {
-        "thumbnail": "runtime",
-        "cacheKey": "gpu-5dfce292d0f0"
-      }
-    },
-    {
-      "id": "builtin:shader_smoke_vortex",
-      "name": "Smoke Crown",
-      "description": "Volumetric smoke vortex with a bright central eye.",
-      "file": "shader_smoke_vortex.js",
-      "source": "l1_anims/shader_smoke_vortex.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 67,
-      "layerOrder": {
-        "l1": 67,
-        "l2": 67
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-b832a4409a47"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_solar_fluid",
-      "name": "Solar Furnace",
-      "description": "Solar fluid flare with a burning core and molten flow.",
-      "file": "shader_solar_fluid.js",
-      "source": "l1_anims/shader_solar_fluid.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 68,
-      "layerOrder": {
-        "l1": 68,
-        "l2": 68
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-435a0fcfc79e"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_sonic_spikes",
-      "name": "Sonic Spikes",
-      "description": "Radial audio-reactive spike fan.",
-      "file": "shader_sonic_spikes.js",
-      "source": "l1_anims/shader_sonic_spikes.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 69,
-      "layerOrder": {
-        "l1": 69,
-        "l2": 69
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-2ab2300b5567"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_spectral_bloom",
-      "name": "Spectral Bloom",
-      "description": "Layered spectral bloom bands.",
-      "file": "shader_spectral_bloom.js",
-      "source": "l1_anims/shader_spectral_bloom.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "musical",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 70,
-      "layerOrder": {
-        "l1": 70,
-        "l2": 70
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-8a7e26e1de23"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_spectral_orbit",
-      "name": "Shader Spectral Orbit",
-      "description": "",
-      "file": "shader_spectral_orbit.js",
-      "source": "l1_anims/shader_spectral_orbit.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "builtin",
-        "shader",
-        "gpu",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 71,
-      "layerOrder": {
-        "l1": 71,
-        "l2": 71
-      },
-      "readonly": true,
-      "archived": false,
-      "gallery": {
-        "thumbnail": "runtime",
-        "cacheKey": "gpu-897fad598a02"
-      }
-    },
-    {
-      "id": "builtin:shader_spectrum_tunnel",
-      "name": "Spectrum Tunnel",
-      "description": "Broadband tunnel with saturated color bands and depth.",
-      "file": "shader_spectrum_tunnel.js",
-      "source": "l1_anims/shader_spectrum_tunnel.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 72,
-      "layerOrder": {
-        "l1": 72,
-        "l2": 72
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-e0986029b15c"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_strobe_prism",
-      "name": "Strobe Prism",
-      "description": "Angular prism strobe with beat gates.",
-      "file": "shader_strobe_prism.js",
-      "source": "l1_anims/shader_strobe_prism.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 73,
-      "layerOrder": {
-        "l1": 73,
-        "l2": 73
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-2b8602064535"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_subbass_waves",
-      "name": "Subbass Waves",
-      "description": "Deep rolling subbass waves with pressure swells.",
-      "file": "shader_subbass_waves.js",
-      "source": "l1_anims/shader_subbass_waves.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "musical",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 74,
-      "layerOrder": {
-        "l1": 74,
-        "l2": 74
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-6769c88fcb40"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_syncopated_cells",
-      "name": "Syncopated Cells",
-      "description": "Procedural cells with staggered accents and independent pulses.",
-      "file": "shader_syncopated_cells.js",
-      "source": "l1_anims/shader_syncopated_cells.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "beat",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 75,
-      "layerOrder": {
-        "l1": 75,
-        "l2": 75
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-4dfc2a79e078"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_synthwave_tides",
-      "name": "Synthwave Tides",
-      "description": "Layered synth tides with gentle phase drift.",
-      "file": "shader_synthwave_tides.js",
-      "source": "l1_anims/shader_synthwave_tides.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "musical",
-        "builtin",
-        "gpu",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 76,
-      "layerOrder": {
-        "l1": 76,
-        "l2": 76
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-0bef2a19cf64"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_voronoi_flow",
-      "name": "Voronoi Flow",
-      "description": "Flowing cellular Voronoi field.",
-      "file": "shader_voronoi_flow.js",
-      "source": "l1_anims/shader_voronoi_flow.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 77,
-      "layerOrder": {
-        "l1": 77,
-        "l2": 77
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-0e1d905937a7"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_voxel_corridor",
-      "name": "Voxel Horizon",
-      "description": "Perspective corridor built from luminous voxel rails.",
-      "file": "shader_voxel_corridor.js",
-      "source": "l1_anims/shader_voxel_corridor.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 78,
-      "layerOrder": {
-        "l1": 78,
-        "l2": 78
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-fcd376216fb6"
-      },
-      "readonly": true,
-      "archived": false
-    },
-    {
-      "id": "builtin:shader_wormhole",
-      "name": "Wormhole",
-      "description": "Deep-space radial wormhole tunnel.",
-      "file": "shader_wormhole.js",
-      "source": "l1_anims/shader_wormhole.js",
-      "kind": "module",
-      "origin": "builtin",
-      "enabledFor": [
-        "l1",
-        "l2"
-      ],
-      "tags": [
-        "shader",
-        "gpu",
-        "builtin",
-        "l1",
-        "l2"
-      ],
-      "params": [],
-      "order": 79,
-      "layerOrder": {
-        "l1": 79,
-        "l2": 79
-      },
-      "prewarm": {
-        "priority": 40,
-        "mode": "idle-neighbor",
-        "samplePoints": 48,
-        "warmOnSelect": true,
-        "warmNeighbors": true
-      },
-      "gallery": {
-        "savable": true,
-        "favoriteable": true,
-        "thumbnail": "runtime",
-        "albumIds": [],
-        "cacheKey": "gpu-6c8eb04e6ffa"
+        "cacheKey": "gpu-379f1456786a",
+        "albumIds": []
       },
       "readonly": true,
       "archived": false

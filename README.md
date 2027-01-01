@@ -14,7 +14,6 @@ Real-time LED performance engine with a separate gallery/editor workspace, mappi
 - `public/animations.html` - Gallery, editor, and Shadertoy workspace.
 - `public/mapping.html` - Mapping editor.
 - `public/settings.html` - Output and system settings.
-- `public/login.html` - Login.
 - `public/shorts.html` - Shorts helper.
 
 ## Documentation
@@ -25,7 +24,6 @@ Real-time LED performance engine with a separate gallery/editor workspace, mappi
 - [Animation Studio](docs/ANIMATIONS_STUDIO.md)
 - [Workflows](docs/WORKFLOWS.md)
 - [Migration Plan](docs/MIGRATION_PLAN.md)
-- [Release Notes](docs/RELEASE_4_0.md)
 - [Release Notes](docs/RELEASE_4_0.md)
 
 ## Code areas
