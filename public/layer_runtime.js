@@ -155,7 +155,12 @@ export function createLayerRuntime(deps) {
 
   function outputCorrectionIndex(value) {
     const numeric = Number(value);
-    return Math.max(0, Math.min(255, Number.isFinite(numeric) ? numeric : 0)) | 0;
+    // RGB hot path: keep the old contract that non-finite values become zero,
+    // while avoiding the generic min/max chain. Fractional values are
+    // intentionally truncated, matching the old final `| 0` conversion.
+    if (!Number.isFinite(numeric) || !(numeric > 0)) return 0;
+    if (numeric >= 255) return 255;
+    return numeric | 0;
   }
 
   function getOutputCorrectionTable() {
