@@ -1460,6 +1460,18 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
       layer2: layer2Color,
       corrected: correctedColor
     } = cpuColorScratch;
+    // Select the allocation-free implementations once per frame. The old
+    // loop repeated these capability checks for every LED pixel, even though
+    // pipeline dependencies do not change during composition.
+    const renderLayerPixel = renderPixelColorInPlace || renderPixelColor;
+    const applyFxInto = applySingleFxInPlace || applySingleFx;
+    const blendInto = blendInPlace || blend;
+    const applyCorrectionInto = applyOutputCorrectionInPlace || applyOutputCorrection;
+    const usePreparedFx = Boolean(applySingleFxInPlace);
+    const fx1Render = usePreparedFx ? fx1Prepared : fx1;
+    const fx2Render = usePreparedFx ? fx2Prepared : fx2;
+    const fxMasterRender = usePreparedFx ? fxMasterPrepared : fxMaster;
+    const fxMaster2Render = usePreparedFx ? fxMaster2Prepared : fxMaster2;
     // STEP22GC: always compose the master frame while the global engine is ON.
     // The previous condition used isOutputEnabled(), which became tied to the
     // live transport gate during the Serial/ArtNet cleanup. Result: layer cards
@@ -1471,33 +1483,25 @@ function shouldEmitLiveDiagEvent37AX(force = false) {
       for (let y = 0; y < H; y += 1) {
         const rowOffset = y * W * 3;
         for (let x = 0; x < W; x += 1) {
-          const c1Base = renderPixelColorInPlace
-            ? renderPixelColorInPlace("l1", x, y, c1Mix, layer1Color)
-            : renderPixelColor("l1", x, y, c1Mix);
-          const c2Base = renderPixelColorInPlace
-            ? renderPixelColorInPlace("l2", x, y, c2Mix, layer2Color)
-            : renderPixelColor("l2", x, y, c2Mix);
-          const c1 = fx1Active && applySingleFxInPlace
-            ? applySingleFxInPlace(c1Base, fx1Prepared, x, y, 0, fx1Color)
-            : (fx1Active ? applySingleFx(c1Base, fx1, x, y, 0) : c1Base);
-          const c2 = fx2Active && applySingleFxInPlace
-            ? applySingleFxInPlace(c2Base, fx2Prepared, x, y, 1, fx2Color)
-            : (fx2Active ? applySingleFx(c2Base, fx2, x, y, 1) : c2Base);
-          const blended = blendInPlace
-            ? blendInPlace(c1, c2, blendedColor)
-            : blend(c1, c2);
-          const postFx1 = fxMasterActive && applySingleFxInPlace
-            ? applySingleFxInPlace(blended, fxMasterPrepared, x, y, 2, masterFx1Color)
-            : (fxMasterActive ? applySingleFx(blended, fxMaster, x, y, 2) : blended);
-          const postFx2 = fxMaster2Active && applySingleFxInPlace
-            ? applySingleFxInPlace(postFx1, fxMaster2Prepared, x, y, 3, masterFx2Color)
-            : (fxMaster2Active ? applySingleFx(postFx1, fxMaster2, x, y, 3) : postFx1);
+          const c1Base = renderLayerPixel("l1", x, y, c1Mix, layer1Color);
+          const c2Base = renderLayerPixel("l2", x, y, c2Mix, layer2Color);
+          const c1 = fx1Active
+            ? applyFxInto(c1Base, fx1Render, x, y, 0, fx1Color)
+            : c1Base;
+          const c2 = fx2Active
+            ? applyFxInto(c2Base, fx2Render, x, y, 1, fx2Color)
+            : c2Base;
+          const blended = blendInto(c1, c2, blendedColor);
+          const postFx1 = fxMasterActive
+            ? applyFxInto(blended, fxMasterRender, x, y, 2, masterFx1Color)
+            : blended;
+          const postFx2 = fxMaster2Active
+            ? applyFxInto(postFx1, fxMaster2Render, x, y, 3, masterFx2Color)
+            : postFx1;
           correctedColor[0] = postFx2[0] * masterMultiplier;
           correctedColor[1] = postFx2[1] * masterMultiplier;
           correctedColor[2] = postFx2[2] * masterMultiplier;
-          const color = applyOutputCorrectionInPlace
-            ? applyOutputCorrectionInPlace(correctedColor, correctedColor)
-            : applyOutputCorrection(correctedColor);
+          const color = applyCorrectionInto(correctedColor, correctedColor);
           const offset = rowOffset + x * 3;
           frame[offset] = color[0] | 0;
           frame[offset + 1] = color[1] | 0;
