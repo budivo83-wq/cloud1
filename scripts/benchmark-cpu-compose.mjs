@@ -34,19 +34,19 @@ function compose(into, index) {
   const scratch = Array.from({ length: 8 }, () => [0, 0, 0]);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 300; x++) {
     const apply = (color, slot) => into
-      ? composer.applySingleFxInPlace(color, effects[slot], x, y, slot, scratch[slot])
+      ? composer.applySingleFxInPlaceFast(color, effects[slot], x, y, slot, scratch[slot])
       : composer.applySingleFx(color, effects[slot], x, y, slot);
     const aBase = into
-      ? composer.renderPixelColorInPlace('l1', x, y, 0.6, scratch[6])
+      ? composer.renderPixelColorInPlaceFast('l1', x, y, 0.6, scratch[6])
       : composer.renderPixelColor('l1', x, y, 0.6);
     const bBase = into
-      ? composer.renderPixelColorInPlace('l2', x, y, 0.4, scratch[7])
+      ? composer.renderPixelColorInPlaceFast('l2', x, y, 0.4, scratch[7])
       : composer.renderPixelColor('l2', x, y, 0.4);
     const a = apply(aBase, 0);
     const b = apply(bBase, 1);
-    const blended = into ? composer.blendInPlace(a, b, scratch[4]) : composer.blend(a, b);
+    const blended = into ? composer.blendInPlaceFast(a, b, scratch[4]) : composer.blend(a, b);
     const post = apply(apply(blended, 2), 3);
-    const color = into ? composer.applyOutputCorrectionInPlace(post, scratch[5]) : composer.applyOutputCorrection(post);
+    const color = into ? composer.applyOutputCorrectionInPlaceFast(post, scratch[5]) : composer.applyOutputCorrection(post);
     frame.set(color, (y * 300 + x) * 3);
   }
   return frame;

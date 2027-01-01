@@ -236,14 +236,22 @@ export function createFrameComposer(deps) {
   return {
     applyOutputCorrection,
     applyOutputCorrectionInPlace,
+    // STEP38AA: the CPU compositor calls these once per LED pixel. Keep the
+    // diagnostic wrappers above for external probes, but use the direct core
+    // methods in the render loop so sparse profiling does not still pay for a
+    // try/finally + optional profiler lookup on every pixel.
+    applyOutputCorrectionInPlaceFast: applyOutputCorrectionInPlaceCore,
     renderPixelColor,
     renderPixelColorInPlace,
+    renderPixelColorInPlaceFast: renderPixelColorInPlaceCore,
     applySingleFx,
     applySingleFxInPlace,
+    applySingleFxInPlaceFast: applySingleFxInPlaceCore,
     prepareSingleFx,
     beginFrame,
     blend,
     blendInPlace,
+    blendInPlaceFast: blendInPlaceCore,
     blendWithMode
   };
 }
